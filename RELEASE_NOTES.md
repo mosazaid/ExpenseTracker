@@ -38,6 +38,14 @@ The app version number is unchanged (`versionName` 1.0). Room database version *
 - Month names follow a language change without a restart.
 - Screen insets, a backup settings restore gap, and a missing launcher icon file were fixed.
 
+### Follow-up fixes (30 November 2026)
+- Spending or moving an account's exact balance no longer warns that it will go negative. The balance checks ignore binary rounding differences, and an emptied account shows zero rather than "-0.00".
+- Subcategories can be deleted from **Categories > Subcategories**, one at a time or all unused ones after a preview. Transactions keep their text and amounts. Many subcategories are built in and were added by the app, not by the user. Restoring an older backup brings back the ones saved in it.
+- Prayer reminders use each day's own calculated time instead of repeating the previous day's. The screen, app start and reminders choose the location the same way: the current one, otherwise the last used one, otherwise Amman with the Jordan method.
+- The last prayer location is saved (and included in backups) because Android may not give a location to a background reminder. A city chosen by hand is still replaced by the detected location the next time the app or prayer screen opens.
+- A calculation method chosen by hand is never changed. For Amman on 30 November 2026, the Jordan method gives Isha at 18:58, while Umm al-Qura and Qatar give 19:08.
+- These follow-up fixes were checked with unit tests and a debug build only, not on a device.
+
 ### Not yet verified
 Not tested on a physical phone, on a signed release build, with App lock enabled, or with real notification taps. Some features were checked on an emulator with test data before the final fixes.
 

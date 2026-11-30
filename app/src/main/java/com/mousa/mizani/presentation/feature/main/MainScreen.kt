@@ -211,7 +211,7 @@ fun MainScreen(
                         val amt = amounts[item.payment.id] ?: item.payment.amount
                         val targetAccount = item.loanConfig.accountType
                         val balance = loansViewModel.getAvailableBalance(targetAccount)
-                        if (amt > balance) {
+                        if (com.mousa.mizani.domain.calculator.exceedsBalance(amt, balance)) {
                             val accName = if (targetAccount == AccountType.BANK) "Bank" else "Cash"
                             firstError = "Insufficient $accName balance for ${item.loanConfig.name}. Available: ${CurrencyUtils.formatCurrency(balance)}, Required: ${CurrencyUtils.formatCurrency(amt)}"
                             break

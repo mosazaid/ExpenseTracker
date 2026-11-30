@@ -34,7 +34,8 @@ fun CategoryRow(
     budgetProgress: CategoryBudgetProgress? = null,
     onEdit: (Category) -> Unit,
     onDelete: (Category) -> Unit,
-    onSetBudget: ((Category) -> Unit)? = null
+    onSetBudget: ((Category) -> Unit)? = null,
+    onManageSubCategories: ((Category) -> Unit)? = null
 ) {
     val categoryColor = remember(category.color) {
         try {
@@ -140,6 +141,15 @@ fun CategoryRow(
                             )
                         }
                     }
+                }
+            }
+
+            if (onManageSubCategories != null) {
+                TextButton(
+                    onClick = { onManageSubCategories(category) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(com.mousa.mizani.R.string.subcategories_manage))
                 }
             }
 

@@ -16,6 +16,17 @@
     <string name="cancel">إلغاء</string>
     <string name="delete">حذف</string>
     <string name="ok">موافق</string>
+    <string name="subcategories_manage">التصنيفات الفرعية</string>
+    <string name="subcategories_title">%1$s: التصنيفات الفرعية</string>
+    <string name="subcategories_empty">لا توجد تصنيفات فرعية لهذا التصنيف.</string>
+    <string name="subcategories_delete_unused">حذف غير المستخدمة (%1$d)</string>
+    <string name="subcategory_used">مستخدم في معاملات</string>
+    <string name="subcategory_not_used">غير مستخدم</string>
+    <string name="subcategory_delete_title">حذف %1$s؟</string>
+    <string name="subcategory_delete_message">ستتم إزالته من القائمة.</string>
+    <string name="subcategory_delete_used_message">توجد معاملات محفوظة تستخدمه. ستحتفظ باسمه ومبالغها وتصنيفها، لكن لن تتمكن من اختياره من قائمة هذا التصنيف.</string>
+    <string name="subcategory_delete_failed">تعذّر حذف التصنيف الفرعي.</string>
+    <string name="subcategory_load_failed">تعذّر تحميل التصنيفات الفرعية.</string>
     <string name="settings">الإعدادات</string>
     <string name="no_transactions">لا توجد معاملات.</string>
     <string name="amount">المبلغ</string>

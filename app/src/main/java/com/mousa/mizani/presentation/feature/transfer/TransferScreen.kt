@@ -196,7 +196,7 @@ fun TransferScreen(
                 coroutineScope.launch {
                     if (amount == null) return@launch
                     val balance = viewModel.getAvailableBalanceForEdit(uiState.transferFromAccount)
-                    if (amount > balance) {
+                    if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, balance)) {
                         showInsufficientDialog = true
                     } else {
                         saveTransfer(viewModel, uiState, allowNegative = false)

@@ -1538,7 +1538,7 @@ fun AddTransactionScreen(
                             uiState.accountType,
                             uiState.editingTransactionId
                         )
-                        if (amountDouble > balance) {
+                        if (com.mousa.mizani.domain.calculator.exceedsBalance(amountDouble, balance)) {
                             if (uiState.accountType == AccountType.WALLET || uiState.accountType == AccountType.DEPOSIT) {
                                 showStrictInsufficientDialog = true
                                 return@launch

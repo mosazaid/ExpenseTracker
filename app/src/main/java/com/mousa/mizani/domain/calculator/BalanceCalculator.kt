@@ -227,7 +227,7 @@ class BalanceCalculator @Inject constructor(
         val transferIn = transactionRepository.getTotalTransferInExcluding(account, excludeTransactionId)
         val walletOut = transactionRepository.getTotalWalletMoveOutExcluding(account, excludeTransactionId)
         val walletIn = transactionRepository.getTotalWalletMoveInExcluding(account, excludeTransactionId)
-        return opening + income - expense - transferOut + transferIn - walletOut + walletIn
+        return withoutRoundingNoise(opening + income - expense - transferOut + transferIn - walletOut + walletIn)
     }
 
     private suspend fun computeBalance(account: AccountType): Double {
@@ -239,7 +239,7 @@ class BalanceCalculator @Inject constructor(
         val transferIn = transactionRepository.getTotalTransferIn(account)
         val walletOut = transactionRepository.getTotalWalletMoveOut(account)
         val walletIn = transactionRepository.getTotalWalletMoveIn(account)
-        return opening + income - expense - transferOut + transferIn - walletOut + walletIn
+        return withoutRoundingNoise(opening + income - expense - transferOut + transferIn - walletOut + walletIn)
     }
 
     private suspend fun getOpeningBalance(account: AccountType): Double {

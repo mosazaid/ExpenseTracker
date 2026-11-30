@@ -40,6 +40,8 @@ class PrayerReminderReceiver : BroadcastReceiver() {
                     val alertsEnabled = userPreferences.prayerAlertsEnabled.first()
                     if (action == ACTION_PRAYER_ALARM) {
                         if (alertsEnabled) {
+                            // First, so a failing notification cannot stop the daily chain.
+                            scheduleTomorrow(context, prayerName)
                             val isPrayerEnabled = when (prayerName.lowercase(java.util.Locale.US)) {
                                 "fajr" -> userPreferences.fajrAlertEnabled.first()
                                 "dhuhr" -> userPreferences.dhuhrAlertEnabled.first()
@@ -54,26 +56,15 @@ class PrayerReminderReceiver : BroadcastReceiver() {
                                 notificationHelper.showPrayerReminderNotification(prayerName, prayerTime, soundOption)
                             }
                         }
-                        // Automatically reschedule for tomorrow at the same prayer time
-                        if (prayerTime.isNotBlank()) {
-                            alarmScheduler.schedulePrayerAlarm(prayerName, prayerTime)
-                        }
                     } else if (action == Intent.ACTION_BOOT_COMPLETED) {
                         if (alertsEnabled) {
-                            // Compute today's schedule and reschedule all enabled prayers
-                            val locationHelper = com.mousa.mizani.core.location.LocationHelper(context)
-                            val detected = locationHelper.detectLocationInfo()
-                            val city = detected?.nearestPresetCity ?: PrayerTimesCalculator.PRESET_CITIES.first()
-                            val methodKey = userPreferences.prayerCalculationMethod.first()
-                            val method = methodKey?.let { runCatching { PrayerCalculationMethod.valueOf(it) }.getOrNull() }
-                                ?: PrayerCalculationMethod.autoDetect(detected?.countryCode)
-                            val schedule = PrayerTimesCalculator.calculateDaySchedule(city, Date(), method, true)
+                            val setup = com.mousa.mizani.util.loadPrayerSetup(context, userPreferences)
 
-                            if (userPreferences.fajrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Fajr", schedule.fajr24)
-                            if (userPreferences.dhuhrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Dhuhr", schedule.dhuhr24)
-                            if (userPreferences.asrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Asr", schedule.asr24)
-                            if (userPreferences.maghribAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Maghrib", schedule.maghrib24)
-                            if (userPreferences.ishaAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Isha", schedule.isha24)
+                            if (userPreferences.fajrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Fajr", setup)
+                            if (userPreferences.dhuhrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Dhuhr", setup)
+                            if (userPreferences.asrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Asr", setup)
+                            if (userPreferences.maghribAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Maghrib", setup)
+                            if (userPreferences.ishaAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Isha", setup)
                         }
                     }
                 } finally {
@@ -83,7 +74,24 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         }
     }
 
+    /** Tomorrow's own time: prayer times move a little every day. */
+    private suspend fun scheduleTomorrow(context: Context, prayerName: String) {
+        val setup = try {
+            com.mousa.mizani.util.loadPrayerSetup(context, userPreferences)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Reading or saving the current location failed: use the last saved one.
+            android.util.Log.e("PrayerReminder", "Could not use the current location", e)
+            com.mousa.mizani.util.loadPrayerSetup(context, userPreferences, detected = null)
+        }
+        alarmScheduler.scheduleNextPrayer(prayerName, setup, NEXT_DAY_LEAD_MILLIS)
+    }
+
     companion object {
+        /** Skips the prayer that just fired, even if the alarm arrived a little early or late. */
+        private const val NEXT_DAY_LEAD_MILLIS = 6 * 60 * 60 * 1000L
+
         const val ACTION_PRAYER_ALARM = "com.mousa.mizani.ACTION_PRAYER_ALARM"
         const val EXTRA_PRAYER_NAME = "extra_prayer_name"
         const val EXTRA_PRAYER_TIME = "extra_prayer_time"

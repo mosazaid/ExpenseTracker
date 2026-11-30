@@ -370,6 +370,15 @@
   - [ ] Enable **Sticky Notifications** for Prayer, Daily Reminder, Budget Warning, Loan Due, or Salary.
   - [ ] When notification triggers, verify it is ongoing (`setOngoing(true)`) and cannot be dismissed by swiping away from the status bar.
 
+## Exact Balance, Subcategory Deletion & Prayer Reminders
+- [ ] An expense, transfer, wallet move (both directions) and loan payment equal to the exact available balance save without a negative or "not enough" warning, leaving 0.00 (not -0.00).
+- [ ] One smallest coin more than the balance still warns.
+- [ ] **Categories > Subcategories** lists each item as used or not used. Deleting asks first; a used one warns that transactions keep its name.
+- [ ] **Delete unused** lists exactly what it will remove; used items and past transactions stay unchanged.
+- [ ] The prayer screen shows the expected calculation method, and times match an official local timetable.
+- [ ] Leave the app closed for two days: each reminder arrives at that day's own time.
+- [ ] With location off, reminders keep using the last used location.
+
 ## Regression Checks
 - [ ] Categories and Subcategories CRUD still works.
 - [ ] Existing historical data remains readable after v16 → v17 → v21 migration path.

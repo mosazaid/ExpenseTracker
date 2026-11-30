@@ -9,8 +9,6 @@ import java.util.Date
 /** Most periods one run will catch up; anything left is picked up by the next run. */
 const val MAX_CATCH_UP_OCCURRENCES = 400
 
-private const val MONEY_TOLERANCE = 0.000001
-
 fun dayOfMonthOf(date: Date): Int = Calendar.getInstance().apply { time = date }.get(Calendar.DAY_OF_MONTH)
 
 private val RecurrenceFrequency.usesAnchorDay: Boolean

@@ -477,7 +477,8 @@ fun LoansScreen(
         }
 
         val parsedAmount = amountInput.toDoubleOrNull() ?: 0.0
-        val isInsufficient = availableBalance != null && parsedAmount > (availableBalance ?: 0.0)
+        val isInsufficient = availableBalance != null &&
+            com.mousa.mizani.domain.calculator.exceedsBalance(parsedAmount, availableBalance ?: 0.0)
 
         ModalBottomSheet(
             onDismissRequest = { payingPaymentItem = null },

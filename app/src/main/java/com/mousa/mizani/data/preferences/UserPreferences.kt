@@ -95,6 +95,7 @@ class UserPreferences @Inject constructor(
     private val ishaAlertKey = booleanPreferencesKey("alert_isha_enabled")
     private val prayerSavedCityEnKey = stringPreferencesKey("prayer_saved_city_en")
     private val prayerSavedCityArKey = stringPreferencesKey("prayer_saved_city_ar")
+    private val prayerSavedCountryKey = stringPreferencesKey("prayer_saved_country")
     private val prayerSavedLatKey = stringPreferencesKey("prayer_saved_lat")
     private val prayerSavedLngKey = stringPreferencesKey("prayer_saved_lng")
     private val prayerSavedTzKey = stringPreferencesKey("prayer_saved_tz")
@@ -302,6 +303,41 @@ class UserPreferences @Inject constructor(
             } else {
                 prefs.remove(prayerCalculationMethodKey)
             }
+        }
+    }
+
+    val savedPrayerLocation: Flow<com.mousa.mizani.domain.prayer.SavedPrayerLocation?> =
+        context.dataStore.data.map { prefs ->
+            val latitude = prefs[prayerSavedLatKey]?.toDoubleOrNull()
+            val longitude = prefs[prayerSavedLngKey]?.toDoubleOrNull()
+            val offset = prefs[prayerSavedTzKey]?.toDoubleOrNull()
+            if (latitude == null || longitude == null || offset == null) {
+                null
+            } else {
+                com.mousa.mizani.domain.prayer.SavedPrayerLocation(
+                    city = com.mousa.mizani.domain.prayer.CityLocation(
+                        nameEn = prefs[prayerSavedCityEnKey].orEmpty(),
+                        nameAr = prefs[prayerSavedCityArKey].orEmpty(),
+                        latitude = latitude,
+                        longitude = longitude,
+                        timezoneOffsetHours = offset,
+                        elevationMeters = prefs[prayerSavedElevationKey]?.toDoubleOrNull() ?: 0.0
+                    ),
+                    countryCode = prefs[prayerSavedCountryKey]
+                )
+            }
+        }
+
+    suspend fun setSavedPrayerLocation(location: com.mousa.mizani.domain.prayer.SavedPrayerLocation) {
+        context.dataStore.edit { prefs ->
+            prefs[prayerSavedCityEnKey] = location.city.nameEn
+            prefs[prayerSavedCityArKey] = location.city.nameAr
+            prefs[prayerSavedLatKey] = location.city.latitude.toString()
+            prefs[prayerSavedLngKey] = location.city.longitude.toString()
+            prefs[prayerSavedTzKey] = location.city.timezoneOffsetHours.toString()
+            prefs[prayerSavedElevationKey] = location.city.elevationMeters.toString()
+            val country = location.countryCode
+            if (country != null) prefs[prayerSavedCountryKey] = country else prefs.remove(prayerSavedCountryKey)
         }
     }
 
@@ -698,6 +734,7 @@ class UserPreferences @Inject constructor(
             map[prayerCalculationMethodKey.name]?.let { prefs[prayerCalculationMethodKey] = it }
             map[prayerSavedCityEnKey.name]?.let { prefs[prayerSavedCityEnKey] = it }
             map[prayerSavedCityArKey.name]?.let { prefs[prayerSavedCityArKey] = it }
+            map[prayerSavedCountryKey.name]?.let { prefs[prayerSavedCountryKey] = it }
             map[prayerSavedLatKey.name]?.let { prefs[prayerSavedLatKey] = it }
             map[prayerSavedLngKey.name]?.let { prefs[prayerSavedLngKey] = it }
             map[prayerSavedTzKey.name]?.let { prefs[prayerSavedTzKey] = it }

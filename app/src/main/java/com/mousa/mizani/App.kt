@@ -61,26 +61,13 @@ class App : Application(), Configuration.Provider {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 if (userPreferences.prayerAlertsEnabled.first()) {
-                    val locationHelper = LocationHelper(this@App)
-                    val detected = locationHelper.detectLocationInfo()
-                    val city = detected?.nearestPresetCity ?: PrayerTimesCalculator.PRESET_CITIES.first()
-                    val methodKey = userPreferences.prayerCalculationMethod.first()
-                    val method = if (methodKey != null) {
-                        try {
-                            PrayerCalculationMethod.valueOf(methodKey)
-                        } catch (_: Exception) {
-                            PrayerCalculationMethod.autoDetect(detected?.countryCode)
-                        }
-                    } else {
-                        PrayerCalculationMethod.autoDetect(detected?.countryCode)
-                    }
-                    val schedule = PrayerTimesCalculator.calculateDaySchedule(city, Date(), method, true)
+                    val setup = com.mousa.mizani.util.loadPrayerSetup(this@App, userPreferences)
 
-                    if (userPreferences.fajrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Fajr", schedule.fajr24)
-                    if (userPreferences.dhuhrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Dhuhr", schedule.dhuhr24)
-                    if (userPreferences.asrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Asr", schedule.asr24)
-                    if (userPreferences.maghribAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Maghrib", schedule.maghrib24)
-                    if (userPreferences.ishaAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Isha", schedule.isha24)
+                    if (userPreferences.fajrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Fajr", setup)
+                    if (userPreferences.dhuhrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Dhuhr", setup)
+                    if (userPreferences.asrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Asr", setup)
+                    if (userPreferences.maghribAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Maghrib", setup)
+                    if (userPreferences.ishaAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Isha", setup)
                 }
             } catch (_: Exception) {}
         }

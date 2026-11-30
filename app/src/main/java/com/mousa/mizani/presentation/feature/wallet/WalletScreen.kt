@@ -85,7 +85,8 @@ fun WalletScreen(
     val canSave = isSalaryMode && dateInOpenPeriod
 
     val amount = uiState.amount.toDoubleOrNull()
-    val exceedsAvailable = amount != null && maxAllowedAmount != null && amount > maxAllowedAmount!!
+    val exceedsAvailable = amount != null && maxAllowedAmount != null &&
+        com.mousa.mizani.domain.calculator.exceedsBalance(amount, maxAllowedAmount!!)
 
     val datePicker = DatePickerDialog(
         context,

@@ -115,7 +115,7 @@ class WalletViewModel @Inject constructor(
         return when (state.direction) {
             WalletDirection.TO_WALLET -> {
                 val available = getAvailableLiquidBalance(state.liquidAccount)
-                if (amount > available) {
+                if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, available)) {
                     WalletMoveValidation.Invalid(
                         "Not enough in ${state.liquidAccount.name.lowercase()}. " +
                             "Available: ${formatAmount(available)}."
@@ -126,7 +126,7 @@ class WalletViewModel @Inject constructor(
             }
             WalletDirection.FROM_WALLET -> {
                 val walletAvailable = getWalletBalanceForSelectedPeriod()
-                if (amount > walletAvailable) {
+                if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, walletAvailable)) {
                     WalletMoveValidation.Invalid(
                         "Not enough in wallet. Available: ${formatAmount(walletAvailable)}."
                     )

@@ -66,6 +66,11 @@ fun CategoriesScreen(
     var selectedColor by remember { mutableStateOf(Color(0xFF3B82F6)) }
     var selectedIcon by remember { mutableStateOf("🛒") }
 
+    var subCategoryTarget by remember { mutableStateOf<Category?>(null) }
+    subCategoryTarget?.let { target ->
+        SubCategorySheet(category = target, onDismiss = { subCategoryTarget = null })
+    }
+
     var budgetCategory by remember { mutableStateOf<Category?>(null) }
     var budgetAmount by remember { mutableStateOf("") }
 
@@ -402,6 +407,7 @@ fun CategoriesScreen(
                                 viewModel.deleteCategory(cat)
                             }
                         },
+                        onManageSubCategories = { subCategoryTarget = it },
                         onSetBudget = if (category.type == TransactionType.EXPENSE) {
                             { cat ->
                                 budgetCategory = cat

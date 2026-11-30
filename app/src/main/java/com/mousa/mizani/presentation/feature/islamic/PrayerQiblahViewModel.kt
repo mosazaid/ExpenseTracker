@@ -107,31 +107,10 @@ class PrayerQiblahViewModel @Inject constructor(
             val locationHelper = LocationHelper(context)
             val detected = locationHelper.detectLocationInfo()
 
-            val effectiveMethod = if (savedMethodKey != null) {
-                try {
-                    PrayerCalculationMethod.valueOf(savedMethodKey)
-                } catch (e: Exception) {
-                    PrayerCalculationMethod.autoDetect(detected?.countryCode)
-                }
-            } else {
-                PrayerCalculationMethod.autoDetect(detected?.countryCode)
-            }
-
+            val setup = com.mousa.mizani.util.loadPrayerSetup(context, userPreferences, detected)
+            val effectiveMethod = setup.method
+            val initialCity = setup.city
             val isAuto = savedMethodKey == null
-
-            val initialCity = if (detected != null) {
-                val tzOffset = (TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3600000.0)
-                CityLocation(
-                    nameEn = detected.cityName ?: "Current Location",
-                    nameAr = "موقعي الحالي",
-                    latitude = detected.latitude,
-                    longitude = detected.longitude,
-                    timezoneOffsetHours = tzOffset,
-                    elevationMeters = detected.elevationMeters
-                )
-            } else {
-                PrayerTimesCalculator.PRESET_CITIES.first()
-            }
 
             val alertsEnabled = userPreferences.prayerAlertsEnabled.first()
             val fajr = userPreferences.fajrAlertEnabled.first()
@@ -156,7 +135,7 @@ class PrayerQiblahViewModel @Inject constructor(
                 gpsStatusMessage = if (detected != null) "Location: ${detected.cityName ?: "Detected"} (${detected.countryCode ?: ""})" else null,
                 calculationMethod = effectiveMethod,
                 isAutoMethod = isAuto,
-                detectedCountryCode = detected?.countryCode,
+                detectedCountryCode = setup.countryCode,
                 is24Hour = is24,
                 schedule = newSchedule,
                 prayerAlertsEnabled = alertsEnabled,
@@ -179,19 +158,37 @@ class PrayerQiblahViewModel @Inject constructor(
     }
 
     fun selectCity(city: CityLocation) {
+        val country = LocationHelper(context).countryCodeNear(city.latitude, city.longitude)
+        // On automatic, the method follows the chosen city, as it will for background reminders.
+        val method = if (_uiState.value.isAutoMethod) {
+            PrayerCalculationMethod.autoDetect(country)
+        } else {
+            _uiState.value.calculationMethod
+        }
         val newSchedule = PrayerTimesCalculator.calculateDaySchedule(
             city = city,
             date = Date(),
-            method = _uiState.value.calculationMethod,
+            method = method,
             is24Hour = _uiState.value.is24Hour
         )
         _uiState.value = _uiState.value.copy(
             selectedCity = city,
             isUsingGps = false,
             gpsStatusMessage = null,
+            calculationMethod = method,
+            detectedCountryCode = country,
             schedule = newSchedule
         )
+        rememberLocation(city, country)
         syncAllAlarms()
+    }
+
+    private fun rememberLocation(city: CityLocation, countryCode: String?) {
+        viewModelScope.launch {
+            userPreferences.setSavedPrayerLocation(
+                com.mousa.mizani.domain.prayer.SavedPrayerLocation(city, countryCode)
+            )
+        }
     }
 
     fun onGpsLocationDetected(
@@ -238,6 +235,7 @@ class PrayerQiblahViewModel @Inject constructor(
             detectedCountryCode = countryCode,
             schedule = newSchedule
         )
+        rememberLocation(city, countryCode)
         syncAllAlarms()
     }
 
@@ -286,31 +284,20 @@ class PrayerQiblahViewModel @Inject constructor(
             }
 
             if (enabled && _uiState.value.prayerAlertsEnabled) {
-                val timeStr = when (prayerName.lowercase(java.util.Locale.US)) {
-                    "fajr" -> _uiState.value.schedule.fajr24
-                    "dhuhr" -> _uiState.value.schedule.dhuhr24
-                    "asr" -> _uiState.value.schedule.asr24
-                    "maghrib" -> _uiState.value.schedule.maghrib24
-                    "isha" -> _uiState.value.schedule.isha24
-                    else -> ""
-                }
-                schedulePrayerAlarm(prayerName, timeStr)
+                scheduleAlarm(prayerName)
             } else {
                 alarmScheduler.cancelPrayerAlarm(prayerName)
             }
         }
     }
 
-    private fun schedulePrayerAlarm(prayerName: String, timeStr: String) {
+    private fun scheduleAlarm(prayerName: String) {
+        val state = _uiState.value
         try {
-            val parts = timeStr.split(":")
-            if (parts.size >= 2) {
-                var hour = parts[0].trim().toInt()
-                val minute = parts[1].trim().take(2).toInt()
-                if (timeStr.contains("PM", ignoreCase = true) && hour < 12) hour += 12
-                if (timeStr.contains("AM", ignoreCase = true) && hour == 12) hour = 0
-                alarmScheduler.schedulePrayerAlarm(prayerName, hour, minute)
-            }
+            alarmScheduler.scheduleNextPrayer(
+                prayerName,
+                com.mousa.mizani.domain.prayer.PrayerSetup(state.selectedCity, state.calculationMethod)
+            )
         } catch (_: Exception) {}
     }
 
@@ -323,10 +310,10 @@ class PrayerQiblahViewModel @Inject constructor(
             return
         }
 
-        if (state.fajrAlertEnabled) schedulePrayerAlarm("Fajr", state.schedule.fajr24) else alarmScheduler.cancelPrayerAlarm("Fajr")
-        if (state.dhuhrAlertEnabled) schedulePrayerAlarm("Dhuhr", state.schedule.dhuhr24) else alarmScheduler.cancelPrayerAlarm("Dhuhr")
-        if (state.asrAlertEnabled) schedulePrayerAlarm("Asr", state.schedule.asr24) else alarmScheduler.cancelPrayerAlarm("Asr")
-        if (state.maghribAlertEnabled) schedulePrayerAlarm("Maghrib", state.schedule.maghrib24) else alarmScheduler.cancelPrayerAlarm("Maghrib")
-        if (state.ishaAlertEnabled) schedulePrayerAlarm("Isha", state.schedule.isha24) else alarmScheduler.cancelPrayerAlarm("Isha")
+        if (state.fajrAlertEnabled) scheduleAlarm("Fajr") else alarmScheduler.cancelPrayerAlarm("Fajr")
+        if (state.dhuhrAlertEnabled) scheduleAlarm("Dhuhr") else alarmScheduler.cancelPrayerAlarm("Dhuhr")
+        if (state.asrAlertEnabled) scheduleAlarm("Asr") else alarmScheduler.cancelPrayerAlarm("Asr")
+        if (state.maghribAlertEnabled) scheduleAlarm("Maghrib") else alarmScheduler.cancelPrayerAlarm("Maghrib")
+        if (state.ishaAlertEnabled) scheduleAlarm("Isha") else alarmScheduler.cancelPrayerAlarm("Isha")
     }
 }

@@ -148,7 +148,7 @@ class LoansViewModel @Inject constructor(
             }
 
             val currentBalance = balanceCalculator.getAvailableBalance(targetAccount)
-            if (finalAmount > currentBalance) {
+            if (com.mousa.mizani.domain.calculator.exceedsBalance(finalAmount, currentBalance)) {
                 val accName = if (targetAccount == AccountType.BANK) "Bank" else "Cash"
                 onComplete(
                     false,
