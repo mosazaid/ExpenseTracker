@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Statistics screen -->
+    <string name="stats_total_capital_spent">إجمالي الإنفاق الرأسمالي</string>
+    <string name="stats_capital_purchase">شراء رأسمالي</string>
+    <string name="stats_pct_of_total">%1$s%% من الإجمالي</string>
+    <string name="stats_a_vs_b">%1$s مقابل %2$s</string>
+    <string name="stats_three_month_avg_expense">متوسط المصروفات خلال 3 أشهر:</string>
+    <string name="stats_collapse">طي</string>
+    <string name="stats_expand">توسيع</string>
+    <string name="stats_close">إغلاق</string>
+    <string name="stats_show_less">عرض أقل</string>
+    <string name="stats_show_all">عرض الكل (%1$d)</string>
+    <string name="stats_new">جديد</string>
+    <string name="stats_split">مقسّمة</string>
+    <string name="stats_current">الحالية</string>
+    <string name="stats_previous">السابقة</string>
+    <string name="stats_period_current_suffix">%1$s (الحالية)</string>
+    <string name="stats_previous_amount">السابق: %1$s</string>
+    <string name="stats_difference">فرق %1$s</string>
+    <string name="stats_view_transactions">عرض المعاملات</string>
+
+    <!-- Budgets card -->
+    <string name="stats_budgets_title">ميزانيات الفئات</string>
+    <string name="stats_budgets_manage">إدارة</string>
+    <string name="stats_budgets_set_up">إعداد</string>
+    <string name="stats_budgets_none">لم يتم تحديد ميزانيات للفئات</string>
+    <string name="stats_budgets_none_desc">حدّد حدودًا شهرية للإنفاق لتبقي مصروفاتك ضمن الهدف.</string>
+    <string name="stats_budgets_set_up_button">إعداد ميزانيات الفئات</string>
+    <string name="stats_budgets_total_spent">تم إنفاق %1$s من %2$s</string>
+
+    <!-- Pie chart -->
+    <string name="stats_pie_title">مقارنة مصروفات الفئات</string>
+    <string name="stats_pie_subtitle">قارن حصة الإنفاق خلال آخر 3 أشهر</string>
+    <string name="stats_pie_all_months">الأشهر الثلاثة</string>
+    <string name="stats_pie_no_expenses">لا توجد مصروفات مسجلة لهذه الفترة</string>
+    <string name="stats_pie_total_spent">إجمالي المنفق</string>
+    <plurals name="stats_categories_count">
+        <item quantity="zero">%1$d فئة</item>
+        <item quantity="one">فئة واحدة</item>
+        <item quantity="two">فئتان</item>
+        <item quantity="few">%1$d فئات</item>
+        <item quantity="many">%1$d فئة</item>
+        <item quantity="other">%1$d فئة</item>
+    </plurals>
+
+    <!-- Category row -->
+    <string name="stats_row_default">افتراضية</string>
+    <string name="stats_row_edit_category">تعديل الفئة</string>
+    <string name="stats_row_delete_category">حذف الفئة</string>
+    <string name="stats_row_monthly_budget">الميزانية الشهرية</string>
+    <string name="stats_row_over_budget">تجاوز الميزانية</string>
+    <string name="stats_row_near_limit">قرب الحد</string>
+    <string name="stats_row_on_track">ضمن المسار</string>
+    <string name="stats_row_spent_of">تم إنفاق %1$s من %2$s</string>
+    <string name="stats_row_no_budget">لم يتم تحديد ميزانية لهذه الفئة</string>
+    <string name="stats_row_set_budget">+ تحديد ميزانية</string>
+
+    <!-- Comparison card -->
+    <string name="stats_cmp_title">مقارنة الفئات والفئات الفرعية</string>
+    <string name="stats_cmp_subtitle">وتيرة الإنفاق اليومية وتفصيل تدريجي للتغيّر</string>
+    <string name="stats_cmp_base_period">الفترة الأساسية</string>
+    <string name="stats_cmp_compare_to">مقارنة مع</string>
+    <string name="stats_cmp_normalized_note">تسوية: مقارنة الأيام من 1 إلى %1$d في كلتا الفترتين لضمان عدالة المقارنة.</string>
+    <string name="stats_cmp_total_spend">إجمالي إنفاق المقارنة</string>
+    <string name="stats_cmp_no_expenses">لا توجد مصروفات مسجلة في فترة المقارنة المحددة.</string>
+    <string name="stats_cmp_leaderboard">ترتيب اتجاهات الفئات</string>
+    <string name="stats_mode_day_normalized">يوم بيوم (متكافئ)</string>
+    <string name="stats_mode_full_month">الشهر كاملًا</string>
+    <plurals name="stats_txns_count">
+        <item quantity="zero">%1$d معاملة</item>
+        <item quantity="one">معاملة</item>
+        <item quantity="two">معاملتان</item>
+        <item quantity="few">%1$d معاملات</item>
+        <item quantity="many">%1$d معاملة</item>
+        <item quantity="other">%1$d معاملة</item>
+    </plurals>
+
+    <!-- Drill-down sheet -->
+    <string name="stats_dd_total_spending">إجمالي الإنفاق (%1$s)</string>
+    <string name="stats_dd_transactions_in">المعاملات في %1$s</string>
+    <string name="stats_dd_none_in">لا توجد معاملات فردية في %1$s.</string>
+    <plurals name="stats_dd_transactions_count">
+        <item quantity="zero">%1$d معاملة</item>
+        <item quantity="one">معاملة واحدة</item>
+        <item quantity="two">معاملتان</item>
+        <item quantity="few">%1$d معاملات</item>
+        <item quantity="many">%1$d معاملة</item>
+        <item quantity="other">%1$d معاملة</item>
+    </plurals>
+
+    <!-- 3-month chart -->
+    <string name="stats_chart_bar">أعمدة</string>
+    <string name="stats_chart_line">خط الاتجاه</string>
+    <string name="stats_chart_combined">مدمج</string>
+    <string name="stats_trends_title">الاتجاهات المالية لآخر 3 أشهر</string>
+    <string name="stats_trends_subtitle">مسارات الدخل والمصروفات والمحفظة</string>
+    <string name="stats_three_month_avg_spend">متوسط الإنفاق خلال 3 أشهر</string>
+    <string name="stats_mom_change">%1$s%% عن الشهر السابق</string>
+
+    <!-- Overview -->
+    <string name="overview_location_synced">📍 تمت مزامنة الموقع: %1$s (%2$s)</string>
+    <string name="overview_gps_active">GPS نشط</string>
+    <string name="overview_location_detected">تم تحديد الموقع عبر خدمات الجهاز.</string>
+    <string name="overview_location_permission">إذن الموقع مطلوب لمزامنة GPS.</string>
+    <string name="overview_gps_acquired">تم التقاط إشارة GPS عبر الشبكة.</string>
+    <string name="overview_sync_gps">مزامنة موقع GPS</string>
+    <string name="overview_carried">المرحّل من الشهر الماضي:</string>
+    <string name="overview_current_savings">مدخرات الشهر الحالي:</string>
+    <string name="overview_total_remaining">إجمالي المتبقي (نقد + بنك):</string>
+    <string name="overview_no_transactions">لا توجد معاملات مسجلة بعد.</string>
+    <string name="overview_wallet_summary">ملخص المحفظة (%1$d)</string>
+    <string name="overview_wallet_remaining">المتبقي في المحفظة لكل شهر راتب</string>
+    <string name="overview_period_open">مفتوحة</string>
+    <string name="overview_period_closed">مغلقة</string>
+    <string name="overview_move_wallet">تحويل من/إلى المحفظة</string>
+    <string name="overview_unreviewed">معاملات بنكية غير مراجَعة (%1$d)</string>
+    <string name="overview_confirm_save">تأكيد وحفظ</string>
+    <string name="overview_show_more">عرض المزيد</string>
+
+    <!-- Financial health score -->
+    <string name="overview_health_title">مؤشر الصحة المالية</string>
+    <string name="overview_health_tier_master">خبير الادخار</string>
+    <string name="overview_health_tier_planner">مخطط ذكي</string>
+    <string name="overview_health_tier_balanced">متوازن</string>
+    <string name="overview_health_tier_attention">يحتاج إلى انتباه</string>
+    <string name="overview_health_streak">3 أسابيع متتالية ضمن الميزانية!</string>
+    <string name="overview_health_budget_adherence">الالتزام بالميزانية</string>
+    <string name="overview_health_savings_ratio">نسبة الادخار</string>
+    <string name="overview_health_discipline">الانضباط والقروض</string>
+    <string name="overview_health_pct_on_budget">%1$d%% ضمن الميزانية</string>
+    <string name="overview_health_pct_saved">%1$d%% تم ادخارها في هذه الدورة</string>
+    <string name="overview_health_pts">%1$d / %2$d نقطة</string>
+    <string name="overview_health_no_overdue">لا توجد التزامات متأخرة</string>
+    <plurals name="overview_health_pending_payments">
+        <item quantity="zero">لا توجد دفعات معلّقة</item>
+        <item quantity="one">دفعة معلّقة واحدة</item>
+        <item quantity="two">دفعتان معلّقتان</item>
+        <item quantity="few">%1$d دفعات معلّقة</item>
+        <item quantity="many">%1$d دفعة معلّقة</item>
+        <item quantity="other">%1$d دفعة معلّقة</item>
+    </plurals>
+
+    <!-- Main / navigation -->
+    <string name="nav_insufficient_balance">رصيد %1$s غير كافٍ لـ %2$s. المتاح: %3$s، المطلوب: %4$s</string>
+</resources>

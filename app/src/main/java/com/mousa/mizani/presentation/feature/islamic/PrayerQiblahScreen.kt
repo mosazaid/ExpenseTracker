@@ -49,6 +49,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -183,7 +185,7 @@ fun PrayerQiblahScreen(
                 cityNameEn = uiState.selectedCity.nameEn,
                 cityNameAr = uiState.selectedCity.nameAr,
                 isUsingGps = uiState.isUsingGps,
-                gpsStatusMessage = uiState.gpsStatusMessage,
+                gpsStatus = uiState.gpsStatus,
                 onOpenCityPicker = { showCityDialog = true },
                 onGpsClick = {
                     if (PermissionHelper.hasLocationPermission(context)) {
@@ -333,7 +335,7 @@ private fun LocationSelectorCard(
     cityNameEn: String,
     cityNameAr: String,
     isUsingGps: Boolean,
-    gpsStatusMessage: String?,
+    gpsStatus: GpsStatus?,
     onOpenCityPicker: () -> Unit,
     onGpsClick: () -> Unit
 ) {
@@ -372,7 +374,7 @@ private fun LocationSelectorCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isUsingGps) "GPS Active" else "Use Device GPS",
+                        text = if (isUsingGps) stringResource(R.string.islamic_prayer_gps_on) else stringResource(R.string.islamic_prayer_gps_use),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isUsingGps) FinancePositive else MaterialTheme.colorScheme.primary
@@ -418,16 +420,16 @@ private fun LocationSelectorCard(
 
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = "Search Location",
+                        contentDescription = stringResource(R.string.islamic_prayer_search_location_cd),
                         tint = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            if (gpsStatusMessage != null) {
+            if (gpsStatus != null) {
                 Text(
-                    text = gpsStatusMessage,
+                    text = gpsStatusText(gpsStatus),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -447,8 +449,6 @@ private fun SearchableCityPickerDialog(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedRegion by remember { mutableStateOf("All") }
-
-    val regions = listOf("All", "Europe & Austria", "Southeast Asia", "Arab World", "Americas & Others")
 
     val filteredCities = remember(searchQuery, selectedRegion) {
         PrayerTimesCalculator.PRESET_CITIES.filter { city ->
@@ -477,21 +477,21 @@ private fun SearchableCityPickerDialog(
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Select Location",
+                    text = stringResource(R.string.islamic_prayer_select_location),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search city or country...") },
+                    placeholder = { Text(stringResource(R.string.islamic_prayer_search_city_hint)) },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null)
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Outlined.Clear, contentDescription = "Clear")
+                                Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.islamic_prayer_clear))
                             }
                         }
                     },
@@ -512,17 +512,17 @@ private fun SearchableCityPickerDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    items(regions) { region ->
+                    items(CITY_REGIONS) { region ->
                         FilterChip(
-                            selected = selectedRegion == region,
-                            onClick = { selectedRegion = region },
-                            label = { Text(region, style = MaterialTheme.typography.labelSmall) }
+                            selected = selectedRegion == region.key,
+                            onClick = { selectedRegion = region.key },
+                            label = { Text(stringResource(region.labelRes), style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
 
                 Text(
-                    text = "${filteredCities.size} cities available",
+                    text = pluralStringResource(R.plurals.islamic_prayer_cities_available, filteredCities.size, filteredCities.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -582,7 +582,7 @@ private fun SearchableCityPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.islamic_prayer_close))
             }
         }
     )
@@ -649,7 +649,7 @@ private fun QiblahCompassCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Target: ${String.format(java.util.Locale.US, "%.1f", qiblahBearing)}° from True North",
+                        text = stringResource(R.string.islamic_prayer_qiblah_target, String.format(java.util.Locale.US, "%.1f", qiblahBearing)),
                         style = MaterialTheme.typography.bodySmall.withTabularNums(),
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -667,9 +667,9 @@ private fun QiblahCompassCard(
                 ) {
                     Text(
                         text = when (compassReading.accuracy) {
-                            SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> "High Precision"
-                            SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> "Med Accuracy"
-                            else -> "Calibrate (∞)"
+                            SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> stringResource(R.string.islamic_prayer_accuracy_high)
+                            SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> stringResource(R.string.islamic_prayer_accuracy_medium)
+                            else -> stringResource(R.string.islamic_prayer_accuracy_calibrate)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
@@ -826,7 +826,7 @@ private fun QiblahCompassCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Mosque,
-                        contentDescription = "Kaaba",
+                        contentDescription = stringResource(R.string.islamic_prayer_kaaba_cd),
                         tint = if (isAligned) emeraldGreen else goldAccent,
                         modifier = Modifier.size(20.dp)
                     )
@@ -1026,9 +1026,9 @@ private fun CompassCalibrationDialog(
                         )
                         Text(
                             text = when (accuracy) {
-                                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> "Precision: High (Calibrated)"
-                                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> "Precision: Good"
-                                else -> "Precision: Low (Calibrating...)"
+                                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> stringResource(R.string.islamic_prayer_precision_high)
+                                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> stringResource(R.string.islamic_prayer_precision_good)
+                                else -> stringResource(R.string.islamic_prayer_precision_low)
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -1109,7 +1109,7 @@ private fun CompassCalibrationDialog(
 
                 if (abs(declination) > 0.1f) {
                     Text(
-                        text = "Geomagnetic Declination: ${String.format(java.util.Locale.US, "%+.1f°", declination)} (True North compensated)",
+                        text = stringResource(R.string.islamic_prayer_declination, String.format(java.util.Locale.US, "%+.1f", declination)),
                         style = MaterialTheme.typography.labelSmall.withTabularNums(),
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -1166,7 +1166,7 @@ private fun CalculationMethodCard(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                         ) {
                             Text(
-                                text = "Auto (${detectedCountryCode ?: "GPS"})",
+                                text = stringResource(R.string.islamic_prayer_auto_method, detectedCountryCode ?: "GPS"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -1176,13 +1176,13 @@ private fun CalculationMethodCard(
                     }
                 }
                 Text(
-                    text = method.displayName,
+                    text = method.localizedName(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = method.description,
+                    text = method.localizedDescription(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -1300,7 +1300,7 @@ private fun DailyPrayersScheduleCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Reminders",
+                        text = stringResource(R.string.islamic_prayer_reminders),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -1331,7 +1331,7 @@ private fun DailyPrayersScheduleCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "سجل الصلوات اليومي • Salah Checklist",
+                            text = stringResource(R.string.prayer_checklist_title),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -1346,17 +1346,18 @@ private fun DailyPrayersScheduleCard(
             }
 
             val prayerItems = listOf(
-                PrayerRowData("Fajr", "الفجر", schedule.fajr, fajrAlert, canRemind = true),
-                PrayerRowData("Sunrise", "الشروق", schedule.sunrise, false, canRemind = false),
-                PrayerRowData("Dhuhr", "الظهر", schedule.dhuhr, dhuhrAlert, canRemind = true),
-                PrayerRowData("Asr", "العصر", schedule.asr, asrAlert, canRemind = true),
-                PrayerRowData("Maghrib", "المغرب", schedule.maghrib, maghribAlert, canRemind = true),
-                PrayerRowData("Isha", "العشاء", schedule.isha, ishaAlert, canRemind = true)
+                PrayerRowData("Fajr", R.string.prayer_fajr, schedule.fajr, fajrAlert, canRemind = true),
+                PrayerRowData("Sunrise", R.string.prayer_sunrise, schedule.sunrise, false, canRemind = false),
+                PrayerRowData("Dhuhr", R.string.prayer_dhuhr, schedule.dhuhr, dhuhrAlert, canRemind = true),
+                PrayerRowData("Asr", R.string.prayer_asr, schedule.asr, asrAlert, canRemind = true),
+                PrayerRowData("Maghrib", R.string.prayer_maghrib, schedule.maghrib, maghribAlert, canRemind = true),
+                PrayerRowData("Isha", R.string.prayer_isha, schedule.isha, ishaAlert, canRemind = true)
             )
 
             prayerItems.forEach { item ->
                 val isNext = schedule.nextPrayerName == item.nameEn
                 val isPrayed = prayedTodayList.contains(item.nameEn)
+                val displayName = stringResource(item.nameRes)
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
@@ -1388,7 +1389,7 @@ private fun DailyPrayersScheduleCard(
                             )
                             Column {
                                 Text(
-                                    text = "${item.nameEn} • ${item.nameAr}",
+                                    text = displayName,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal
                                 )
@@ -1413,7 +1414,7 @@ private fun DailyPrayersScheduleCard(
                                 ) {
                                     Icon(
                                         imageVector = if (isPrayed) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
-                                        contentDescription = "Mark ${item.nameEn} as prayed",
+                                        contentDescription = stringResource(R.string.islamic_prayer_mark_prayed_cd, displayName),
                                         tint = if (isPrayed) FinancePositive else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1425,7 +1426,7 @@ private fun DailyPrayersScheduleCard(
                                 ) {
                                     Icon(
                                         imageVector = if (item.alertEnabled) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
-                                        contentDescription = "Toggle reminder for ${item.nameEn}",
+                                        contentDescription = stringResource(R.string.islamic_prayer_toggle_reminder_cd, displayName),
                                         tint = if (item.alertEnabled) FinancePositive else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1443,7 +1444,7 @@ private fun DailyPrayersScheduleCard(
 
 private data class PrayerRowData(
     val nameEn: String,
-    val nameAr: String,
+    @StringRes val nameRes: Int,
     val time: String,
     val alertEnabled: Boolean,
     val canRemind: Boolean
@@ -1504,7 +1505,7 @@ private fun CalculationMethodDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Auto-detect by Location",
+                                    text = stringResource(R.string.islamic_prayer_auto_detect_title),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isAuto) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1519,7 +1520,7 @@ private fun CalculationMethodDialog(
                                 }
                             }
                             Text(
-                                text = "Recommends: ${autoMethod.displayName}",
+                                text = stringResource(R.string.islamic_prayer_recommends, autoMethod.localizedName()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.outline
                             )
@@ -1553,13 +1554,13 @@ private fun CalculationMethodDialog(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = method.displayName,
+                                    text = method.localizedName(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = method.description,
+                                    text = method.localizedDescription(),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -1579,7 +1580,7 @@ private fun CalculationMethodDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.islamic_prayer_close))
             }
         }
     )
@@ -1624,7 +1625,7 @@ private fun AdhanSoundCard(
                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
                     ) {
                         Text(
-                            text = "Assabile Curated",
+                            text = stringResource(R.string.islamic_prayer_assabile_curated),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.tertiary,

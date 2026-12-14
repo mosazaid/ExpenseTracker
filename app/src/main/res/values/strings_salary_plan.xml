@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_item_salary_plan">Salary Plan</string>
+    <string name="salary_plan_title">Salary Plan</string>
+    <string name="salary_plan_intro">Set money aside for what you pay every salary. Only costs from each of your last 3 periods are suggested, at their usual amount. Tap × to skip one for this salary.</string>
+    <string name="salary_plan_no_history">Not enough history yet. Enter the amounts yourself.</string>
+    <string name="salary_plan_suggested">Usual: %1$s</string>
+    <string name="salary_plan_spent_so_far">Spent so far: %1$s</string>
+    <string name="salary_plan_total_to_reserve">To reserve: %1$s</string>
+    <string name="salary_plan_save">Save plan</string>
+    <string name="salary_plan_edit">Edit plan</string>
+    <string name="salary_plan_copy_last">Copy last plan</string>
+    <string name="salary_plan_create">Plan this salary</string>
+    <string name="salary_plan_remove">Remove plan</string>
+    <string name="salary_plan_cancel">Cancel</string>
+    <string name="salary_plan_available">Available (Cash + Bank)</string>
+    <string name="salary_plan_still_reserved">Still reserved</string>
+    <string name="salary_plan_truly_free">Truly free to spend</string>
+    <string name="salary_plan_shortfall">You have %1$s but %2$s is still reserved. Short by %3$s.</string>
+    <string name="salary_plan_left_of">%1$s left of %2$s</string>
+    <string name="salary_plan_overspent">Over by %1$s</string>
+    <string name="salary_plan_empty">No reserves in this plan yet.</string>
+    <string name="salary_plan_amount_label">Amount</string>
+    <string name="salary_plan_budget_title">Update category budgets?</string>
+    <string name="salary_plan_budget_body">Your usual spending in these categories differs from their budgets. Budget alerts use the budget you set.</string>
+    <string name="salary_plan_budget_change">Budget %1$s → %2$s</string>
+    <string name="salary_plan_budget_new">No budget → %1$s</string>
+    <string name="salary_plan_budget_apply">Set</string>
+    <string name="salary_plan_budget_updated">Budget updated</string>
+    <string name="salary_plan_saved">Plan saved</string>
+    <string name="salary_plan_removed">Plan removed</string>
+    <string name="salary_plan_load_failed">Couldn\'t load the plan. Try again.</string>
+    <string name="salary_plan_save_failed">Couldn\'t save the plan. Try again.</string>
+    <string name="salary_plan_card_prompt">Set money aside for your regular costs and see what is truly free to spend.</string>
+    <string name="salary_plan_card_free">Truly free: %1$s</string>
+    <string name="salary_plan_card_details">About %1$s a day · %2$s still reserved</string>
+    <string name="salary_plan_commitments">Recurring still due</string>
+    <string name="salary_plan_commitments_note">Planned in Recurring. An item drops off here once it is paid.</string>
+    <string name="salary_plan_commitment_times">%1$s × %2$d</string>
+    <string name="salary_plan_skip">Skip for this salary</string>
+    <string name="salary_plan_skipped">Skipped for this salary. It will be suggested again next salary.</string>
+    <string name="salary_plan_income">This salary\'s income</string>
+    <string name="salary_plan_planned">Planned</string>
+    <string name="salary_plan_planned_share">Planned (%1$d%% of income)</string>
+    <string name="salary_plan_left_after_plan">Left after the plan</string>
+    <string name="salary_plan_over_income">Your plan is %1$s more than this salary\'s income.</string>
+</resources>

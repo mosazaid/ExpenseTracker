@@ -48,6 +48,12 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindSalaryPlanRepository(
+        impl: com.mousa.mizani.data.repository.SalaryPlanRepositoryImpl
+    ): com.mousa.mizani.domain.repository.ISalaryPlanRepository
+
+    @Binds
+    @Singleton
     abstract fun bindRecurringRepository(impl: RecurringRepositoryImpl): IRecurringRepository
 
     @Binds

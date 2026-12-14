@@ -23,6 +23,9 @@ import com.mousa.mizani.domain.prayer.PrayerTimesCalculator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import com.mousa.mizani.presentation.common.CategoryTranslations
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -37,6 +40,14 @@ class App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var userPreferences: com.mousa.mizani.data.preferences.UserPreferences
+
+    @Inject
+    lateinit var categoryDao: com.mousa.mizani.data.database.dao.CategoryDao
+
+    @Inject
+    lateinit var subCategoryDao: com.mousa.mizani.data.database.dao.SubCategoryDao
+
+    private val appScope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocaleHelper.onAttach(base))
@@ -55,6 +66,22 @@ class App : Application(), Configuration.Provider {
         scheduleLoanReminderWorker()
         scheduleAutoDeductRecurringWorker()
         syncPrayerAlarms()
+        keepCategoryTranslationsInSync()
+    }
+
+    /** Fills the display cache of user-entered translated names (ADR-005) and keeps it current. */
+    private fun keepCategoryTranslationsInSync() {
+        appScope.launch {
+            combine(
+                categoryDao.getAllCategories(),
+                subCategoryDao.getAllSubCategories()
+            ) { categories, subCategories ->
+                categories.map { it.name to it.translatedName } +
+                    subCategories.map { it.name to it.translatedName }
+            }
+                .catch { e -> android.util.Log.e("App", "Category translations not loaded", e) }
+                .collect { CategoryTranslations.update(it) }
+        }
     }
 
     private fun syncPrayerAlarms() {

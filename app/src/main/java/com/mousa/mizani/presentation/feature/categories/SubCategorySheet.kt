@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,8 +48,10 @@ fun SubCategorySheet(
     onDismiss: () -> Unit,
     viewModel: SubCategoryManagerViewModel = hiltViewModel()
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val state by viewModel.state.collectAsState()
     var pendingDelete by remember { mutableStateOf<SubCategoryItem?>(null) }
+    var pendingTranslate by remember { mutableStateOf<SubCategory?>(null) }
     var pendingUnused by remember { mutableStateOf<List<SubCategory>?>(null) }
 
     LaunchedEffect(category.id) { viewModel.open(category.id) }
@@ -58,7 +62,7 @@ fun SubCategorySheet(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = stringResource(R.string.subcategories_title, category.name),
+                text = stringResource(R.string.subcategories_title, com.mousa.mizani.presentation.common.localizedCategoryName(category.name)),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -70,7 +74,11 @@ fun SubCategorySheet(
                 state.items.isEmpty() -> Text(stringResource(R.string.subcategories_empty))
                 else -> LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                     items(state.items, key = { it.subCategory.id }) { item ->
-                        SubCategoryRow(item = item, onDelete = { pendingDelete = item })
+                        SubCategoryRow(
+                            item = item,
+                            onTranslate = { pendingTranslate = item.subCategory },
+                            onDelete = { pendingDelete = item }
+                        )
                     }
                 }
             }
@@ -85,9 +93,20 @@ fun SubCategorySheet(
         }
     }
 
+    pendingTranslate?.let { sub ->
+        TranslateDialog(
+            subCategory = sub,
+            onSave = { text ->
+                viewModel.setTranslation(sub, text)
+                pendingTranslate = null
+            },
+            onDismiss = { pendingTranslate = null }
+        )
+    }
+
     pendingDelete?.let { item ->
         ConfirmDeleteDialog(
-            title = stringResource(R.string.subcategory_delete_title, item.subCategory.name),
+            title = stringResource(R.string.subcategory_delete_title, com.mousa.mizani.presentation.common.localizedCategoryName(item.subCategory.name)),
             message = stringResource(
                 if (item.isUsed) R.string.subcategory_delete_used_message
                 else R.string.subcategory_delete_message
@@ -103,7 +122,7 @@ fun SubCategorySheet(
     pendingUnused?.let { previewed ->
         ConfirmDeleteDialog(
             title = stringResource(R.string.subcategories_delete_unused, previewed.size),
-            message = previewed.joinToString("\n") { "• ${it.name}" },
+            message = previewed.joinToString("\n") { "• ${com.mousa.mizani.presentation.common.CategoryNames.localize(context, it.name)}" },
             onConfirm = {
                 viewModel.deleteUnused(previewed)
                 pendingUnused = null
@@ -114,13 +133,13 @@ fun SubCategorySheet(
 }
 
 @Composable
-private fun SubCategoryRow(item: SubCategoryItem, onDelete: () -> Unit) {
+private fun SubCategoryRow(item: SubCategoryItem, onTranslate: () -> Unit, onDelete: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = item.subCategory.name, style = MaterialTheme.typography.bodyLarge)
+            Text(text = com.mousa.mizani.presentation.common.localizedCategoryName(item.subCategory.name), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(
                     if (item.isUsed) R.string.subcategory_used else R.string.subcategory_not_used
@@ -129,10 +148,16 @@ private fun SubCategoryRow(item: SubCategoryItem, onDelete: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        IconButton(onClick = onTranslate) {
+            Icon(
+                imageVector = Icons.Outlined.Translate,
+                contentDescription = stringResource(R.string.subcategory_translate_title, com.mousa.mizani.presentation.common.localizedCategoryName(item.subCategory.name))
+            )
+        }
         IconButton(onClick = onDelete) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
-                contentDescription = stringResource(R.string.subcategory_delete_title, item.subCategory.name),
+                contentDescription = stringResource(R.string.subcategory_delete_title, com.mousa.mizani.presentation.common.localizedCategoryName(item.subCategory.name)),
                 tint = MaterialTheme.colorScheme.error
             )
         }
@@ -159,6 +184,28 @@ private fun ConfirmDeleteDialog(
                 Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
             }
         },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+/** Sets the name shown when the app is in the other language (ADR-005). */
+@Composable
+private fun TranslateDialog(subCategory: SubCategory, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember(subCategory.id) { mutableStateOf(subCategory.translatedName.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.subcategory_translate_title, subCategory.name)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.cats_translated_label)) },
+                supportingText = { Text(stringResource(R.string.cats_translated_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }

@@ -33,6 +33,8 @@ import com.mousa.mizani.core.format.CurrencyUtils
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.presentation.common.AppTopBar
+import com.mousa.mizani.presentation.common.CategoryNames
+import com.mousa.mizani.presentation.common.localizedCategoryName
 import com.mousa.mizani.presentation.feature.statistics.components.CategoryRow
 import com.mousa.mizani.presentation.theme.withTabularNums
 import com.mousa.mizani.presentation.feature.budget.BudgetViewModel
@@ -63,6 +65,7 @@ fun CategoriesScreen(
     var showAddCategorySheet by remember { mutableStateOf(false) }
     var editingCategory by remember { mutableStateOf<Category?>(null) }
     var categoryName by remember { mutableStateOf("") }
+    var translatedName by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf(Color(0xFF3B82F6)) }
     var selectedIcon by remember { mutableStateOf("🛒") }
 
@@ -89,9 +92,9 @@ fun CategoriesScreen(
             title = {
                 Text(
                     text = if (currentProgress != null && currentProgress.limit > 0)
-                        "Edit Budget: ${targetCat.name}"
+                        stringResource(R.string.cats_budget_edit_title, localizedCategoryName(targetCat.name))
                     else
-                        "Set Monthly Budget: ${targetCat.name}",
+                        stringResource(R.string.cats_budget_set_title, localizedCategoryName(targetCat.name)),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -99,7 +102,7 @@ fun CategoriesScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Specify a monthly spending limit for ${targetCat.name}. The app will track progress and alert you as you near the limit.",
+                        text = stringResource(R.string.cats_budget_desc, localizedCategoryName(targetCat.name)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -107,7 +110,7 @@ fun CategoriesScreen(
                     OutlinedTextField(
                         value = budgetAmount,
                         onValueChange = { budgetAmount = CurrencyUtils.cleanDecimalInput(it) },
-                        label = { Text("Monthly Budget Limit") },
+                        label = { Text(stringResource(R.string.cats_budget_limit)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         modifier = Modifier.fillMaxWidth()
@@ -138,7 +141,7 @@ fun CategoriesScreen(
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Current Month Spent:", style = MaterialTheme.typography.labelSmall)
+                                Text(stringResource(R.string.cats_budget_spent), style = MaterialTheme.typography.labelSmall)
                                 Text(
                                     CurrencyUtils.formatCurrency(currentProgress.spent),
                                     style = MaterialTheme.typography.labelSmall.withTabularNums(),
@@ -163,7 +166,7 @@ fun CategoriesScreen(
                     },
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Save Budget")
+                    Text(stringResource(R.string.cats_budget_save))
                 }
             },
             dismissButton = {
@@ -179,11 +182,11 @@ fun CategoriesScreen(
                             },
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                         ) {
-                            Text("Remove")
+                            Text(stringResource(R.string.cats_remove))
                         }
                     }
                     TextButton(onClick = { budgetCategory = null }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             }
@@ -207,7 +210,7 @@ fun CategoriesScreen(
             shape = RoundedCornerShape(20.dp),
             title = {
                 Text(
-                    text = if (editingCategory != null) "Edit Category" else "New Category",
+                    text = stringResource(if (editingCategory != null) R.string.cats_edit_title else R.string.cats_new_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -217,13 +220,26 @@ fun CategoriesScreen(
                     OutlinedTextField(
                         value = categoryName,
                         onValueChange = { categoryName = it },
-                        label = { Text("Category Name") },
+                        enabled = editingCategory?.isDefault != true,
+                        label = { Text(stringResource(R.string.cats_name_label)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = translatedName,
+                        onValueChange = { translatedName = it },
+                        label = { Text(stringResource(R.string.cats_translated_label)) },
+                        placeholder = {
+                            CategoryNames.resFor(categoryName)?.let { Text(stringResource(it)) }
+                        },
+                        supportingText = { Text(stringResource(R.string.cats_translated_hint)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Text("Pick Color", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.cats_pick_color), style = MaterialTheme.typography.labelSmall)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -243,7 +259,7 @@ fun CategoriesScreen(
                         }
                     }
 
-                    Text("Pick Icon", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.cats_pick_icon), style = MaterialTheme.typography.labelSmall)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -269,26 +285,38 @@ fun CategoriesScreen(
                     onClick = {
                         if (categoryName.isNotBlank()) {
                             val colorHex = String.format("#%06X", selectedColor.toArgb() and 0xFFFFFF)
-                            val category = Category(
-                                id = editingCategory?.id ?: 0,
-                                name = categoryName,
-                                icon = selectedIcon,
-                                color = colorHex,
-                                type = selectedType
-                            )
-                            if (editingCategory == null) {
-                                viewModel.insertCategory(category)
+                            val translation = translatedName.trim().ifEmpty { null }
+                            val original = editingCategory
+                            if (original == null) {
+                                viewModel.insertCategory(
+                                    Category(
+                                        name = categoryName.trim(),
+                                        icon = selectedIcon,
+                                        color = colorHex,
+                                        type = selectedType,
+                                        translatedName = translation
+                                    )
+                                )
                             } else {
-                                viewModel.updateCategory(category)
+                                // Copy so isDefault and createdAt survive the edit.
+                                viewModel.updateCategory(
+                                    original.copy(
+                                        name = categoryName.trim(),
+                                        icon = selectedIcon,
+                                        color = colorHex,
+                                        translatedName = translation
+                                    )
+                                )
                             }
                             showAddCategorySheet = false
                             categoryName = ""
+                            translatedName = ""
                             editingCategory = null
                         }
                     },
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text(if (editingCategory != null) "Update" else "Create")
+                    Text(stringResource(if (editingCategory != null) R.string.cats_update else R.string.cats_create))
                 }
             },
             dismissButton = {
@@ -296,7 +324,7 @@ fun CategoriesScreen(
                     showAddCategorySheet = false
                     editingCategory = null
                 }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -315,6 +343,7 @@ fun CategoriesScreen(
                 onClick = {
                     editingCategory = null
                     categoryName = ""
+                    translatedName = ""
                     selectedColor = Color(0xFF3B82F6)
                     selectedIcon = "🛒"
                     showAddCategorySheet = true
@@ -325,7 +354,7 @@ fun CategoriesScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add Category",
+                    contentDescription = stringResource(R.string.cats_add),
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -349,7 +378,7 @@ fun CategoriesScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Outlined.Category, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Text("Categories")
+                            Text(stringResource(R.string.cats_tab_categories))
                         }
                     }
                     SegmentedButton(
@@ -362,7 +391,7 @@ fun CategoriesScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Outlined.Savings, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Text("Monthly Budgets")
+                            Text(stringResource(R.string.cats_tab_budgets))
                         }
                     }
                 }
@@ -394,6 +423,7 @@ fun CategoriesScreen(
                         onEdit = { cat ->
                             editingCategory = cat
                             categoryName = cat.name
+                            translatedName = cat.translatedName.orEmpty()
                             selectedIcon = cat.icon
                             selectedColor = try {
                                 Color(android.graphics.Color.parseColor(cat.color))
@@ -445,7 +475,7 @@ fun CategoriesScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "Total Monthly Budget",
+                                    stringResource(R.string.cats_total_budget),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -470,7 +500,7 @@ fun CategoriesScreen(
 
                 item(key = "budget-categories-header") {
                     Text(
-                        "All Expense Categories & Limits",
+                        stringResource(R.string.cats_all_limits),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -484,6 +514,7 @@ fun CategoriesScreen(
                         onEdit = { cat ->
                             editingCategory = cat
                             categoryName = cat.name
+                            translatedName = cat.translatedName.orEmpty()
                             selectedIcon = cat.icon
                             selectedColor = try {
                                 Color(android.graphics.Color.parseColor(cat.color))
@@ -508,3 +539,4 @@ fun CategoriesScreen(
         }
     }
 }
+

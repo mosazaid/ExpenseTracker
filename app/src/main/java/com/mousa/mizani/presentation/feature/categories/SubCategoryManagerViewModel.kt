@@ -57,6 +57,16 @@ class SubCategoryManagerViewModel @Inject constructor(
         }
     }
 
+    /** Saves the name shown in the other language; blank clears it. */
+    fun setTranslation(subCategory: SubCategory, text: String) {
+        val translation = text.trim().ifEmpty { null }
+        viewModelScope.launch {
+            guarded(R.string.subcategory_translation_failed) {
+                categoryRepository.setSubCategoryTranslation(subCategory.id, translation)
+            }
+        }
+    }
+
     fun delete(subCategory: SubCategory) {
         viewModelScope.launch {
             guarded(R.string.subcategory_delete_failed) {

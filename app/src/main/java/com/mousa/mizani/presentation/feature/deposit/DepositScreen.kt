@@ -43,6 +43,7 @@ import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
+import com.mousa.mizani.presentation.common.localizedStoredText
 import com.mousa.mizani.presentation.common.AppTopBar
 import com.mousa.mizani.presentation.feature.deposit.DepositFilter
 import com.mousa.mizani.presentation.feature.deposit.DepositUiEvent
@@ -227,7 +228,7 @@ fun DepositScreen(
                                 ) {
                                     Icon(
                                         imageVector = if (uiState.isBalanceHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = "Toggle Balance Visibility",
+                                        contentDescription = stringResource(R.string.deposit_toggle_balance_cd),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
@@ -368,7 +369,7 @@ fun DepositScreen(
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "Pocket Wallet Available: ${CurrencyUtils.formatCurrency(uiState.walletBalance)}",
+                                        text = stringResource(R.string.deposit_wallet_available, CurrencyUtils.formatCurrency(uiState.walletBalance)),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -381,7 +382,7 @@ fun DepositScreen(
                 // ── Filter Chips ──
                 item {
                     Text(
-                        text = "Vault Transactions",
+                        text = stringResource(R.string.deposit_transactions_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -398,10 +399,10 @@ fun DepositScreen(
                                 label = {
                                     Text(
                                         when (filter) {
-                                            DepositFilter.ALL -> "All"
-                                            DepositFilter.PURCHASES -> "Purchases"
-                                            DepositFilter.INFLOWS -> "Deposits"
-                                            DepositFilter.TRANSFERS -> "Transfers"
+                                            DepositFilter.ALL -> stringResource(R.string.deposit_filter_all)
+                                            DepositFilter.PURCHASES -> stringResource(R.string.deposit_filter_purchases)
+                                            DepositFilter.INFLOWS -> stringResource(R.string.deposit_filter_deposits)
+                                            DepositFilter.TRANSFERS -> stringResource(R.string.deposit_filter_transfers)
                                         }
                                     )
                                 }
@@ -434,13 +435,13 @@ fun DepositScreen(
                                     modifier = Modifier.size(40.dp)
                                 )
                                 Text(
-                                    text = "No vault transactions yet",
+                                    text = stringResource(R.string.deposit_empty_title),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "Deposit money into your Great Wallet to build reserves outside regular circulation.",
+                                    text = stringResource(R.string.deposit_empty_desc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -543,20 +544,19 @@ fun DepositTransactionCard(txn: Transaction) {
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = txn.description.ifBlank { "Vault Transaction" },
+                    text = localizedStoredText(txn.description).ifBlank { stringResource(R.string.deposit_txn_default) },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
+                val typeLabel = when (txn.type) {
+                    TransactionType.EXPENSE -> stringResource(R.string.deposit_type_purchase)
+                    TransactionType.INCOME -> stringResource(R.string.deposit_type_inflow)
+                    else -> stringResource(R.string.deposit_type_transfer)
+                }
                 Text(
-                    text = "${DateUtils.formatDate(txn.date)} • ${
-                        when (txn.type) {
-                            TransactionType.EXPENSE -> "Capital Purchase"
-                            TransactionType.INCOME -> "Deposit Inflow"
-                            else -> "Vault Transfer"
-                        }
-                    }",
+                    text = "${DateUtils.formatDate(txn.date)} • $typeLabel",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -593,12 +593,12 @@ fun DepositFundsDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = CurrencyUtils.cleanDecimalInput(it) },
-                    label = { Text("Amount") },
+                    label = { Text(stringResource(R.string.amount)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Source Account", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.deposit_source_account), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(AccountType.BANK, AccountType.CASH, AccountType.DEPOSIT).forEach { acct ->
                         FilterChip(
@@ -607,10 +607,10 @@ fun DepositFundsDialog(
                             label = {
                                 Text(
                                     when (acct) {
-                                        AccountType.BANK -> "Bank"
-                                        AccountType.CASH -> "Cash"
-                                        AccountType.DEPOSIT -> "Direct Injection"
-                                        AccountType.WALLET -> "Wallet"
+                                        AccountType.BANK -> stringResource(R.string.account_bank)
+                                        AccountType.CASH -> stringResource(R.string.account_cash)
+                                        AccountType.DEPOSIT -> stringResource(R.string.deposit_source_direct)
+                                        AccountType.WALLET -> stringResource(R.string.account_wallet)
                                     }
                                 )
                             }
@@ -621,8 +621,8 @@ fun DepositFundsDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Description / Source Note") },
-                    placeholder = { Text("e.g. Savings allocation, bonus") },
+                    label = { Text(stringResource(R.string.deposit_note_label)) },
+                    placeholder = { Text(stringResource(R.string.deposit_note_hint)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -635,11 +635,11 @@ fun DepositFundsDialog(
                 },
                 enabled = (amountText.toDoubleOrNull() ?: 0.0) > 0
             ) {
-                Text("Confirm Deposit")
+                Text(stringResource(R.string.deposit_confirm_deposit))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -668,7 +668,7 @@ fun BuyFromVaultDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = CurrencyUtils.cleanDecimalInput(it) },
-                    label = { Text("Amount") },
+                    label = { Text(stringResource(R.string.amount)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -676,8 +676,8 @@ fun BuyFromVaultDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Asset / Purchase Name") },
-                    placeholder = { Text("e.g. Real estate share, gold, laptop") },
+                    label = { Text(stringResource(R.string.deposit_asset_name)) },
+                    placeholder = { Text(stringResource(R.string.deposit_asset_hint)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -690,11 +690,11 @@ fun BuyFromVaultDialog(
                 },
                 enabled = (amountText.toDoubleOrNull() ?: 0.0) > 0
             ) {
-                Text("Confirm Purchase")
+                Text(stringResource(R.string.deposit_confirm_purchase))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -713,7 +713,7 @@ fun WalletVaultTransferDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Transfer Funds") },
+        title = { Text(stringResource(R.string.deposit_transfer_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -723,20 +723,20 @@ fun WalletVaultTransferDialog(
                     FilterChip(
                         selected = toWallet,
                         onClick = { toWallet = true },
-                        label = { Text("Vault → Wallet") },
+                        label = { Text(stringResource(R.string.deposit_vault_to_wallet)) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = !toWallet,
                         onClick = { toWallet = false },
-                        label = { Text("Wallet → Vault") },
+                        label = { Text(stringResource(R.string.deposit_wallet_to_vault)) },
                         modifier = Modifier.weight(1f)
                     )
                 }
 
                 Text(
-                    text = if (toWallet) "Available in Vault: ${CurrencyUtils.formatCurrency(vaultBalance)}"
-                    else "Available in Wallet: ${CurrencyUtils.formatCurrency(walletBalance)}",
+                    text = if (toWallet) stringResource(R.string.deposit_available_in_vault, CurrencyUtils.formatCurrency(vaultBalance))
+                    else stringResource(R.string.deposit_available_in_wallet, CurrencyUtils.formatCurrency(walletBalance)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -744,7 +744,7 @@ fun WalletVaultTransferDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = CurrencyUtils.cleanDecimalInput(it) },
-                    label = { Text("Amount") },
+                    label = { Text(stringResource(R.string.amount)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -752,7 +752,7 @@ fun WalletVaultTransferDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Note (optional)") },
+                    label = { Text(stringResource(R.string.deposit_note_optional)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -768,11 +768,11 @@ fun WalletVaultTransferDialog(
                 },
                 enabled = (amountText.toDoubleOrNull() ?: 0.0) > 0
             ) {
-                Text("Transfer")
+                Text(stringResource(R.string.action_transfer))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

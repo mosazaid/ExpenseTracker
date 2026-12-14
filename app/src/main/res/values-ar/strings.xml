@@ -481,28 +481,28 @@
     <string name="pacing_info_early_cycle_title">المصاريف الكبيرة في بداية الدورة</string>
     <string name="pacing_info_early_cycle_desc">في الأيام الأولى من الدورة (مثل الأيام 1 إلى 5)، تكون المصاريف الكبيرة مقدماً مثل الإيجار أو الفواتير شائعة وطبيعية. يتعرف النظام على هذه المدفوعات ويحسب المخصص اليومي الآمن للأيام المتبقية دون إصدار توقعات خطية غير واقعية.</string>
     <string name="pacing_info_safe_spend_title">المصروف اليومي الآمن</string>
-    <string name="pacing_info_safe_spend_desc">الحد الموصى به يومياً لما تبقى من أيام الدورة: (الميزانية المتبقية ÷ الأيام المتبقية). الإنفاق ضمن هذا المعدل يضمن إنهاء الدورة بفائض مالي إيجابي.</string>
+    <string name="pacing_info_safe_spend_desc">المبلغ الذي يمكنك صرفه كل يوم حتى نهاية الفترة: المال المتبقي ÷ الأيام المتبقية مع اليوم. لا يزيد المال المتبقي أبداً عمّا هو موجود فعلاً في النقد والبنك، لذلك يقلّ إذا انتهى الشهر الماضي بعجز.</string>
     <string name="pacing_info_projection_title">الفائض أو العجز المتوقع</string>
-    <string name="pacing_info_projection_desc">الرصيد الصافي المتوقع عند انتهاء الدورة المالية، ويُحسب بمقارنة الميزانية بالمصروفات الحالية والمعدل الواقعي للأيام المتبقية.</string>
+    <string name="pacing_info_projection_desc">ما يُتوقع أن يتبقى لديك عند نهاية الفترة إذا استمر صرفك اليومي بالمعدل الحالي. الفواتير المتكررة المدفوعة لا تُكرَّر في التوقع.</string>
     <string name="pacing_info_close">فهمت ذلك</string>
 
     <!-- Pacing Status Details Guide -->
     <string name="pacing_guide_title">دليل حالات وتيرة الصرف والمعادلات</string>
     <string name="pacing_guide_subtitle">الشروط الرياضية الدقيقة والتوجيهات المالية لكل حالة</string>
     <string name="pacing_status_super_saver">توفير فائق (Super Saver)</string>
-    <string name="pacing_status_super_saver_condition">السرعة &lt; 0.50x • الصرف بأقل من نصف المعدل الزمني</string>
+    <string name="pacing_status_super_saver_condition" formatted="false">يُتوقع أن تنهي الفترة ومعك 20% أو أكثر من الميزانية</string>
     <string name="pacing_status_super_saver_desc">تظهر عندما تكون المصاريف منخفضة جداً مقارنة بالأيام المنقضية. متوقع فائض مالي ممتاز بنهاية الدورة.</string>
     <string name="pacing_status_optimal">إيقاع صحي ومثالي (Optimal)</string>
-    <string name="pacing_status_optimal_condition">السرعة بين 0.50x و 1.10x • الصرف متوافق مع الأيام المنقضية (±10%)</string>
+    <string name="pacing_status_optimal_condition" formatted="false">يُتوقع أن تنهي الفترة ومعك من 0% إلى 20% من الميزانية</string>
     <string name="pacing_status_optimal_desc">تظهر عندما تسير المصاريف بتوازن تام مع الجدول الزمني. لا حاجة لتعديلات لإنهاء الدورة ضمن الميزانية.</string>
     <string name="pacing_status_moderate">وتيرة مرتفعة قليلاً (Moderate Burn)</string>
-    <string name="pacing_status_moderate_condition">السرعة بين 1.10x و 1.35x (أو &gt;1.25x ببداية الدورة) • تسبق الوقت الزمني</string>
+    <string name="pacing_status_moderate_condition" formatted="false">عجز متوقع حتى 15% من الميزانية (أو أي عجز في الأيام 1–5)</string>
     <string name="pacing_status_moderate_desc" formatted="false">تظهر عندما يسبق الإنفاق الوقت بنسبة 10% إلى 35%. التزم بالحد اليومي الآمن لاستعادة التوازن بسهولة.</string>
     <string name="pacing_status_high">سرعة إنفاق عالية (High Burn)</string>
-    <string name="pacing_status_high_condition">السرعة &gt; 1.35x • وتيرة الإنفاق أسرع بـ 35% من المعدل الآمن</string>
+    <string name="pacing_status_high_condition" formatted="false">عجز متوقع أكثر من 15% من الميزانية</string>
     <string name="pacing_status_high_desc">تظهر عند تسارع الصرف بشكل ملحوظ عن الزمن. أجّل المشتريات غير الضرورية والتزم بالحد اليومي لتجنب العجز.</string>
     <string name="pacing_status_deficit">تنبيه عجز حرج (Deficit Alert)</string>
-    <string name="pacing_status_deficit_condition">المصروف المستهلك ≥ 100% • المصاريف تجاوزت الميزانية المتاحة</string>
+    <string name="pacing_status_deficit_condition">نفدت الميزانية، أو لم يتبقَّ شيء في النقد والبنك</string>
     <string name="pacing_status_deficit_desc">تظهر عند وصول المصاريف إلى 100% أو أكثر من الميزانية المتاحة. يجب حصر المصاريف القادمة في الضروريات القصوى فقط.</string>
     <string name="pacing_status_active_now">الحالة الحالية الآن</string>
 
@@ -793,5 +793,255 @@
         <item quantity="many">%1$d بندًا متكررًا يحتاج إلى انتباهك</item>
         <item quantity="other">%1$d بند متكرر يحتاج إلى انتباهك</item>
     </plurals>
-</resources>
 
+    <!-- Smart insights card -->
+    <string name="pacing_badge_super_saver">توفير ممتاز</string>
+    <string name="pacing_badge_on_track">على المسار</string>
+    <string name="pacing_badge_elevated">أسرع قليلاً</string>
+    <string name="pacing_badge_high">صرف سريع</string>
+    <string name="pacing_badge_deficit">نفد المال</string>
+    <string name="pacing_cycle_day">%1$s • اليوم %2$d من %3$d</string>
+    <string name="pacing_day_of">اليوم %1$d من %2$d</string>
+    <string name="pacing_budget_used">المستخدم من الميزانية: %1$d%%</string>
+    <string name="pacing_time_passed">الوقت المنقضي: %1$d%%</string>
+    <string name="pacing_projected_surplus">الفائض المتوقع</string>
+    <string name="pacing_projected_deficit">العجز المتوقع</string>
+    <string name="pacing_at_current_pace">بوتيرتك الحالية</string>
+    <plurals name="pacing_days_left_incl_today">
+        <item quantity="zero">لا أيام متبقية</item>
+        <item quantity="one">لليوم فقط</item>
+        <item quantity="two">لليومين المتبقيين مع اليوم</item>
+        <item quantity="few">للأيام %1$d المتبقية مع اليوم</item>
+        <item quantity="many">لـ %1$d يومًا متبقيًا مع اليوم</item>
+        <item quantity="other">لـ %1$d يوم متبقٍ مع اليوم</item>
+    </plurals>
+    <string name="pacing_advice_deficit">لم يتبقَّ لديك مال لهذه الفترة. اقتصر على الضروريات حتى راتبك القادم.</string>
+    <string name="pacing_advice_capped">رصيد النقد والبنك أقل بـ %1$s مما تقوله الميزانية، لأن الشهر الماضي انتهى بعجز. التزم بـ %2$s يومياً.</string>
+    <string name="pacing_advice_early">الدفعات الكبيرة في بداية الفترة أمر طبيعي. من الآن، استهدف %1$s يومياً.</string>
+    <string name="pacing_advice_high">بهذه الوتيرة سيكون لديك عجز بمقدار %1$s. التزم بـ %2$s يومياً لتنهي الفترة ضمن الميزانية.</string>
+    <string name="pacing_advice_moderate">أنت متقدم قليلاً على الخطة وقد يكون لديك عجز بمقدار %1$s. حافظ على نحو %2$s يومياً لتستعيد التوازن.</string>
+    <string name="pacing_advice_optimal">أنت على المسار لتنهي الفترة ومعك %1$s.</string>
+    <string name="pacing_advice_super_saver">وتيرة رائعة: يُتوقع أن تنهي الفترة ومعك %1$s للادخار.</string>
+    <string name="pacing_info_cycle_value">اليوم %1$d من %2$d (انقضى %3$d%%)</string>
+    <string name="pacing_info_velocity_value">الوتيرة %1$s× • استُخدم %2$d%% من الميزانية</string>
+    <string name="pacing_info_early_active">مفعّل الآن: يتم تخفيف أثر دفعات بداية الفترة</string>
+    <string name="pacing_info_early_inactive">انتهت فترة بداية الدورة</string>
+    <string name="pacing_info_safe_value">%1$s يومياً</string>
+    <string name="pacing_info_surplus_value">فائض: +%1$s</string>
+    <string name="pacing_info_deficit_value">عجز: −%1$s</string>
+
+    <!-- Built-in category names (the database keeps the English name) -->
+    <string name="cat_car_transportation">السيارة والمواصلات</string>
+    <string name="cat_groceries_shopping">البقالة والتسوق</string>
+    <string name="cat_restaurants_cafes">المطاعم والمقاهي</string>
+    <string name="cat_subscriptions_ai_work">الاشتراكات والذكاء الاصطناعي / العمل</string>
+    <string name="cat_travel_entertainment">السفر والترفيه</string>
+    <string name="cat_personal_care_home">العناية الشخصية والمنزل</string>
+    <string name="cat_bills_utilities">الفواتير والخدمات</string>
+    <string name="cat_healthcare">الرعاية الصحية</string>
+    <string name="cat_education_learning">التعليم والتعلّم</string>
+    <string name="cat_family_kids">العائلة والأطفال</string>
+    <string name="cat_charity_giving">الصدقات والعطاء</string>
+    <string name="cat_loan">القرض</string>
+    <string name="cat_debt">الدين</string>
+    <string name="cat_other">أخرى</string>
+    <string name="cat_salary">الراتب</string>
+    <string name="cat_freelance_work">العمل الحر</string>
+    <string name="cat_business">الأعمال التجارية</string>
+    <string name="cat_investment">الاستثمار</string>
+    <string name="cat_gift">هدية</string>
+    <string name="cat_uncategorized">بدون فئة</string>
+    <string name="cat_select">اختر الفئة</string>
+
+    <!-- Built-in subcategory names -->
+    <string name="sub_groceries">البقالة</string>
+    <string name="sub_shopping">التسوق</string>
+    <string name="sub_chicken_meat">الدجاج واللحوم</string>
+    <string name="sub_snacks_sweets">التسالي والحلويات</string>
+    <string name="sub_education">التعليم</string>
+    <string name="sub_learning">التعلّم</string>
+    <string name="sub_courses">الدورات</string>
+    <string name="sub_books">الكتب</string>
+    <string name="sub_transportation">المواصلات</string>
+    <string name="sub_fuel">الوقود</string>
+    <string name="sub_car">السيارة</string>
+    <string name="sub_maintenance">الصيانة</string>
+    <string name="sub_restaurants">المطاعم</string>
+    <string name="sub_cafes">المقاهي</string>
+    <string name="sub_fast_food">الوجبات السريعة</string>
+    <string name="sub_subscriptions">الاشتراكات</string>
+    <string name="sub_ai">الذكاء الاصطناعي</string>
+    <string name="sub_work">العمل</string>
+    <string name="sub_travel">السفر</string>
+    <string name="sub_entertainment">الترفيه</string>
+    <string name="sub_movies">الأفلام</string>
+    <string name="sub_personal_care">العناية الشخصية</string>
+    <string name="sub_cleaning_supplies">مواد التنظيف</string>
+    <string name="sub_home_maintenance">صيانة المنزل</string>
+    <string name="sub_family">العائلة</string>
+    <string name="sub_kids">الأطفال</string>
+    <string name="sub_charity">الصدقة</string>
+    <string name="sub_giving">العطاء</string>
+    <string name="sub_freelance">العمل الحر</string>
+    <string name="sub_consulting">الاستشارات</string>
+    <string name="sub_barber_salon">الحلاق والصالون</string>
+    <string name="sub_skincare_cosmetics">العناية بالبشرة ومستحضرات التجميل</string>
+    <string name="sub_toiletries">أدوات النظافة الشخصية</string>
+    <string name="sub_perfume">العطور</string>
+    <string name="sub_kitchenware">أدوات المطبخ</string>
+    <string name="sub_tools_hardware">العدد والأدوات</string>
+    <string name="sub_furniture_decor">الأثاث والديكور</string>
+    <string name="sub_appliances_electronics">الأجهزة والإلكترونيات</string>
+    <string name="sub_laundry">الغسيل والكوي</string>
+    <string name="sub_garden_plants">الحديقة والنباتات</string>
+    <string name="sub_item">بند</string>
+    <string name="wallet_summary_title">المحفظة هذا العام (%1$s)</string>
+    <string name="wallet_summary_subtitle">ما بقي في المحفظة في نهاية كل شهر راتب</string>
+    <string name="wallet_summary_open">مفتوح</string>
+    <string name="wallet_summary_closed">مغلق</string>
+    <string name="history_all_subcategories">كل الفئات الفرعية</string>
+    <string name="history_subcategory">الفئة الفرعية</string>
+    <string name="stats_spike_driver">معظمها من %1$s (ارتفاع %2$d%%)</string>
+    <string name="stats_spike_top">ارتفاع %1$d%%. الأكبر: \"%2$s\" (%3$s)</string>
+    <plurals name="stats_spike_purchases">
+        <item quantity="zero">ارتفاع %1$d%% دون مشتريات</item>
+        <item quantity="one">ارتفاع %1$d%% في عملية شراء واحدة</item>
+        <item quantity="two">ارتفاع %1$d%% في عمليتي شراء</item>
+        <item quantity="few">ارتفاع %1$d%% في %2$d عمليات شراء</item>
+        <item quantity="many">ارتفاع %1$d%% في %2$d عملية شراء</item>
+        <item quantity="other">ارتفاع %1$d%% في %2$d عملية شراء</item>
+    </plurals>
+    <string name="cats_budget_edit_title">تعديل الميزانية: %1$s</string>
+    <string name="cats_budget_set_title">تحديد ميزانية شهرية: %1$s</string>
+    <string name="cats_budget_desc">حدد سقف إنفاق شهري لفئة %1$s. سيتابع التطبيق تقدمك وينبّهك عند الاقتراب من الحد.</string>
+    <string name="cats_budget_limit">سقف الميزانية الشهرية</string>
+    <string name="cats_budget_spent">المصروف هذا الشهر:</string>
+    <string name="cats_budget_save">حفظ الميزانية</string>
+    <string name="cats_remove">إزالة</string>
+    <string name="cats_edit_title">تعديل الفئة</string>
+    <string name="cats_new_title">فئة جديدة</string>
+    <string name="cats_name_label">اسم الفئة</string>
+    <string name="cats_translated_label">الاسم باللغة الأخرى (اختياري)</string>
+    <string name="cats_translated_hint">يظهر عندما يكون التطبيق باللغة الأخرى</string>
+    <string name="subcategory_translate_title">ترجمة %1$s</string>
+    <string name="subcategory_translation_failed">تعذّر حفظ الترجمة.</string>
+    <string name="cats_pick_color">اختر لوناً</string>
+    <string name="cats_pick_icon">اختر أيقونة</string>
+    <string name="cats_update">تحديث</string>
+    <string name="cats_create">إنشاء</string>
+    <string name="cats_add">إضافة فئة</string>
+    <string name="cats_tab_categories">الفئات</string>
+    <string name="cats_tab_budgets">الميزانيات الشهرية</string>
+    <string name="cats_total_budget">إجمالي الميزانية الشهرية</string>
+    <string name="cats_all_limits">كل فئات المصروفات وحدودها</string>
+    <string name="add_subcategory_label">الفئة الفرعية أو ملاحظة</string>
+    <string name="add_subcategory_placeholder">مثلاً: الوقود، البقالة، المقاهي</string>
+    <string name="add_subcategory_clear">مسح الفئة الفرعية</string>
+    <string name="add_subcategory_save_as">حفظ \"%1$s\" كفئة فرعية للمرات القادمة</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_title">ميزاني</string>
+    <plurals name="widget_days_to_payday">
+        <item quantity="zero">الراتب اليوم</item>
+        <item quantity="one">يوم واحد حتى الراتب</item>
+        <item quantity="two">يومان حتى الراتب</item>
+        <item quantity="few">%1$d أيام حتى الراتب</item>
+        <item quantity="many">%1$d يومًا حتى الراتب</item>
+        <item quantity="other">%1$d يوم حتى الراتب</item>
+    </plurals>
+    <string name="widget_liquid_available">النقد + البنك</string>
+    <string name="widget_safe_daily">الآمن يومياً</string>
+    <string name="widget_per_day">%1$s/يوم</string>
+    <string name="widget_today_spend">اليوم: %1$s</string>
+    <string name="widget_add_expense">+ مصروف</string>
+    <string name="widget_spent_today">مصروف اليوم</string>
+    <string name="widget_add">+ إضافة</string>
+    <string name="stats_base_period">الفترة الأساسية</string>
+    <string name="stats_compare_to">مقارنة مع</string>
+    <string name="stats_this_period">الفترة الحالية</string>
+    <string name="stats_period_current">%1$s (الحالية)</string>
+    <string name="stats_mode_same_days">نفس الأيام</string>
+    <string name="stats_mode_full_period">الفترة كاملة</string>
+    <string name="stats_vs_amount">مقابل %1$s</string>
+
+    <!-- In-app alerts, built from stored data when shown (see AlertContent) -->
+    <plurals name="inbox_active_alerts">
+        <item quantity="zero">لا توجد تنبيهات نشطة</item>
+        <item quantity="one">تنبيه نشط واحد</item>
+        <item quantity="two">تنبيهان نشطان</item>
+        <item quantity="few">%d تنبيهات نشطة</item>
+        <item quantity="many">%d تنبيهًا نشطًا</item>
+        <item quantity="other">%d تنبيه نشط</item>
+    </plurals>
+    <string name="inbox_alert_budget_exceeded_title">تم تجاوز الميزانية</string>
+    <string name="inbox_alert_budget_exceeded_message">تم تجاوز ميزانية %1$s (%2$s / %3$s).</string>
+    <string name="inbox_alert_budget_warning_title">تنبيه الميزانية</string>
+    <string name="inbox_alert_budget_warning_message">اقتربت من حد ميزانية %1$s (%2$s / %3$s).</string>
+    <string name="inbox_alert_loan_due_title">قسط قرض مستحق</string>
+    <string name="inbox_alert_loan_due_message">لديك قسط قرض: %1$s (%2$s). اضغط للمراجعة والدفع.</string>
+    <string name="inbox_alert_debt_owed_to_me_title">دين لك</string>
+    <string name="inbox_alert_debt_owed_to_me_message">%1$s مدين لك بمبلغ %2$s.</string>
+    <string name="inbox_alert_debt_i_owe_title">دين عليك</string>
+    <string name="inbox_alert_debt_i_owe_message">أنت مدين لـ %1$s بمبلغ %2$s.</string>
+    <string name="inbox_alert_daily_title">لم تُسجَّل أي مصاريف اليوم</string>
+    <string name="inbox_alert_daily_message">لم تسجّل أي مصروف اليوم. حافظ على تحديث ميزانيتك!</string>
+    <string name="inbox_alert_rollover_title">ترحيل الديون المفتوحة</string>
+    <plurals name="inbox_alert_rollover_message">
+        <item quantity="zero">بدأ شهر جديد. لا توجد ديون مفتوحة للمراجعة.</item>
+        <item quantity="one">بدأ شهر جديد. لديك دين مفتوح واحد للمراجعة والترحيل.</item>
+        <item quantity="two">بدأ شهر جديد. لديك دينان مفتوحان للمراجعة والترحيل.</item>
+        <item quantity="few">بدأ شهر جديد. لديك %d ديون مفتوحة للمراجعة والترحيل.</item>
+        <item quantity="many">بدأ شهر جديد. لديك %d دينًا مفتوحًا للمراجعة والترحيل.</item>
+        <item quantity="other">بدأ شهر جديد. لديك %d دين مفتوح للمراجعة والترحيل.</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_loan_remaining_desc">%1$s: متبقٍ %2$s من %3$s</string>
+    <string name="notif_prayer_title">حان وقت صلاة %1$s</string>
+    <string name="notif_prayer_desc">الساعة الآن %1$s، حان وقت أداء صلاة %2$s.</string>
+    <string name="notif_prayer_generic_title">حان وقت الصلاة</string>
+    <string name="notif_prayer_generic_desc">الساعة الآن %1$s، حان وقت الصلاة.</string>
+    <string name="notif_channel_salary">تذكيرات الراتب</string>
+    <string name="notif_channel_daily">تذكير المصاريف اليومي (9 مساءً)</string>
+    <string name="notif_channel_budget">تنبيهات الميزانية</string>
+    <string name="notif_channel_loans">تذكيرات أقساط القروض</string>
+    <string name="notif_channel_prayer">تذكيرات أوقات الصلاة</string>
+    <string name="notif_channel_prayer_with_sound">تذكيرات أوقات الصلاة (%1$s)</string>
+
+    <!-- Prayer calculation methods (PrayerCalculationMethod) -->
+    <string name="prayer_method_jordan">الأردن (دائرة الإفتاء العام)</string>
+    <string name="prayer_method_umm_al_qura">أم القرى (مكة المكرمة، السعودية)</string>
+    <string name="prayer_method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="prayer_method_turkey">رئاسة الشؤون الدينية (تركيا)</string>
+    <string name="prayer_method_karachi">جامعة العلوم الإسلامية (كراتشي)</string>
+    <string name="prayer_method_isna">الجمعية الإسلامية لأمريكا الشمالية (ISNA)</string>
+    <string name="prayer_method_mwl">رابطة العالم الإسلامي</string>
+    <string name="prayer_method_dubai">دبي (الشؤون الإسلامية في الإمارات)</string>
+    <string name="prayer_method_kuwait">وزارة الأوقاف الكويتية</string>
+    <string name="prayer_method_qatar">وزارة الأوقاف القطرية</string>
+    <string name="prayer_method_singapore">MUIS / JAKIM (جنوب شرق آسيا: سنغافورة، ماليزيا، إندونيسيا، الفلبين)</string>
+    <string name="prayer_method_tehran">معهد الجيوفيزياء (طهران)</string>
+    <string name="prayer_method_desc_angles">الفجر: %1$s°، العشاء: %2$s°</string>
+    <string name="prayer_method_desc_interval">الفجر: %1$s°، العشاء: بعد المغرب بـ %2$d دقيقة</string>
+    <string name="prayer_method_desc_fajr_only">الفجر: %1$s°</string>
+    <string name="prayer_checklist_title">سجل الصلوات اليومي</string>
+
+    <!-- Default texts the app saves into transactions, shown translated (see StoredTexts) -->
+    <string name="stored_deposit_inflow">إيداع في الخزنة</string>
+    <string name="stored_transfer_to_vault">تحويل إلى الخزنة</string>
+    <string name="stored_capital_purchase">شراء رأسمالي</string>
+    <string name="stored_vault_to_wallet">تحويل من الخزنة إلى المحفظة</string>
+    <string name="stored_wallet_to_vault">تحويل من المحفظة إلى الخزنة</string>
+    <string name="stored_transfer">تحويل</string>
+    <string name="stored_to_wallet">إلى المحفظة</string>
+    <string name="stored_from_wallet">من المحفظة</string>
+    <string name="stored_card_purchase">شراء بالبطاقة</string>
+    <string name="stored_fully_paid">مسدد بالكامل</string>
+    <string name="stored_loan_payment">قسط قرض: %1$s</string>
+    <string name="stored_debt_repayment">سداد دين: %1$s</string>
+    <string name="stored_repayment">سداد: %1$s</string>
+    <string name="stored_settled_debt">سداد الدين رقم %1$s</string>
+    <string name="stored_murabaha">مرابحة: %1$s</string>
+    <string name="stored_partial">سداد جزئي: %1$s</string>
+    <string name="stats_summary_title">ملخص %1$s</string>
+</resources>

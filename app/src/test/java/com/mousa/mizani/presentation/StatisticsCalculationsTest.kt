@@ -117,12 +117,14 @@ class StatisticsCalculationsTest {
             deltaAmount = chickenDelta,
             deltaPercent = chickenPct,
             baseTxnCount = 4,
-            varianceInsight = "Spike +47% across 4 purchases"
+            varianceInsight = com.mousa.mizani.presentation.feature.statistics.model.SpikeInsight(percent = 47, purchaseCount = 4)
         )
 
         assertEquals(35.0, chickenItem.deltaAmount, 0.001)
         assertEquals(46.666f, chickenItem.deltaPercent ?: 0f, 0.01f)
         assertNotNull(chickenItem.varianceInsight)
+        assertEquals(47, chickenItem.varianceInsight?.percent)
+        assertEquals(null, chickenItem.varianceInsight?.topDescription)
 
         // Snacks: 65.0 vs 80.0 (-18.75%)
         val snackBase = 65.0
@@ -196,7 +198,7 @@ class StatisticsCalculationsTest {
             deltaAmount = catDelta,
             deltaPercent = catDeltaPct,
             subcategories = subs,
-            topSpikeInsight = "Driven by Chicken & Meat (+47%)"
+            topSpikeInsight = com.mousa.mizani.presentation.feature.statistics.model.SpikeDriver(subcategoryName = "Chicken & Meat", percent = 47)
         )
 
         assertEquals(245.0, catItem.baseTotal, 0.001)

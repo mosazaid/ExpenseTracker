@@ -33,6 +33,7 @@ object DateUtils {
     private val dateTimeFormatter   = LocaleFormatter(PATTERN_DATE_TIME)
     private val weekRangeFormatter  = LocaleFormatter(PATTERN_MONTH_DAY)
     private val monthYearFormatter  = LocaleFormatter(PATTERN_MONTH_YEAR)
+    private val shortDayFormatter   = LocaleFormatter("MMM d")
 
     /** A formatter for [pattern] in the current default locale, rebuilt only when that locale changes. */
     private class LocaleFormatter(private val pattern: String) {
@@ -102,6 +103,10 @@ object DateUtils {
         val weekEnd = getEndOfWeek(weekStart)
         return "${weekStart.toLocalDate().format(weekRangeFormatter)} – ${weekEnd.toLocalDate().format(weekRangeFormatter)}"
     }
+
+    /** "Nov 26 – Dec 25": a period without years, short enough for chips and chart axes. */
+    fun formatShortRange(start: Date, end: Date): String =
+        "${start.toLocalDate().format(shortDayFormatter)} – ${end.toLocalDate().format(shortDayFormatter)}"
 
     /** Returns "MMMM yyyy" formatted month+year string. */
     fun formatMonthYear(date: Date): String = date.toLocalDate().format(monthYearFormatter)

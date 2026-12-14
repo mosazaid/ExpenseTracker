@@ -19,6 +19,7 @@ import com.mousa.mizani.data.database.entities.Trip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import com.mousa.mizani.data.database.entities.SalaryPlanReserve
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -30,8 +31,8 @@ class FullBackupCodecTest {
     private val t1 = Date(1_702_000_000_000L)
 
     private val fullSnapshot = BackupSnapshot(
-        categories = listOf(Category(1, "Food", "restaurant", "#FF0000", TransactionType.EXPENSE, true, t0)),
-        subCategories = listOf(SubCategory(10, 1, "Groceries", t0)),
+        categories = listOf(Category(1, "Food", "restaurant", "#FF0000", TransactionType.EXPENSE, true, t0, translatedName = "طعام")),
+        subCategories = listOf(SubCategory(10, 1, "Groceries", t0, translatedName = "بقالة")),
         budgets = listOf(Budget(20, 1, 300.0, t0, t1, t0)),
         configuredLoans = listOf(ConfiguredLoan(30, "Car", 150.0, AccountType.BANK, true, true, t0)),
         monthlyLoanPayments = listOf(
@@ -65,7 +66,8 @@ class FullBackupCodecTest {
         itemPriceHistory = listOf(ItemPriceRecord(90, "Milk 1L", "milk 1l", 1.2, "JOD", 10, 100, "Carrefour", t1, null, t0)),
         pendingSmsTransactions = listOf(
             PendingSmsTransaction(95, "ArabBank", "Purchase 5 JOD", 5.0, "JOD", "Shop", "**1234", "Food", 1_701_000_000_000L, false, true)
-        )
+        ),
+        salaryPlanReserves = listOf(SalaryPlanReserve(97, t1, 1, "Groceries", 135.0, t0))
     )
 
     @Test
@@ -92,6 +94,7 @@ class FullBackupCodecTest {
         assertNull(decoded.snapshot.currencyExchanges)
         assertNull(decoded.snapshot.itemPriceHistory)
         assertNull(decoded.snapshot.pendingSmsTransactions)
+        assertNull(decoded.snapshot.salaryPlanReserves)
         assertEquals("ar", decoded.preferences?.get("language"))
     }
 

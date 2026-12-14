@@ -32,6 +32,15 @@ class DateUtilsLocaleTest {
     }
 
     @Test
+    fun `short range drops the years so period labels fit chips and chart axes`() {
+        Locale.setDefault(Locale.ENGLISH)
+        val nov26 = Date.from(LocalDateTime.of(2026, 11, 26, 0, 0).atZone(ZoneId.systemDefault()).toInstant())
+        val dec25 = Date.from(LocalDateTime.of(2026, 12, 25, 23, 59).atZone(ZoneId.systemDefault()).toInstant())
+
+        assertEquals("Nov 26 – Dec 25", DateUtils.formatShortRange(nov26, dec25))
+    }
+
+    @Test
     fun `month names follow the language after switching from English to Arabic`() {
         Locale.setDefault(Locale.ENGLISH)
         DateUtils.formatMonthYear(march10)

@@ -15,6 +15,8 @@ data class MonthSummaryUiState(
     val monthBounds: PeriodBounds? = null,
     val monthIncome: Double = 0.0,
     val monthExpense: Double = 0.0,
+    /** The part of [monthExpense] recorded from recurring items. */
+    val monthRecurringExpense: Double = 0.0,
     val monthNet: Double = 0.0,
     val broughtForward: Double = 0.0,
     val previousMonthRemaining: Double = 0.0,

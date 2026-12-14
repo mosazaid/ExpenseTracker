@@ -24,7 +24,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
+import com.mousa.mizani.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -37,8 +39,8 @@ import com.mousa.mizani.presentation.theme.withTabularNums
 @Composable
 fun ZoomableImageDialog(
     bitmap: ImageBitmap,
-    contentDescription: String? = "Receipt photo",
-    title: String = "Attached Receipt",
+    contentDescription: String? = stringResource(R.string.txui_receipt_photo),
+    title: String = stringResource(R.string.txui_attached_receipt),
     onDismissRequest: () -> Unit
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
@@ -138,7 +140,7 @@ fun ZoomableImageDialog(
                             color = Color.White
                         )
                         Text(
-                            text = "Zoom: ${(scale * 100).toInt()}%",
+                            text = stringResource(R.string.txui_zoom_percent, (scale * 100).toInt()),
                             style = MaterialTheme.typography.bodySmall.withTabularNums(),
                             color = Color.White.copy(alpha = 0.7f)
                         )
@@ -158,7 +160,7 @@ fun ZoomableImageDialog(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.RotateRight,
-                                contentDescription = "Rotate 90 degrees",
+                                contentDescription = stringResource(R.string.txui_rotate),
                                 tint = Color.White
                             )
                         }
@@ -176,7 +178,7 @@ fun ZoomableImageDialog(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.RestartAlt,
-                                    contentDescription = "Reset Zoom & Rotation",
+                                    contentDescription = stringResource(R.string.txui_reset_zoom),
                                     tint = Color.White
                                 )
                             }
@@ -190,7 +192,7 @@ fun ZoomableImageDialog(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Close,
-                                contentDescription = "Close",
+                                contentDescription = stringResource(R.string.txui_close),
                                 tint = Color.White
                             )
                         }
@@ -218,7 +220,7 @@ fun ZoomableImageDialog(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Pinch to zoom • Double-tap to toggle",
+                        text = stringResource(R.string.txui_zoom_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.85f)
                     )

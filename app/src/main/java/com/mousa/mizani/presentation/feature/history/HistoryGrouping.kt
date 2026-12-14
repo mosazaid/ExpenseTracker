@@ -1,5 +1,7 @@
 ﻿package com.mousa.mizani.presentation.feature.history
 
+import androidx.annotation.StringRes
+import com.mousa.mizani.R
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -11,17 +13,17 @@ import com.mousa.mizani.core.time.DateUtils
 import java.util.Calendar
 import java.util.Date
 
-enum class TransactionTypeFilter(val label: String) {
-    ALL("All"),
-    INCOME("Income"),
-    EXPENSE("Expense"),
-    WALLET("Wallet"),
-    OWED("Owed")
+enum class TransactionTypeFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.txui_filter_all),
+    INCOME(R.string.income),
+    EXPENSE(R.string.expense),
+    WALLET(R.string.account_wallet),
+    OWED(R.string.txui_filter_owed)
 }
 
-enum class TransactionSortOrder(val label: String) {
-    DESC("Newest first"),
-    ASC("Oldest first")
+enum class TransactionSortOrder(@StringRes val labelRes: Int) {
+    DESC(R.string.txui_sort_newest),
+    ASC(R.string.txui_sort_oldest)
 }
 
 data class HistorySection(

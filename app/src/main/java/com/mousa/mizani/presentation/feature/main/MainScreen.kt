@@ -18,6 +18,7 @@ import com.mousa.mizani.presentation.feature.loans.LoansScreen
 import com.mousa.mizani.presentation.feature.onboarding.OnboardingScreen
 import com.mousa.mizani.presentation.feature.overview.OverviewScreen
 import com.mousa.mizani.presentation.feature.recurring.RecurringScreen
+import com.mousa.mizani.presentation.feature.salaryplan.SalaryPlanScreen
 import com.mousa.mizani.presentation.feature.recurring.due.DueRecurringPrompt
 import com.mousa.mizani.presentation.feature.settings.CalculationSettingsScreen
 import com.mousa.mizani.presentation.feature.settings.NotificationSettingsScreen
@@ -90,6 +91,7 @@ import com.mousa.mizani.presentation.navigation.More
 import com.mousa.mizani.presentation.navigation.Onboarding
 import com.mousa.mizani.presentation.navigation.Overview
 import com.mousa.mizani.presentation.navigation.Recurring
+import com.mousa.mizani.presentation.navigation.SalaryPlan
 import com.mousa.mizani.presentation.navigation.Settings
 import com.mousa.mizani.presentation.navigation.CalculationSettings
 import com.mousa.mizani.presentation.navigation.NotificationSettings
@@ -155,6 +157,7 @@ fun MainScreen(
 ) {
     val navController = rememberNavController()
     val coroutineScope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(initialRecurringId, initialRecurringDueMillis) {
         if (initialRecurringId != null) {
@@ -212,8 +215,8 @@ fun MainScreen(
                         val targetAccount = item.loanConfig.accountType
                         val balance = loansViewModel.getAvailableBalance(targetAccount)
                         if (com.mousa.mizani.domain.calculator.exceedsBalance(amt, balance)) {
-                            val accName = if (targetAccount == AccountType.BANK) "Bank" else "Cash"
-                            firstError = "Insufficient $accName balance for ${item.loanConfig.name}. Available: ${CurrencyUtils.formatCurrency(balance)}, Required: ${CurrencyUtils.formatCurrency(amt)}"
+                            val accName = context.getString(if (targetAccount == AccountType.BANK) R.string.account_bank else R.string.account_cash)
+                            firstError = context.getString(R.string.nav_insufficient_balance, accName, item.loanConfig.name, CurrencyUtils.formatCurrency(balance), CurrencyUtils.formatCurrency(amt))
                             break
                         }
                     }
@@ -373,6 +376,7 @@ fun MainScreen(
             composable<BackupSettings> { BackupSettingsScreen(navController) }
             composable<ImportExportSettings> { ImportExportSettingsScreen(navController) }
             composable<Recurring>      { RecurringScreen(navController) }
+            composable<SalaryPlan>     { SalaryPlanScreen(navController) }
             composable<DatabaseBrowser> { DatabaseBrowserScreen(navController) }
             composable<Onboarding>     { OnboardingScreen(onFinish = { navController.popBackStack() }) }
             composable<ZakahCalculator> { ZakahCalculatorScreen(navController) }

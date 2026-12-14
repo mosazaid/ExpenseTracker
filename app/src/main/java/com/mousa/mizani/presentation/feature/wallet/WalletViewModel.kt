@@ -1,6 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.wallet
 
 import androidx.lifecycle.ViewModel
+import com.mousa.mizani.presentation.common.MessageText
+import com.mousa.mizani.R
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -18,10 +20,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import com.mousa.mizani.domain.calculator.SalaryWalletPeriodSummary
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import java.util.Date
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class WalletDirection {
@@ -45,6 +49,25 @@ class WalletViewModel @Inject constructor(
 
     val monthMode = userPreferences.monthMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MonthMode.CALENDAR)
+
+    /** Wallet left at the end of each salary month this year (salary mode only). */
+    private val _yearSummary = MutableStateFlow<List<SalaryWalletPeriodSummary>>(emptyList())
+    val yearSummary: StateFlow<List<SalaryWalletPeriodSummary>> = _yearSummary.asStateFlow()
+    val summaryYear: Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+
+    init {
+        viewModelScope.launch {
+            try {
+                if (userPreferences.monthMode.first() == MonthMode.SALARY) {
+                    _yearSummary.value = walletCalculator.getSalaryPeriodSummariesForYear(summaryYear)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("WalletViewModel", "Wallet year summary not loaded", e)
+            }
+        }
+    }
 
     suspend fun loadWalletMoveForEdit(id: Long): Boolean {
         val transaction = transactionRepository.getTransactionById(id) ?: return false
@@ -101,25 +124,27 @@ class WalletViewModel @Inject constructor(
 
     suspend fun validateWalletMove(): WalletMoveValidation {
         if (!isSalaryMode()) {
-            return WalletMoveValidation.Invalid("Wallet is only available in salary month mode.")
+            return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_salary_only))
         }
         if (!isSelectedDateInOpenPeriod()) {
-            return WalletMoveValidation.Invalid("This salary month is closed.")
+            return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_month_closed))
         }
         val state = _uiState.value
         val amount = state.amount.toDoubleOrNull()
-            ?: return WalletMoveValidation.Invalid("Enter a valid amount.")
+            ?: return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_invalid_amount))
         if (amount <= 0) {
-            return WalletMoveValidation.Invalid("Amount must be greater than zero.")
+            return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_amount_zero))
         }
         return when (state.direction) {
             WalletDirection.TO_WALLET -> {
                 val available = getAvailableLiquidBalance(state.liquidAccount)
                 if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, available)) {
-                    WalletMoveValidation.Invalid(
-                        "Not enough in ${state.liquidAccount.name.lowercase()}. " +
-                            "Available: ${formatAmount(available)}."
-                    )
+                    val messageRes = if (state.liquidAccount == AccountType.BANK) {
+                        R.string.wallet_err_not_enough_bank
+                    } else {
+                        R.string.wallet_err_not_enough_cash
+                    }
+                    WalletMoveValidation.Invalid(MessageText(messageRes, listOf(formatAmount(available))))
                 } else {
                     WalletMoveValidation.Valid
                 }
@@ -128,7 +153,7 @@ class WalletViewModel @Inject constructor(
                 val walletAvailable = getWalletBalanceForSelectedPeriod()
                 if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, walletAvailable)) {
                     WalletMoveValidation.Invalid(
-                        "Not enough in wallet. Available: ${formatAmount(walletAvailable)}."
+                        MessageText(R.string.wallet_err_not_enough_wallet, listOf(formatAmount(walletAvailable)))
                     )
                 } else {
                     WalletMoveValidation.Valid
@@ -214,7 +239,7 @@ class WalletViewModel @Inject constructor(
 
 sealed interface WalletMoveValidation {
     data object Valid : WalletMoveValidation
-    data class Invalid(val message: String) : WalletMoveValidation
+    data class Invalid(val message: MessageText) : WalletMoveValidation
 }
 
 data class WalletUiState(

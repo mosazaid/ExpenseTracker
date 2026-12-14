@@ -17,6 +17,7 @@ import com.mousa.mizani.data.database.dao.SubCategoryDao
 import com.mousa.mizani.data.database.dao.CurrencyExchangeDao
 import com.mousa.mizani.data.database.dao.ItemPriceHistoryDao
 import com.mousa.mizani.data.database.dao.PendingSmsTransactionDao
+import com.mousa.mizani.data.database.dao.SalaryPlanDao
 import com.mousa.mizani.data.database.dao.TripDao
 import com.mousa.mizani.data.database.entities.AppAlert
 import com.mousa.mizani.data.database.entities.Budget
@@ -26,6 +27,7 @@ import com.mousa.mizani.data.database.entities.CurrencyExchange
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import com.mousa.mizani.data.database.entities.MonthlyLoanPayment
 import com.mousa.mizani.data.database.entities.PendingSmsTransaction
+import com.mousa.mizani.data.database.entities.SalaryPlanReserve
 import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.data.database.entities.SubCategory
 import com.mousa.mizani.data.database.entities.Transaction
@@ -46,9 +48,10 @@ import com.mousa.mizani.data.database.entities.Trip
         CurrencyExchange::class,
         Trip::class,
         ItemPriceRecord::class,
-        PendingSmsTransaction::class
+        PendingSmsTransaction::class,
+        SalaryPlanReserve::class
     ],
-    version = 23,
+    version = 25,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -67,6 +70,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
     abstract fun itemPriceHistoryDao(): ItemPriceHistoryDao
     abstract fun pendingSmsTransactionDao(): PendingSmsTransactionDao
+    abstract fun salaryPlanDao(): SalaryPlanDao
 
     companion object {
         @Volatile
@@ -85,7 +89,7 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
                         MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17,
                         MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
-                        MIGRATION_21_22, MIGRATION_22_23
+                        MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25
                     )
                     .addCallback(object : RoomDatabase.Callback() {
                         override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
@@ -142,31 +146,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
 
             // Seed default subcategories
-            val defaultSubCats = listOf(
-                Pair("Groceries & Shopping", listOf("Groceries", "Shopping", "Chicken & Meat", "Snacks & Sweets")),
-                Pair("Education & Learning", listOf("Education", "Learning", "Courses", "Books")),
-                Pair("Car & Transportation", listOf("Transportation", "Fuel", "Car", "Maintenance")),
-                Pair("Restaurants & Cafés", listOf("Restaurants", "Cafés", "Fast Food")),
-                Pair("Subscriptions & AI / Work", listOf("Subscriptions", "AI", "Work")),
-                Pair("Travel & Entertainment", listOf("Travel", "Entertainment", "Movies")),
-                Pair("Personal Care & Home", listOf("Personal care", "Cleaning supplies", "Home maintenance")),
-                Pair("Family & Kids", listOf("Family", "Kids")),
-                Pair("Charity & Giving", listOf("Charity", "Giving")),
-                Pair("Freelance & Work", listOf("Freelance", "Work", "Consulting"))
-            )
-
-            defaultSubCats.forEach { (catName, subCats) ->
-                val cursor = db.query("SELECT id FROM categories WHERE name = ?", arrayOf(catName))
-                if (cursor.moveToFirst()) {
-                    val catId = cursor.getLong(0)
-                    cursor.close()
-                    subCats.forEach { subName ->
-                        db.execSQL(
-                            "INSERT INTO sub_categories (categoryId, name, createdAt) VALUES ($catId, '$subName', $now)"
-                        )
-                    }
-                } else {
-                    cursor.close()
+            DefaultCategories.subCategories.forEach { (catName, subCats) ->
+                val catId = db.query("SELECT id FROM categories WHERE name = ?", arrayOf(catName))
+                    .use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else null }
+                    ?: return@forEach
+                subCats.forEach { subName ->
+                    db.execSQL(
+                        "INSERT INTO sub_categories (categoryId, name, createdAt) VALUES (?, ?, ?)",
+                        arrayOf<Any>(catId, subName, now)
+                    )
                 }
             }
         }

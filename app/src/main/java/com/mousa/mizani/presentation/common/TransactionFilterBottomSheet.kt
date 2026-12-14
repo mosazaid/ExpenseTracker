@@ -12,6 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mousa.mizani.data.database.entities.Category
+import androidx.compose.ui.res.stringResource
+import com.mousa.mizani.R
+import com.mousa.mizani.presentation.feature.history.localizedLabel
 import com.mousa.mizani.domain.constants.HistoryPeriod
 import com.mousa.mizani.presentation.feature.history.HistoryMonthOption
 import com.mousa.mizani.presentation.feature.history.TransactionSortOrder
@@ -55,13 +58,16 @@ fun TransactionFilterBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Filters & Sorting",
+                    text = stringResource(R.string.txui_filters_sorting),
                     style = MaterialTheme.typography.titleLarge
                 )
                 if (excludedCategoryIds.isNotEmpty() || excludedSubCategories.isNotEmpty()) {
                     TextButton(onClick = onClearAllExclusions) {
                         Text(
-                            "Clear Exclusions (${excludedCategoryIds.size + excludedSubCategories.size})",
+                            stringResource(
+                                R.string.txui_clear_exclusions,
+                                excludedCategoryIds.size + excludedSubCategories.size
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -72,7 +78,7 @@ fun TransactionFilterBottomSheet(
             // Period Filter Section
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Period",
+                    text = stringResource(R.string.txui_period),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -86,7 +92,7 @@ fun TransactionFilterBottomSheet(
                         FilterChip(
                             selected = selectedPeriod == period,
                             onClick = { onPeriodSelected(period) },
-                            label = { Text(period.label) }
+                            label = { Text(period.localizedLabel()) }
                         )
                     }
                 }
@@ -97,7 +103,7 @@ fun TransactionFilterBottomSheet(
                 HorizontalDivider()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Filter by Month",
+                        text = stringResource(R.string.txui_filter_by_month),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -110,7 +116,7 @@ fun TransactionFilterBottomSheet(
                         FilterChip(
                             selected = selectedMonth == null,
                             onClick = { onMonthSelected(null) },
-                            label = { Text("All Months") }
+                            label = { Text(stringResource(R.string.txui_all_months)) }
                         )
                         monthOptions.forEach { month ->
                             FilterChip(
@@ -128,7 +134,7 @@ fun TransactionFilterBottomSheet(
             // Type Filter Section
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Transaction Type",
+                    text = stringResource(R.string.txui_transaction_type),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -142,7 +148,7 @@ fun TransactionFilterBottomSheet(
                         FilterChip(
                             selected = selectedType == type,
                             onClick = { onTypeSelected(type) },
-                            label = { Text(type.label) }
+                            label = { Text(stringResource(type.labelRes)) }
                         )
                     }
                 }
@@ -153,7 +159,7 @@ fun TransactionFilterBottomSheet(
             // Sort Order Section
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Sort by Date",
+                    text = stringResource(R.string.txui_sort_by_date),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -167,7 +173,7 @@ fun TransactionFilterBottomSheet(
                         FilterChip(
                             selected = selectedSortOrder == sortOrder,
                             onClick = { onSortOrderSelected(sortOrder) },
-                            label = { Text(sortOrder.label) }
+                            label = { Text(stringResource(sortOrder.labelRes)) }
                         )
                     }
                 }
@@ -183,13 +189,13 @@ fun TransactionFilterBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Exclude Categories (Hide)",
+                            text = stringResource(R.string.txui_exclude_categories),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (excludedCategoryIds.isNotEmpty()) {
                             Text(
-                                text = "${excludedCategoryIds.size} hidden",
+                                text = stringResource(R.string.txui_hidden_count, excludedCategoryIds.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -205,12 +211,12 @@ fun TransactionFilterBottomSheet(
                             FilterChip(
                                 selected = isExcluded,
                                 onClick = { onToggleExcludedCategory(category.id) },
-                                label = { Text("${category.icon} ${category.name}") },
+                                label = { Text("${category.icon} ${localizedCategoryName(category.name)}") },
                                 leadingIcon = if (isExcluded) {
                                     {
                                         Icon(
                                             imageVector = Icons.Outlined.Block,
-                                            contentDescription = "Excluded",
+                                            contentDescription = stringResource(R.string.txui_excluded),
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -235,13 +241,13 @@ fun TransactionFilterBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Exclude Subcategories (Hide)",
+                            text = stringResource(R.string.txui_exclude_subcategories),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (excludedSubCategories.isNotEmpty()) {
                             Text(
-                                text = "${excludedSubCategories.size} hidden",
+                                text = stringResource(R.string.txui_hidden_count, excludedSubCategories.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -257,12 +263,12 @@ fun TransactionFilterBottomSheet(
                             FilterChip(
                                 selected = isExcluded,
                                 onClick = { onToggleExcludedSubCategory(subName) },
-                                label = { Text(subName) },
+                                label = { Text(localizedCategoryName(subName)) },
                                 leadingIcon = if (isExcluded) {
                                     {
                                         Icon(
                                             imageVector = Icons.Outlined.Block,
-                                            contentDescription = "Excluded",
+                                            contentDescription = stringResource(R.string.txui_excluded),
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -283,7 +289,7 @@ fun TransactionFilterBottomSheet(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Apply Filters")
+                Text(stringResource(R.string.txui_apply_filters))
             }
         }
     }

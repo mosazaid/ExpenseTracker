@@ -24,6 +24,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.mousa.mizani.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,10 +71,10 @@ fun TransactionDetailBottomSheet(
     }
 
     val typeLabel = when (transaction.type) {
-        TransactionType.EXPENSE -> "Expense"
-        TransactionType.INCOME -> "Income"
-        TransactionType.TRANSFER -> "Account Transfer"
-        TransactionType.WALLET_MOVE -> "Wallet Allocation"
+        TransactionType.EXPENSE -> stringResource(R.string.expense)
+        TransactionType.INCOME -> stringResource(R.string.income)
+        TransactionType.TRANSFER -> stringResource(R.string.txui_type_transfer)
+        TransactionType.WALLET_MOVE -> stringResource(R.string.txui_wallet_allocation)
     }
 
     ModalBottomSheet(
@@ -113,7 +116,7 @@ fun TransactionDetailBottomSheet(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = transaction.description.ifBlank { typeLabel },
+                        text = localizedStoredText(transaction.description).ifBlank { typeLabel },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -140,7 +143,7 @@ fun TransactionDetailBottomSheet(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Amount",
+                        text = stringResource(R.string.txui_amount),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -159,11 +162,11 @@ fun TransactionDetailBottomSheet(
                     ) {
                         Text(
                             text = when (transaction.accountType) {
-                                AccountType.CASH -> "Cash Account"
-                                AccountType.BANK -> "Bank Account"
-                                AccountType.WALLET -> "Wallet Allocation"
-                                AccountType.DEPOSIT -> "Great Wallet (Vault)"
-                            } + (transaction.toAccountType?.let { " → " + it.name } ?: ""),
+                                AccountType.CASH -> stringResource(R.string.txui_acct_cash)
+                                AccountType.BANK -> stringResource(R.string.txui_acct_bank)
+                                AccountType.WALLET -> stringResource(R.string.txui_wallet_allocation)
+                                AccountType.DEPOSIT -> stringResource(R.string.txui_acct_vault)
+                            } + (transaction.toAccountType?.let { " → " + stringResource(accountNameRes(it)) } ?: ""),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = amountColor,
@@ -188,7 +191,7 @@ fun TransactionDetailBottomSheet(
                 ) {
                     DetailRow(
                         icon = Icons.Outlined.CalendarToday,
-                        label = "Date & Time",
+                        label = stringResource(R.string.txui_date_time),
                         value = DateUtils.formatDateTime(transaction.date)
                     )
 
@@ -196,16 +199,16 @@ fun TransactionDetailBottomSheet(
 
                     DetailRow(
                         icon = Icons.Outlined.Category,
-                        label = "Category",
-                        value = category?.name ?: "Uncategorized"
+                        label = stringResource(R.string.category),
+                        value = category?.let { localizedCategoryName(it.name) } ?: stringResource(R.string.cat_uncategorized)
                     )
 
                     transaction.subDescription?.takeIf { it.isNotBlank() }?.let { subDesc ->
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                         DetailRow(
                             icon = Icons.Outlined.Notes,
-                            label = "Sub-category / Note",
-                            value = subDesc
+                            label = stringResource(R.string.txui_sub_note),
+                            value = localizedStoredText(subDesc)
                         )
                     }
 
@@ -213,7 +216,7 @@ fun TransactionDetailBottomSheet(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                         DetailRow(
                             icon = Icons.Outlined.Description,
-                            label = "Debt / Debtor Note",
+                            label = stringResource(R.string.txui_debt_note),
                             value = transaction.debtorNote
                         )
                     }
@@ -222,8 +225,8 @@ fun TransactionDetailBottomSheet(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                         DetailRow(
                             icon = Icons.Outlined.Schedule,
-                            label = "Status",
-                            value = "Awaiting Reimbursement"
+                            label = stringResource(R.string.txui_status),
+                            value = stringResource(R.string.txui_status_awaiting)
                         )
                     }
 
@@ -231,8 +234,8 @@ fun TransactionDetailBottomSheet(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                         DetailRow(
                             icon = Icons.Outlined.CheckCircle,
-                            label = "Salary Anchor",
-                            value = "Starts a new salary cycle"
+                            label = stringResource(R.string.txui_salary_anchor),
+                            value = stringResource(R.string.txui_salary_anchor_value)
                         )
                     }
                 }
@@ -253,7 +256,7 @@ fun TransactionDetailBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Split Breakdown (${splits.size} items)",
+                            text = pluralStringResource(R.plurals.txui_split_breakdown, splits.size, splits.size),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -266,13 +269,17 @@ fun TransactionDetailBottomSheet(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = split.subCategoryName ?: split.note ?: "Item",
+                                        text = split.subCategoryName?.let { localizedCategoryName(it) }
+                                            ?: split.note ?: stringResource(R.string.sub_item),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     if (split.isDebt) {
                                         Text(
-                                            text = "Owed by: ${split.debtPersonName ?: "Someone"}",
+                                            text = stringResource(
+                                                R.string.txui_owed_by,
+                                                split.debtPersonName ?: stringResource(R.string.txui_someone)
+                                            ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.secondary
                                         )
@@ -318,7 +325,7 @@ fun TransactionDetailBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Attached Receipt",
+                            text = stringResource(R.string.txui_attached_receipt),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -331,7 +338,7 @@ fun TransactionDetailBottomSheet(
                         ) {
                             Image(
                                 bitmap = receiptBitmap,
-                                contentDescription = "Receipt photo",
+                                contentDescription = stringResource(R.string.txui_receipt_photo),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -343,8 +350,8 @@ fun TransactionDetailBottomSheet(
             if (showFullscreenReceipt && receiptBitmap != null) {
                 ZoomableImageDialog(
                     bitmap = receiptBitmap,
-                    contentDescription = "Full Receipt",
-                    title = "Receipt Photo - ${transaction.description}",
+                    contentDescription = stringResource(R.string.txui_receipt_full),
+                    title = stringResource(R.string.txui_receipt_photo_title, transaction.description),
                     onDismissRequest = { showFullscreenReceipt = false }
                 )
             }
@@ -372,11 +379,11 @@ fun TransactionDetailBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.delete),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Delete")
+                    Text(stringResource(R.string.delete))
                 }
 
                 Button(
@@ -391,11 +398,11 @@ fun TransactionDetailBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Edit,
-                        contentDescription = "Edit",
+                        contentDescription = stringResource(R.string.edit),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Edit")
+                    Text(stringResource(R.string.edit))
                 }
             }
         }
@@ -436,4 +443,11 @@ private fun DetailRow(
             color = MaterialTheme.colorScheme.onSurface
         )
     }
+}
+
+private fun accountNameRes(account: AccountType): Int = when (account) {
+    AccountType.CASH -> R.string.account_cash
+    AccountType.BANK -> R.string.account_bank
+    AccountType.WALLET -> R.string.account_wallet
+    AccountType.DEPOSIT -> R.string.account_deposit
 }

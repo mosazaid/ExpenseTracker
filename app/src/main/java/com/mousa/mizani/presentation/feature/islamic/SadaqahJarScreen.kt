@@ -43,7 +43,7 @@ fun SadaqahJarScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Virtual Sadaqah Jar",
+                title = stringResource(R.string.islamic_sadaqah_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -93,7 +93,7 @@ fun SadaqahJarScreen(
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "Accumulated Sadaqah",
+                            text = stringResource(R.string.islamic_sadaqah_accumulated),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -107,7 +107,7 @@ fun SadaqahJarScreen(
                     }
 
                     Text(
-                        text = "Spare-change micro charity gathered from rounded expenses.",
+                        text = stringResource(R.string.islamic_sadaqah_tagline),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -136,7 +136,7 @@ fun SadaqahJarScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Log Charity Donation (${CurrencyRates.formatAmount(jarBalance, "JOD")})",
+                            text = stringResource(R.string.islamic_sadaqah_log_donation, CurrencyRates.formatAmount(jarBalance, "JOD")),
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -157,7 +157,7 @@ fun SadaqahJarScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = "Micro-Charity Settings",
+                        text = stringResource(R.string.islamic_sadaqah_settings_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -170,12 +170,12 @@ fun SadaqahJarScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Round Up Expenses",
+                                text = stringResource(R.string.islamic_sadaqah_round_up_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Rounds up daily spend (e.g. 4.350 JOD → 5.000 JOD) and saves the 0.650 JOD change into your virtual jar.",
+                                text = stringResource(R.string.islamic_sadaqah_round_up_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -197,12 +197,12 @@ fun SadaqahJarScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Friday (Jumu'ah) Morning Reminder",
+                                text = stringResource(R.string.islamic_sadaqah_friday_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Notifies you every Friday morning if you have accumulated spare change ready for giving.",
+                                text = stringResource(R.string.islamic_sadaqah_friday_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -224,7 +224,7 @@ fun SadaqahJarScreen(
                         ) {
                             Icon(Icons.Outlined.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Reset Jar to Zero")
+                            Text(stringResource(R.string.islamic_sadaqah_reset))
                         }
                     }
                 }

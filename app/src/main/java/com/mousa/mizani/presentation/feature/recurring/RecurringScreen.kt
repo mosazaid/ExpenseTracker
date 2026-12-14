@@ -197,7 +197,7 @@ fun RecurringScreen(
                     val category = categoryMap[item.categoryId]
                     RecurringItemCard(
                         item = item,
-                        categoryName = category?.name ?: "General",
+                        categoryName = category?.name ?: "Other",
                         categoryIcon = category?.icon,
                         onToggleActive = { viewModel.toggleActive(item.id, item.isActive) },
                         onEditClick = { editingRecurringTarget = item },
@@ -242,7 +242,7 @@ fun RecurringScreen(
         val category = categoryMap[target.categoryId]
         RecurringHistoryBottomSheet(
             recurring = target,
-            categoryName = category?.name ?: "General",
+            categoryName = category?.name ?: "Other",
             historyFlow = remember(target.id) { viewModel.getHistoryForRecurringFlow(target) },
             onDismissRequest = { historyRecurringTarget = null }
         )
@@ -387,7 +387,7 @@ private fun RecurringItemCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = categoryName,
+                            text = com.mousa.mizani.presentation.common.localizedCategoryName(categoryName),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

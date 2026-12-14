@@ -53,6 +53,8 @@ import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.data.preferences.MonthMode
 import com.mousa.mizani.presentation.common.AccountBalanceCards
 import com.mousa.mizani.presentation.common.AppTopBar
+import com.mousa.mizani.presentation.common.CategoryNames
+import com.mousa.mizani.presentation.common.localizedCategoryName
 import com.mousa.mizani.presentation.feature.add_transaction.AddEditTransactionViewModel
 import com.mousa.mizani.presentation.feature.wallet.LIQUID_ACCOUNTS
 import com.mousa.mizani.presentation.theme.withTabularNums
@@ -270,12 +272,20 @@ fun AddTransactionScreen(
     if (showInsufficientDialog) {
         AlertDialog(
             onDismissRequest = { showInsufficientDialog = false },
-            title = { Text("Insufficient balance") },
+            title = { Text(stringResource(R.string.addtx_insufficient_title)) },
             text = {
+                val insufficientAccountName = when (uiState.accountType) {
+                    AccountType.BANK -> stringResource(R.string.account_bank)
+                    AccountType.CASH -> stringResource(R.string.account_cash)
+                    AccountType.WALLET -> stringResource(R.string.account_wallet)
+                    AccountType.DEPOSIT -> stringResource(R.string.account_deposit)
+                }
                 Text(
-                    "Insufficient ${uiState.accountType.name.lowercase()} balance. " +
-                        "Available: ${CurrencyUtils.formatCurrency(availableBalance ?: 0.0)}. " +
-                        "Allow negative balance?"
+                    stringResource(
+                        R.string.addtx_insufficient_desc,
+                        insufficientAccountName,
+                        CurrencyUtils.formatCurrency(availableBalance ?: 0.0)
+                    )
                 )
             },
             confirmButton = {
@@ -287,13 +297,13 @@ fun AddTransactionScreen(
                         }
                     }
                     pendingTransaction = null
-                }) { Text("Allow negative") }
+                }) { Text(stringResource(R.string.addtx_allow_negative)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showInsufficientDialog = false
                     pendingTransaction = null
-                }) { Text("Cancel") }
+                }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -421,8 +431,8 @@ fun AddTransactionScreen(
                 showSalaryReminderDialog = false
                 coroutineScope.launch { finishNavigate(viewModel, navController) }
             },
-            title = { Text("Salary reminder") },
-            text = { Text("Remind me monthly on the $dayOfMonth?") },
+            title = { Text(stringResource(R.string.addtx_salary_reminder_title)) },
+            text = { Text(stringResource(R.string.addtx_salary_reminder_desc, dayOfMonth)) },
             confirmButton = {
                 TextButton(onClick = {
                     showSalaryReminderDialog = false
@@ -431,24 +441,28 @@ fun AddTransactionScreen(
                         viewModel.createSalaryReminder(amount, uiState.accountType, dayOfMonth)
                         finishNavigate(viewModel, navController)
                     }
-                }) { Text("Yes, remind me") }
+                }) { Text(stringResource(R.string.addtx_salary_reminder_yes)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showSalaryReminderDialog = false
                     coroutineScope.launch { finishNavigate(viewModel, navController) }
-                }) { Text("No thanks") }
+                }) { Text(stringResource(R.string.addtx_salary_reminder_no)) }
             }
         )
     }
 
     Scaffold(
         topBar = {
-            val titleText = if (isEditMode) {
-                "Edit ${uiState.transactionType.name.lowercase().replaceFirstChar { it.uppercase() }}"
-            } else {
-                "Add ${uiState.transactionType.name.lowercase().replaceFirstChar { it.uppercase() }}"
-            }
+            val isExpenseType = uiState.transactionType == TransactionType.EXPENSE
+            val titleText = stringResource(
+                when {
+                    isEditMode && isExpenseType -> R.string.addtx_title_edit_expense
+                    isEditMode -> R.string.addtx_title_edit_income
+                    isExpenseType -> R.string.addtx_title_add_expense
+                    else -> R.string.addtx_title_add_income
+                }
+            )
             AppTopBar(
                 title = titleText,
                 navController = navController,
@@ -484,7 +498,7 @@ fun AddTransactionScreen(
         // ── 3. Transaction Type (Expense / Income)
         if (!isEditMode) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Type", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.type), style = MaterialTheme.typography.labelMedium)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(TransactionType.EXPENSE, TransactionType.INCOME).forEach { type ->
                         FilterChip(
@@ -494,7 +508,13 @@ fun AddTransactionScreen(
                                 // Reset split mode when switching to income
                                 if (type == TransactionType.INCOME) viewModel.setSplitMode(false)
                             },
-                            label = { Text(type.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                            label = {
+                                Text(
+                                    stringResource(
+                                        if (type == TransactionType.EXPENSE) R.string.expense else R.string.income
+                                    )
+                                )
+                            }
                         )
                     }
                 }
@@ -546,7 +566,7 @@ fun AddTransactionScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Single",
+                                text = stringResource(R.string.addtx_mode_single),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (!uiState.isSplitMode) FontWeight.Bold else FontWeight.Normal,
                                 color = if (!uiState.isSplitMode)
@@ -585,7 +605,7 @@ fun AddTransactionScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Split Items",
+                                text = stringResource(R.string.addtx_mode_split),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (uiState.isSplitMode) FontWeight.Bold else FontWeight.Normal,
                                 color = if (uiState.isSplitMode)
@@ -739,9 +759,9 @@ fun AddTransactionScreen(
         if (uiState.transactionType == TransactionType.EXPENSE) {
             val currentHour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
             val (suggestionLabel, suggestedKeywords) = when (currentHour) {
-                in 5..11 -> "⚡ Morning:" to listOf("Cafés", "Coffee", "Transportation", "Car", "Groceries")
-                in 12..16 -> "⚡ Lunch:" to listOf("Restaurants", "Cafés", "Personal Care", "Shopping")
-                else -> "⚡ Evening:" to listOf("Groceries", "Restaurants", "Entertainment", "Utilities", "Bills")
+                in 5..11 -> stringResource(R.string.addtx_suggest_morning) to listOf("Cafés", "Coffee", "Transportation", "Car", "Groceries")
+                in 12..16 -> stringResource(R.string.addtx_suggest_lunch) to listOf("Restaurants", "Cafés", "Personal Care", "Shopping")
+                else -> stringResource(R.string.addtx_suggest_evening) to listOf("Groceries", "Restaurants", "Entertainment", "Utilities", "Bills")
             }
 
             val suggestedCategories = remember(filteredCategories, suggestedKeywords) {
@@ -766,7 +786,7 @@ fun AddTransactionScreen(
                     suggestedCategories.forEach { cat ->
                         SuggestionChip(
                             onClick = { viewModel.updateSelectedCategory(cat) },
-                            label = { Text("${cat.icon} ${cat.name}") },
+                            label = { Text("${cat.icon} ${localizedCategoryName(cat.name)}") },
                             colors = SuggestionChipDefaults.suggestionChipColors(
                                 containerColor = if (uiState.selectedCategory?.id == cat.id)
                                     MaterialTheme.colorScheme.primaryContainer
@@ -785,10 +805,11 @@ fun AddTransactionScreen(
             onExpandedChange = { categoryExpanded = !categoryExpanded }
         ) {
             OutlinedTextField(
-                value = uiState.selectedCategory?.let { "${it.icon} ${it.name}" } ?: "Select Category",
+                value = uiState.selectedCategory?.let { "${it.icon} ${localizedCategoryName(it.name)}" }
+                    ?: stringResource(R.string.cat_select),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Category") },
+                label = { Text(stringResource(R.string.category)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                 modifier = Modifier
                     .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
@@ -804,7 +825,7 @@ fun AddTransactionScreen(
                         text = {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(category.icon)
-                                Text(category.name)
+                                Text(localizedCategoryName(category.name))
                             }
                         },
                         onClick = {
@@ -823,13 +844,17 @@ fun AddTransactionScreen(
                 onExpandedChange = { subCategoryMenuExpanded = !subCategoryMenuExpanded }
             ) {
                 OutlinedTextField(
-                    value = uiState.subDescription,
-                    onValueChange = {
-                        viewModel.updateSubDescription(it)
+                    // Built-in names are stored in English and shown in the app language.
+                    value = localizedCategoryName(uiState.subDescription),
+                    onValueChange = { typed ->
+                        val builtIn = savedSubCategories.firstOrNull {
+                            CategoryNames.localize(context, it.name).equals(typed.trim(), ignoreCase = true)
+                        }
+                        viewModel.updateSubDescription(builtIn?.name ?: typed)
                         subCategoryMenuExpanded = true
                     },
-                    label = { Text("Subcategory / Sub-description") },
-                    placeholder = { Text("e.g. Fuel, Groceries, Dining...") },
+                    label = { Text(stringResource(R.string.add_subcategory_label)) },
+                    placeholder = { Text(stringResource(R.string.add_subcategory_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(
@@ -847,7 +872,7 @@ fun AddTransactionScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Close,
-                                        contentDescription = "Clear subcategory",
+                                        contentDescription = stringResource(R.string.add_subcategory_clear),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -866,7 +891,8 @@ fun AddTransactionScreen(
 
                 if (savedSubCategories.isNotEmpty()) {
                     val matchingSubCats = savedSubCategories.filter {
-                        uiState.subDescription.isBlank() || it.name.contains(uiState.subDescription, ignoreCase = true)
+                        uiState.subDescription.isBlank() ||
+                            CategoryNames.matches(context, it.name, uiState.subDescription)
                     }
                     if (matchingSubCats.isNotEmpty()) {
                         ExposedDropdownMenu(
@@ -875,7 +901,7 @@ fun AddTransactionScreen(
                         ) {
                             matchingSubCats.forEach { subCat ->
                                 DropdownMenuItem(
-                                    text = { Text(subCat.name) },
+                                    text = { Text(localizedCategoryName(subCat.name)) },
                                     onClick = {
                                         viewModel.updateSubDescription(subCat.name)
                                         subCategoryMenuExpanded = false
@@ -901,7 +927,7 @@ fun AddTransactionScreen(
                         onCheckedChange = { saveAsSubCategoryChecked = it }
                     )
                     Text(
-                        text = "Save \"$trimmedSubDesc\" as reusable subcategory",
+                        text = stringResource(R.string.add_subcategory_save_as, trimmedSubDesc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -920,7 +946,7 @@ fun AddTransactionScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Currency:",
+                    text = stringResource(R.string.addtx_currency_label),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -938,7 +964,8 @@ fun AddTransactionScreen(
                         onClick = { tripMenuExpanded = true },
                         label = {
                             Text(
-                                text = selectedTrip?.let { "✈️ ${it.title}" } ?: "✈️ Tag Trip",
+                                text = selectedTrip?.let { stringResource(R.string.addtx_trip_chip, it.title) }
+                                    ?: stringResource(R.string.addtx_tag_trip),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -948,7 +975,7 @@ fun AddTransactionScreen(
                         onDismissRequest = { tripMenuExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("No Trip (General)") },
+                            text = { Text(stringResource(R.string.addtx_no_trip)) },
                             onClick = {
                                 viewModel.updateTripId(null)
                                 tripMenuExpanded = false
@@ -972,7 +999,7 @@ fun AddTransactionScreen(
         val amountFieldLabel = if (uiState.isSplitMode) {
             stringResource(R.string.total_receipt_amount, uiState.currency)
         } else {
-            if (uiState.currency != "JOD") "Amount (${uiState.currency})" else "Amount (JOD)"
+            stringResource(R.string.addtx_amount_label, uiState.currency)
         }
 
         if (uiState.currency != "JOD") {
@@ -997,7 +1024,7 @@ fun AddTransactionScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "≈ $convertedAmount JOD (converted to home ledger)",
+                        text = stringResource(R.string.addtx_converted_note, convertedAmount),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
@@ -1052,7 +1079,7 @@ fun AddTransactionScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Calculate,
-                                contentDescription = "Toggle Calculator",
+                                contentDescription = stringResource(R.string.addtx_toggle_calculator),
                                 tint = if (isCalculatorMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                             )
                         }
@@ -1147,7 +1174,7 @@ fun AddTransactionScreen(
                             stringResource(
                                 R.string.budget_warning_exceeded_desc,
                                 CurrencyUtils.formatCurrency(warning.transactionAmount),
-                                warning.categoryName,
+                                localizedCategoryName(warning.categoryName),
                                 CurrencyUtils.formatCurrency(warning.projectedSpent),
                                 CurrencyUtils.formatCurrency(warning.limit)
                             )
@@ -1155,7 +1182,7 @@ fun AddTransactionScreen(
                             stringResource(
                                 R.string.budget_warning_near_desc,
                                 CurrencyUtils.formatCurrency(warning.transactionAmount),
-                                warning.categoryName,
+                                localizedCategoryName(warning.categoryName),
                                 CurrencyUtils.formatCurrency(warning.projectedSpent),
                                 CurrencyUtils.formatCurrency(warning.limit)
                             )
@@ -1229,27 +1256,29 @@ fun AddTransactionScreen(
         ) {
             Icon(Icons.Default.AccountBalance, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Paste Bank SMS (Auto-Fill)")
+            Text(stringResource(R.string.addtx_paste_sms_button))
         }
 
         if (showPasteSmsDialog) {
+            val smsFilledMessage = stringResource(R.string.addtx_sms_filled)
+            val smsFailedMessage = stringResource(R.string.addtx_sms_failed)
             AlertDialog(
                 onDismissRequest = {
                     showPasteSmsDialog = false
                     pastedSmsText = ""
                 },
-                title = { Text("Auto-Fill from Bank SMS") },
+                title = { Text(stringResource(R.string.addtx_sms_dialog_title)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "Paste your bank purchase or withdrawal SMS below to auto-fill amount, merchant, and category without typing:",
+                            text = stringResource(R.string.addtx_sms_dialog_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedTextField(
                             value = pastedSmsText,
                             onValueChange = { pastedSmsText = it },
-                            placeholder = { Text("e.g. Purchase of JOD 25.00 with card ending 1234 at Carrefour...") },
+                            placeholder = { Text(stringResource(R.string.addtx_sms_placeholder)) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp),
@@ -1264,14 +1293,14 @@ fun AddTransactionScreen(
                             showPasteSmsDialog = false
                             pastedSmsText = ""
                             if (success) {
-                                android.widget.Toast.makeText(context, "Transaction details filled from SMS!", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, smsFilledMessage, android.widget.Toast.LENGTH_SHORT).show()
                             } else {
-                                android.widget.Toast.makeText(context, "Could not detect amount or merchant from text.", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, smsFailedMessage, android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
                         enabled = pastedSmsText.isNotBlank()
                     ) {
-                        Text("Parse & Fill")
+                        Text(stringResource(R.string.addtx_sms_parse))
                     }
                 },
                 dismissButton = {
@@ -1279,7 +1308,7 @@ fun AddTransactionScreen(
                         showPasteSmsDialog = false
                         pastedSmsText = ""
                     }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )
@@ -1318,7 +1347,7 @@ fun AddTransactionScreen(
                                 value = uiState.debtorNote,
                                 onValueChange = { viewModel.updateDebtorNote(it) },
                                 label = { Text(stringResource(R.string.debtor_name_label)) },
-                                placeholder = { Text("e.g. Ahmad, Omar") },
+                                placeholder = { Text(stringResource(R.string.addtx_debtor_placeholder)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                 modifier = Modifier.fillMaxWidth()
@@ -1412,7 +1441,7 @@ fun AddTransactionScreen(
                                     value = uiState.debtorNote,
                                     onValueChange = { viewModel.updateDebtorNote(it) },
                                     label = { Text(stringResource(R.string.creditor_name_label)) },
-                                    placeholder = { Text("e.g. Bank, Friend") },
+                                    placeholder = { Text(stringResource(R.string.addtx_creditor_placeholder)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                     modifier = Modifier.fillMaxWidth()
@@ -1431,11 +1460,11 @@ fun AddTransactionScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "Someone owes me",
+                        stringResource(R.string.addtx_someone_owes_title),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "Mark if you paid and are waiting to be paid back",
+                        stringResource(R.string.addtx_someone_owes_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -1449,7 +1478,7 @@ fun AddTransactionScreen(
                 OutlinedTextField(
                     value = uiState.debtorNote,
                     onValueChange = { viewModel.updateDebtorNote(it) },
-                    label = { Text("Who owes (optional)") },
+                    label = { Text(stringResource(R.string.addtx_who_owes_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth()
@@ -1595,7 +1624,7 @@ fun AddTransactionScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = isFormValid
         ) {
-            Text(if (isEditMode) "Update Transaction" else "Save Transaction")
+            Text(stringResource(if (isEditMode) R.string.addtx_update else R.string.addtx_save))
         }
 
         if (!isEditMode && uiState.pendingRecurringId == null) {

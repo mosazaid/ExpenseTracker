@@ -39,6 +39,7 @@ fun LoanReminderBottomSheet(
     }
 
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    val invalidAmountsText = stringResource(R.string.loans_err_all_amounts)
     var isProcessing by remember { mutableStateOf(false) }
 
     val totalPreserved = remember(amountsState, unpaidLoans) {
@@ -242,7 +243,7 @@ fun LoanReminderBottomSheet(
                         }
 
                         if (hasInvalid) {
-                            errorMessage = "Please enter valid amounts for all loans."
+                            errorMessage = invalidAmountsText
                             return@Button
                         }
 

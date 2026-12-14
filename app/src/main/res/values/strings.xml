@@ -481,28 +481,28 @@
     <string name="pacing_info_early_cycle_title">Early-Cycle Upfront Expenses</string>
     <string name="pacing_info_early_cycle_desc">At the beginning of a cycle (e.g. days 1–5), major upfront expenses such as rent, bills, or groceries commonly occur. The system recognizes these lump sums and adapts your safe daily allowance for the remaining days without triggering unrealistic linear projections.</string>
     <string name="pacing_info_safe_spend_title">Safe Daily Spend</string>
-    <string name="pacing_info_safe_spend_desc">The recommended daily budget allowance for every remaining day in the cycle: (Remaining Budget ÷ Days Left). Spending at or below this target guarantees you finish the cycle with positive savings.</string>
+    <string name="pacing_info_safe_spend_desc">How much you can spend each day until the period ends: money left ÷ days left, today included. Money left is never more than what is really in Cash + Bank, so a shortfall from last month lowers it.</string>
     <string name="pacing_info_projection_title">Projected Surplus / Deficit</string>
-    <string name="pacing_info_projection_desc">The expected net balance when the cycle concludes, calculated by comparing your baseline budget against current spend and realistic remaining run rate.</string>
+    <string name="pacing_info_projection_desc">What you are likely to have left when the period ends if your day-to-day spending continues at its current rate. Recurring bills already paid are not repeated in the projection.</string>
     <string name="pacing_info_close">Understood</string>
 
     <!-- Pacing Status Details Guide -->
     <string name="pacing_guide_title">Spending Pacing Statuses &amp; Triggers</string>
     <string name="pacing_guide_subtitle">Exact mathematical thresholds and recommended financial actions for each status</string>
     <string name="pacing_status_super_saver">Super Saver</string>
-    <string name="pacing_status_super_saver_condition">Velocity &lt; 0.50x • Spending at less than half of calendar pace</string>
+    <string name="pacing_status_super_saver_condition">Projected to finish with 20% or more of the budget left</string>
     <string name="pacing_status_super_saver_desc">Occurs when outlays are minimal relative to days passed. On track for an exceptional month-end surplus.</string>
     <string name="pacing_status_optimal">Healthy Rhythm (Optimal)</string>
-    <string name="pacing_status_optimal_condition">Velocity 0.50x–1.10x • Spending in sync with time passed (±10%)</string>
+    <string name="pacing_status_optimal_condition" formatted="false">Projected to finish with 0–20% of the budget left</string>
     <string name="pacing_status_optimal_desc">Occurs when daily expenses match the calendar schedule smoothly. No adjustments needed to finish within budget.</string>
     <string name="pacing_status_moderate">Pacing Slightly Elevated</string>
-    <string name="pacing_status_moderate_condition">Velocity 1.10x–1.35x (or &gt;1.25x in days 1–5) • Ahead of calendar time</string>
+    <string name="pacing_status_moderate_condition" formatted="false">Projected short by up to 15% of the budget (any shortfall in days 1–5)</string>
     <string name="pacing_status_moderate_desc" formatted="false">Occurs when spending is 10%–35% faster than calendar days. Aim for the recommended safe daily spend to rebalance.</string>
     <string name="pacing_status_high">High Spending Velocity</string>
-    <string name="pacing_status_high_condition">Velocity &gt; 1.35x • Outlays over 35% faster than safe pace</string>
+    <string name="pacing_status_high_condition" formatted="false">Projected short by more than 15% of the budget</string>
     <string name="pacing_status_high_desc">Occurs when spending accelerates significantly ahead of schedule. Postpone discretionary buys to prevent month-end shortage.</string>
     <string name="pacing_status_deficit">Deficit Critical Alert</string>
-    <string name="pacing_status_deficit_condition">Budget Consumed ≥ 100% • Outlays exceed available funds</string>
+    <string name="pacing_status_deficit_condition">Budget used up, or nothing left in Cash + Bank</string>
     <string name="pacing_status_deficit_desc">Occurs when total expenses equal or exceed the baseline budget. All further spending must be restricted strictly to critical survival essentials.</string>
     <string name="pacing_status_active_now">Active Status Now</string>
 
@@ -796,5 +796,235 @@
         <item quantity="one">%1$d recurring item needs your attention</item>
         <item quantity="other">%1$d recurring items need your attention</item>
     </plurals>
-</resources>
 
+    <!-- Smart insights card -->
+    <string name="pacing_badge_super_saver">Super saver</string>
+    <string name="pacing_badge_on_track">On track</string>
+    <string name="pacing_badge_elevated">Slightly fast</string>
+    <string name="pacing_badge_high">Spending fast</string>
+    <string name="pacing_badge_deficit">Money ran out</string>
+    <string name="pacing_cycle_day">%1$s • Day %2$d of %3$d</string>
+    <string name="pacing_day_of">Day %1$d of %2$d</string>
+    <string name="pacing_budget_used">Budget used: %1$d%%</string>
+    <string name="pacing_time_passed">Time passed: %1$d%%</string>
+    <string name="pacing_projected_surplus">Projected surplus</string>
+    <string name="pacing_projected_deficit">Projected shortfall</string>
+    <string name="pacing_at_current_pace">At your current pace</string>
+    <plurals name="pacing_days_left_incl_today">
+        <item quantity="one">For today only</item>
+        <item quantity="other">For the %1$d days left, today included</item>
+    </plurals>
+    <string name="pacing_advice_deficit">You have no money left for this period. Keep to essentials until your next salary.</string>
+    <string name="pacing_advice_capped">Cash + Bank holds %1$s less than your budget says is left, because last month ended short. Keep to %2$s a day.</string>
+    <string name="pacing_advice_early">Big payments at the start of a period are normal. From now on, aim for %1$s a day.</string>
+    <string name="pacing_advice_high">At this pace you will run short by %1$s. Keep to %2$s a day to finish on budget.</string>
+    <string name="pacing_advice_moderate">You are a little ahead of plan and could be short by %1$s. Keep near %2$s a day to recover.</string>
+    <string name="pacing_advice_optimal">You are on track to finish the period with %1$s left.</string>
+    <string name="pacing_advice_super_saver">Great pace: you are set to finish with %1$s left to save.</string>
+    <string name="pacing_info_cycle_value">Day %1$d of %2$d (%3$d%% passed)</string>
+    <string name="pacing_info_velocity_value">Pace %1$s× • %2$d%% of the budget used</string>
+    <string name="pacing_info_early_active">Active now: start-of-period payments are smoothed</string>
+    <string name="pacing_info_early_inactive">The start-of-period window has passed</string>
+    <string name="pacing_info_safe_value">%1$s a day</string>
+    <string name="pacing_info_surplus_value">Surplus: +%1$s</string>
+    <string name="pacing_info_deficit_value">Shortfall: −%1$s</string>
+
+    <!-- Built-in category names (the database keeps the English name) -->
+    <string name="cat_car_transportation">Car &amp; Transportation</string>
+    <string name="cat_groceries_shopping">Groceries &amp; Shopping</string>
+    <string name="cat_restaurants_cafes">Restaurants &amp; Cafés</string>
+    <string name="cat_subscriptions_ai_work">Subscriptions &amp; AI / Work</string>
+    <string name="cat_travel_entertainment">Travel &amp; Entertainment</string>
+    <string name="cat_personal_care_home">Personal Care &amp; Home</string>
+    <string name="cat_bills_utilities">Bills &amp; Utilities</string>
+    <string name="cat_healthcare">Healthcare</string>
+    <string name="cat_education_learning">Education &amp; Learning</string>
+    <string name="cat_family_kids">Family &amp; Kids</string>
+    <string name="cat_charity_giving">Charity &amp; Giving</string>
+    <string name="cat_loan">Loan</string>
+    <string name="cat_debt">Debt</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_salary">Salary</string>
+    <string name="cat_freelance_work">Freelance &amp; Work</string>
+    <string name="cat_business">Business</string>
+    <string name="cat_investment">Investment</string>
+    <string name="cat_gift">Gift</string>
+    <string name="cat_uncategorized">Uncategorized</string>
+    <string name="cat_select">Select category</string>
+
+    <!-- Built-in subcategory names -->
+    <string name="sub_groceries">Groceries</string>
+    <string name="sub_shopping">Shopping</string>
+    <string name="sub_chicken_meat">Chicken &amp; Meat</string>
+    <string name="sub_snacks_sweets">Snacks &amp; Sweets</string>
+    <string name="sub_education">Education</string>
+    <string name="sub_learning">Learning</string>
+    <string name="sub_courses">Courses</string>
+    <string name="sub_books">Books</string>
+    <string name="sub_transportation">Transportation</string>
+    <string name="sub_fuel">Fuel</string>
+    <string name="sub_car">Car</string>
+    <string name="sub_maintenance">Maintenance</string>
+    <string name="sub_restaurants">Restaurants</string>
+    <string name="sub_cafes">Cafés</string>
+    <string name="sub_fast_food">Fast Food</string>
+    <string name="sub_subscriptions">Subscriptions</string>
+    <string name="sub_ai">AI</string>
+    <string name="sub_work">Work</string>
+    <string name="sub_travel">Travel</string>
+    <string name="sub_entertainment">Entertainment</string>
+    <string name="sub_movies">Movies</string>
+    <string name="sub_personal_care">Personal care</string>
+    <string name="sub_cleaning_supplies">Cleaning supplies</string>
+    <string name="sub_home_maintenance">Home maintenance</string>
+    <string name="sub_family">Family</string>
+    <string name="sub_kids">Kids</string>
+    <string name="sub_charity">Charity</string>
+    <string name="sub_giving">Giving</string>
+    <string name="sub_freelance">Freelance</string>
+    <string name="sub_consulting">Consulting</string>
+    <string name="sub_barber_salon">Barber &amp; Salon</string>
+    <string name="sub_skincare_cosmetics">Skincare &amp; Cosmetics</string>
+    <string name="sub_toiletries">Toiletries</string>
+    <string name="sub_perfume">Perfume</string>
+    <string name="sub_kitchenware">Kitchenware</string>
+    <string name="sub_tools_hardware">Tools &amp; Hardware</string>
+    <string name="sub_furniture_decor">Furniture &amp; Décor</string>
+    <string name="sub_appliances_electronics">Appliances &amp; Electronics</string>
+    <string name="sub_laundry">Laundry</string>
+    <string name="sub_garden_plants">Garden &amp; Plants</string>
+    <string name="sub_item">Item</string>
+    <string name="wallet_summary_title">Wallet this year (%1$s)</string>
+    <string name="wallet_summary_subtitle">What stayed in the wallet at the end of each salary month</string>
+    <string name="wallet_summary_open">Open</string>
+    <string name="wallet_summary_closed">Closed</string>
+    <string name="history_all_subcategories">All subcategories</string>
+    <string name="history_subcategory">Subcategory</string>
+    <string name="stats_spike_driver">Mostly from %1$s (up %2$d%%)</string>
+    <string name="stats_spike_top">Up %1$d%%. Biggest: \"%2$s\" (%3$s)</string>
+    <plurals name="stats_spike_purchases">
+        <item quantity="one">Up %1$d%% over %2$d purchase</item>
+        <item quantity="other">Up %1$d%% over %2$d purchases</item>
+    </plurals>
+    <string name="cats_budget_edit_title">Edit budget: %1$s</string>
+    <string name="cats_budget_set_title">Set monthly budget: %1$s</string>
+    <string name="cats_budget_desc">Set a monthly spending limit for %1$s. The app tracks your progress and warns you as you get close.</string>
+    <string name="cats_budget_limit">Monthly budget limit</string>
+    <string name="cats_budget_spent">Spent this month:</string>
+    <string name="cats_budget_save">Save budget</string>
+    <string name="cats_remove">Remove</string>
+    <string name="cats_edit_title">Edit category</string>
+    <string name="cats_new_title">New category</string>
+    <string name="cats_name_label">Category name</string>
+    <string name="cats_translated_label">Name in the other language (optional)</string>
+    <string name="cats_translated_hint">Shown when the app is in the other language</string>
+    <string name="subcategory_translate_title">Translate %1$s</string>
+    <string name="subcategory_translation_failed">Could not save the translation.</string>
+    <string name="cats_pick_color">Pick a color</string>
+    <string name="cats_pick_icon">Pick an icon</string>
+    <string name="cats_update">Update</string>
+    <string name="cats_create">Create</string>
+    <string name="cats_add">Add category</string>
+    <string name="cats_tab_categories">Categories</string>
+    <string name="cats_tab_budgets">Monthly budgets</string>
+    <string name="cats_total_budget">Total monthly budget</string>
+    <string name="cats_all_limits">All expense categories and limits</string>
+    <string name="add_subcategory_label">Subcategory or note</string>
+    <string name="add_subcategory_placeholder">For example Fuel, Groceries, Cafés</string>
+    <string name="add_subcategory_clear">Clear subcategory</string>
+    <string name="add_subcategory_save_as">Save \"%1$s\" as a subcategory for next time</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_title">Mizani</string>
+    <plurals name="widget_days_to_payday">
+        <item quantity="one">%1$d day to payday</item>
+        <item quantity="other">%1$d days to payday</item>
+    </plurals>
+    <string name="widget_liquid_available">Cash + Bank</string>
+    <string name="widget_safe_daily">Safe daily</string>
+    <string name="widget_per_day">%1$s/day</string>
+    <string name="widget_today_spend">Today: %1$s</string>
+    <string name="widget_add_expense">+ Expense</string>
+    <string name="widget_spent_today">Spent today</string>
+    <string name="widget_add">+ Add</string>
+    <string name="stats_base_period">Base period</string>
+    <string name="stats_compare_to">Compare to</string>
+    <string name="stats_this_period">This period</string>
+    <string name="stats_period_current">%1$s (current)</string>
+    <string name="stats_mode_same_days">Same days</string>
+    <string name="stats_mode_full_period">Full period</string>
+    <string name="stats_vs_amount">vs %1$s</string>
+
+    <!-- In-app alerts, built from stored data when shown (see AlertContent) -->
+    <plurals name="inbox_active_alerts">
+        <item quantity="one">%d active alert</item>
+        <item quantity="other">%d active alerts</item>
+    </plurals>
+    <string name="inbox_alert_budget_exceeded_title">Budget exceeded</string>
+    <string name="inbox_alert_budget_exceeded_message">The budget for %1$s is exceeded (%2$s / %3$s).</string>
+    <string name="inbox_alert_budget_warning_title">Budget warning</string>
+    <string name="inbox_alert_budget_warning_message">You are close to the budget limit for %1$s (%2$s / %3$s).</string>
+    <string name="inbox_alert_loan_due_title">Loan payment due</string>
+    <string name="inbox_alert_loan_due_message">You have a loan payment: %1$s (%2$s). Tap to review and pay.</string>
+    <string name="inbox_alert_debt_owed_to_me_title">Debt owed to you</string>
+    <string name="inbox_alert_debt_owed_to_me_message">%1$s owes you %2$s.</string>
+    <string name="inbox_alert_debt_i_owe_title">Debt you owe</string>
+    <string name="inbox_alert_debt_i_owe_message">You owe %1$s %2$s.</string>
+    <string name="inbox_alert_daily_title">No expenses logged today</string>
+    <string name="inbox_alert_daily_message">You haven\'t recorded any expenses today. Keep your budget up to date!</string>
+    <string name="inbox_alert_rollover_title">Roll over open debts</string>
+    <plurals name="inbox_alert_rollover_message">
+        <item quantity="one">A new month has started. You have %d open debt to review and carry forward.</item>
+        <item quantity="other">A new month has started. You have %d open debts to review and carry forward.</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_loan_remaining_desc">%1$s: %2$s remaining of %3$s</string>
+    <string name="notif_prayer_title">Time for %1$s prayer</string>
+    <string name="notif_prayer_desc">It is now %1$s, time to perform %2$s prayer.</string>
+    <string name="notif_prayer_generic_title">Time for prayer</string>
+    <string name="notif_prayer_generic_desc">It is now %1$s, time to pray.</string>
+    <string name="notif_channel_salary">Salary reminders</string>
+    <string name="notif_channel_daily">Daily expense reminder (9 PM)</string>
+    <string name="notif_channel_budget">Budget alerts</string>
+    <string name="notif_channel_loans">Loan payment reminders</string>
+    <string name="notif_channel_prayer">Prayer time reminders</string>
+    <string name="notif_channel_prayer_with_sound">Prayer time reminders (%1$s)</string>
+
+    <!-- Prayer calculation methods (PrayerCalculationMethod) -->
+    <string name="prayer_method_jordan">Jordan (General Iftaa\' Department)</string>
+    <string name="prayer_method_umm_al_qura">Umm al-Qura (Makkah, Saudi Arabia)</string>
+    <string name="prayer_method_egypt">Egyptian General Authority of Survey</string>
+    <string name="prayer_method_turkey">Diyanet (Turkey)</string>
+    <string name="prayer_method_karachi">University of Islamic Sciences (Karachi)</string>
+    <string name="prayer_method_isna">Islamic Society of North America (ISNA)</string>
+    <string name="prayer_method_mwl">Muslim World League (MWL)</string>
+    <string name="prayer_method_dubai">Dubai (UAE Islamic Affairs)</string>
+    <string name="prayer_method_kuwait">Kuwait Ministry of Awqaf</string>
+    <string name="prayer_method_qatar">Qatar Ministry of Awqaf</string>
+    <string name="prayer_method_singapore">MUIS / JAKIM (Southeast Asia: Singapore, Malaysia, Indonesia, Philippines)</string>
+    <string name="prayer_method_tehran">Institute of Geophysics (Tehran)</string>
+    <string name="prayer_method_desc_angles">Fajr: %1$s°, Isha: %2$s°</string>
+    <string name="prayer_method_desc_interval">Fajr: %1$s°, Isha: %2$d min after Maghrib</string>
+    <string name="prayer_method_desc_fajr_only">Fajr: %1$s°</string>
+    <string name="prayer_checklist_title">Daily prayer checklist</string>
+
+    <!-- Default texts the app saves into transactions, shown translated (see StoredTexts) -->
+    <string name="stored_deposit_inflow">Deposit inflow</string>
+    <string name="stored_transfer_to_vault">Transfer to vault</string>
+    <string name="stored_capital_purchase">Capital purchase</string>
+    <string name="stored_vault_to_wallet">Vault to wallet transfer</string>
+    <string name="stored_wallet_to_vault">Wallet to vault transfer</string>
+    <string name="stored_transfer">Transfer</string>
+    <string name="stored_to_wallet">To wallet</string>
+    <string name="stored_from_wallet">From wallet</string>
+    <string name="stored_card_purchase">Card purchase</string>
+    <string name="stored_fully_paid">Fully paid</string>
+    <string name="stored_loan_payment">Loan payment: %1$s</string>
+    <string name="stored_debt_repayment">Debt repayment: %1$s</string>
+    <string name="stored_repayment">Repayment: %1$s</string>
+    <string name="stored_settled_debt">Settled debt #%1$s</string>
+    <string name="stored_murabaha">Murabaha: %1$s</string>
+    <string name="stored_partial">Partial: %1$s</string>
+    <string name="stats_summary_title">%1$s summary</string>
+</resources>

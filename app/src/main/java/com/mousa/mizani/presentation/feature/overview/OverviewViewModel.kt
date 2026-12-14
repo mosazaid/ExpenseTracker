@@ -13,7 +13,6 @@ import com.mousa.mizani.data.preferences.UserPreferences
 import com.mousa.mizani.domain.calculator.BalanceCalculator
 import com.mousa.mizani.domain.constants.HistoryPeriod
 import com.mousa.mizani.domain.calculator.PeriodCalculator
-import com.mousa.mizani.domain.calculator.SalaryWalletPeriodSummary
 import com.mousa.mizani.domain.calculator.WalletCalculator
 import com.mousa.mizani.domain.repository.ICategoryRepository
 import com.mousa.mizani.domain.repository.IRecurringRepository
@@ -144,6 +143,7 @@ class OverviewViewModel @Inject constructor(
             monthBounds = bounds,
             monthIncome = financials.periodIncome,
             monthExpense = financials.periodExpense,
+            monthRecurringExpense = financials.periodRecurringExpense,
             monthNet = financials.periodNet,
             broughtForward = broughtForward,
             previousMonthRemaining = previousMonthRemaining,
@@ -160,10 +160,6 @@ class OverviewViewModel @Inject constructor(
             totalPaidLoans = financials.totalPaidLoans,
             paidLoans = financials.paidLoans
         )
-    }
-
-    suspend fun buildSalaryWalletYearSummary(year: Int): List<SalaryWalletPeriodSummary> {
-        return walletCalculator.getSalaryPeriodSummariesForYear(year)
     }
 
     val pendingSmsList: StateFlow<List<com.mousa.mizani.data.database.entities.PendingSmsTransaction>> =

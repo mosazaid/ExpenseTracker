@@ -18,6 +18,7 @@ import com.mousa.mizani.presentation.navigation.PrayerQiblah
 import com.mousa.mizani.presentation.navigation.PriceHistoryTracker
 import com.mousa.mizani.presentation.navigation.Recurring
 import com.mousa.mizani.presentation.navigation.SadaqahJar
+import com.mousa.mizani.presentation.navigation.SalaryPlan
 import com.mousa.mizani.presentation.navigation.Settings
 import com.mousa.mizani.presentation.navigation.SubscriptionPlan
 import com.mousa.mizani.presentation.navigation.TravelModeTrips
@@ -31,7 +32,7 @@ class MoreMenuTest {
     @Test
     fun `destinations are in spec order per group`() {
         val expected = mapOf(
-            MoreGroup.EVERYDAY to listOf<Any>(Recurring, Categories, Loans, Debts, DepositVault),
+            MoreGroup.EVERYDAY to listOf<Any>(SalaryPlan, Recurring, Categories, Loans, Debts, DepositVault),
             MoreGroup.PLAN_TRAVEL to listOf<Any>(
                 TravelModeTrips,
                 CurrencyExchangeTracker,
@@ -51,6 +52,7 @@ class MoreMenuTest {
     @Test
     fun `each label opens its own destination`() {
         val expected = listOf<Pair<Int, Any>>(
+            R.string.more_item_salary_plan to SalaryPlan,
             R.string.more_item_recurring to Recurring,
             R.string.more_item_budgets to Categories,
             R.string.more_item_loans to Loans,
@@ -77,7 +79,7 @@ class MoreMenuTest {
     fun `each destination appears once`() {
         val destinations = MoreMenu.entries.map { it.destination }
 
-        assertEquals(15, destinations.size)
+        assertEquals(16, destinations.size)
         assertEquals(destinations.size, destinations.distinct().size)
     }
 

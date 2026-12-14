@@ -25,6 +25,9 @@ interface SubCategoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSubCategories(subCategories: List<SubCategory>): List<Long>
 
+    @Query("UPDATE sub_categories SET translatedName = :translatedName WHERE id = :id")
+    suspend fun setTranslatedName(id: Long, translatedName: String?)
+
     @Query("DELETE FROM sub_categories WHERE id = :id")
     suspend fun deleteSubCategoryById(id: Long)
 

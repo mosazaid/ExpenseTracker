@@ -59,7 +59,7 @@ fun PriceHistoryScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Price Memory & Inflation",
+                title = stringResource(R.string.tools_price_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -73,7 +73,7 @@ fun PriceHistoryScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Track Item Price"
+                    contentDescription = stringResource(R.string.tools_price_track)
                 )
             }
         }
@@ -105,12 +105,12 @@ fun PriceHistoryScreen(
                         }
                     }
                     Text(
-                        text = "No Tracked Item Prices",
+                        text = stringResource(R.string.tools_price_empty_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "The app automatically learns grocery and retail unit prices from your split items (e.g. Chicken, Olive Oil, Coffee) and warns you about inflation.",
+                        text = stringResource(R.string.tools_price_empty_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp)
@@ -121,7 +121,7 @@ fun PriceHistoryScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Add First Item Price")
+                        Text(stringResource(R.string.tools_price_add_first))
                     }
                 }
             }
@@ -139,7 +139,7 @@ fun PriceHistoryScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { viewModel.onSearchQueryChanged(it) },
-                        placeholder = { Text("Search tracked items (e.g. Chicken, Milk)...") },
+                        placeholder = { Text(stringResource(R.string.tools_price_search_hint)) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
@@ -156,7 +156,7 @@ fun PriceHistoryScreen(
                 // Header info
                 item {
                     Text(
-                        text = "Tracked Goods (${filteredItems.size})",
+                        text = stringResource(R.string.tools_price_tracked_count, filteredItems.size),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -191,7 +191,7 @@ fun PriceHistoryScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Price evolution and store history:",
+                        text = stringResource(R.string.tools_price_history_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -265,7 +265,7 @@ fun PriceHistoryScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.DeleteOutline,
-                                            contentDescription = "Delete",
+                                            contentDescription = stringResource(R.string.delete),
                                             tint = MaterialTheme.colorScheme.error,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -324,7 +324,7 @@ private fun TrackedItemCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Last: ${dateFormat.format(item.latestDate)}",
+                        text = stringResource(R.string.tools_price_last_date, dateFormat.format(item.latestDate)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -399,7 +399,7 @@ private fun AddTrackedItemDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Track Item Price") },
+        title = { Text(stringResource(R.string.tools_price_track)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -408,16 +408,16 @@ private fun AddTrackedItemDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Item Name") },
-                    placeholder = { Text("e.g. Chicken 1kg, Olive Oil") },
+                    label = { Text(stringResource(R.string.tools_price_item_name)) },
+                    placeholder = { Text(stringResource(R.string.tools_price_item_placeholder)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
-                    label = { Text("Price (JOD)") },
-                    placeholder = { Text("e.g. 2.800") },
+                    label = { Text(stringResource(R.string.tools_price_price_label)) },
+                    placeholder = { Text(stringResource(R.string.islamic_example_number, "2.800")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -425,15 +425,15 @@ private fun AddTrackedItemDialog(
                 OutlinedTextField(
                     value = store,
                     onValueChange = { store = it },
-                    label = { Text("Store / Market Name") },
-                    placeholder = { Text("e.g. Carrefour, Local Butcher") },
+                    label = { Text(stringResource(R.string.tools_price_store_label)) },
+                    placeholder = { Text(stringResource(R.string.tools_price_store_placeholder)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes (Optional)") },
+                    label = { Text(stringResource(R.string.tools_price_notes_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -447,12 +447,12 @@ private fun AddTrackedItemDialog(
                 onClick = { onSave(name, price, store.takeIf { it.isNotBlank() }, notes.takeIf { it.isNotBlank() }) },
                 enabled = canSave
             ) {
-                Text("Track Price")
+                Text(stringResource(R.string.tools_price_track_btn))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

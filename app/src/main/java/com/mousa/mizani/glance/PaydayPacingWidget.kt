@@ -1,5 +1,7 @@
 ﻿package com.mousa.mizani.glance
 
+import com.mousa.mizani.R
+
 import com.mousa.mizani.domain.calculator.PacingStatus
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -77,7 +79,7 @@ class PaydayPacingWidget : GlanceAppWidget() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Mizani",
+                        text = context.getString(R.string.widget_title),
                         style = TextStyle(
                             color = primaryColor,
                             fontSize = 12.sp,
@@ -94,7 +96,9 @@ class PaydayPacingWidget : GlanceAppWidget() {
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = "${data.daysToPayday}d to payday",
+                            text = context.resources.getQuantityString(
+                                R.plurals.widget_days_to_payday, data.daysToPayday, data.daysToPayday
+                            ),
                             style = TextStyle(
                                 color = textPrimary,
                                 fontSize = 11.sp,
@@ -114,7 +118,7 @@ class PaydayPacingWidget : GlanceAppWidget() {
                     // Liquid Cash
                     Column(modifier = GlanceModifier.defaultWeight()) {
                         Text(
-                            text = "Liquid Available",
+                            text = context.getString(R.string.widget_liquid_available),
                             style = TextStyle(
                                 color = textSecondary,
                                 fontSize = 10.sp
@@ -136,14 +140,14 @@ class PaydayPacingWidget : GlanceAppWidget() {
                         horizontalAlignment = Alignment.End
                     ) {
                         Text(
-                            text = "Safe Daily",
+                            text = context.getString(R.string.widget_safe_daily),
                             style = TextStyle(
                                 color = textSecondary,
                                 fontSize = 10.sp
                             )
                         )
                         Text(
-                            text = "${CurrencyUtils.formatCurrency(data.safeDailySpend)}/d",
+                            text = context.getString(R.string.widget_per_day, CurrencyUtils.formatCurrency(data.safeDailySpend)),
                             style = TextStyle(
                                 color = statusColor,
                                 fontSize = 15.sp,
@@ -162,7 +166,7 @@ class PaydayPacingWidget : GlanceAppWidget() {
                 ) {
                     Column(modifier = GlanceModifier.defaultWeight()) {
                         Text(
-                            text = "Today: ${CurrencyUtils.formatCurrency(data.todaySpend)}",
+                            text = context.getString(R.string.widget_today_spend, CurrencyUtils.formatCurrency(data.todaySpend)),
                             style = TextStyle(
                                 color = textPrimary,
                                 fontSize = 11.sp,
@@ -208,7 +212,7 @@ class PaydayPacingWidget : GlanceAppWidget() {
                             .clickable(addExpenseAction)
                     ) {
                         Text(
-                            text = "+ Expense",
+                            text = context.getString(R.string.widget_add_expense),
                             style = TextStyle(
                                 color = textWhite,
                                 fontSize = 11.sp,

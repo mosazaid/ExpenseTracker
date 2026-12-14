@@ -127,27 +127,6 @@ fun OverviewScreen(
         if (shouldScroll) listState.scrollToItem(0)
     }
     var summaryExpanded by remember { mutableStateOf(true) }
-    var walletListExpanded by remember { mutableStateOf(false) }
-
-    var salaryWalletYearSummary by remember {
-        mutableStateOf<List<com.mousa.mizani.domain.calculator.SalaryWalletPeriodSummary>>(emptyList())
-    }
-
-    // Update the salary summary when monthSummary changes
-    LaunchedEffect(monthSummary) {
-        try {
-            if (monthMode == MonthMode.SALARY) {
-                val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
-                salaryWalletYearSummary = viewModel.buildSalaryWalletYearSummary(year)
-            } else {
-                salaryWalletYearSummary = emptyList()
-            }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
 
     val cashBal = monthSummary.currentBalances.cash
     val bankBal = monthSummary.currentBalances.bank
@@ -169,16 +148,16 @@ fun OverviewScreen(
             coroutineScope.launch {
                 if (loc != null) {
                     snackbarHostState.showSnackbar(
-                        message = "📍 Location Synced: ${loc.cityName ?: "GPS Active"} (${loc.countryCode ?: ""})",
+                        message = context.getString(R.string.overview_location_synced, loc.cityName ?: context.getString(R.string.overview_gps_active), loc.countryCode ?: ""),
                         duration = SnackbarDuration.Short
                     )
                 } else {
-                    snackbarHostState.showSnackbar("Location detected via device services.")
+                    snackbarHostState.showSnackbar(context.getString(R.string.overview_location_detected))
                 }
             }
         } else {
             coroutineScope.launch {
-                snackbarHostState.showSnackbar("Location permission required to sync GPS.")
+                snackbarHostState.showSnackbar(context.getString(R.string.overview_location_permission))
             }
         }
     }
@@ -198,11 +177,11 @@ fun OverviewScreen(
                                 coroutineScope.launch {
                                     if (loc != null) {
                                         snackbarHostState.showSnackbar(
-                                            message = "📍 Location Synced: ${loc.cityName ?: "GPS Active"} (${loc.countryCode ?: ""})",
+                                            message = context.getString(R.string.overview_location_synced, loc.cityName ?: context.getString(R.string.overview_gps_active), loc.countryCode ?: ""),
                                             duration = SnackbarDuration.Short
                                         )
                                     } else {
-                                        snackbarHostState.showSnackbar("GPS signal acquired via network.")
+                                        snackbarHostState.showSnackbar(context.getString(R.string.overview_gps_acquired))
                                     }
                                 }
                             } else {
@@ -213,7 +192,7 @@ fun OverviewScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.GpsFixed,
-                            contentDescription = "Sync GPS Location",
+                            contentDescription = stringResource(R.string.overview_sync_gps),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
@@ -323,11 +302,19 @@ fun OverviewScreen(
                 )
             }
 
+            // 7b. Salary Plan: "Plan this salary", or truly free money and any shortfall
+            item(key = "salary-plan-card") {
+                com.mousa.mizani.presentation.feature.salaryplan.SalaryPlanOverviewCard(
+                    onOpen = { navController.navigate(com.mousa.mizani.presentation.navigation.SalaryPlan) }
+                )
+            }
+
             // 8. Smart Financial Insights Card
             item(key = "financial-insights-card") {
                 FinancialInsightsCard(
                     totalIncome = monthSummary.monthIncome,
                     totalExpense = monthSummary.monthExpense,
+                    recurringExpense = monthSummary.monthRecurringExpense,
                     totalWallet = monthSummary.walletBalance,
                     carriedForwardBalance = monthSummary.broughtForward,
                     currentAvailableBalance = totalAvailable,
@@ -369,17 +356,6 @@ fun OverviewScreen(
                 )
             }
 
-            // 10. Yearly Wallet Summary (Salary mode only)
-            if (salaryWalletYearSummary.isNotEmpty()) {
-                item(key = "wallet-summary-card") {
-                    WalletYearSummaryCard(
-                        summaries = salaryWalletYearSummary,
-                        isExpanded = walletListExpanded,
-                        onToggleExpand = { walletListExpanded = !walletListExpanded },
-                        onNavigateWallet = { navController.navigate(Wallet) }
-                    )
-                }
-            }
         }
 
         var splitsForDetail by remember {
@@ -744,7 +720,7 @@ private fun MonthlyFinancialSummaryCard(
 
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) "Collapse" else "Expand",
+                    contentDescription = if (isExpanded) stringResource(R.string.stats_collapse) else stringResource(R.string.stats_expand),
                     tint = MaterialTheme.colorScheme.outline
                 )
             }
@@ -924,7 +900,7 @@ private fun MonthlyFinancialSummaryCard(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Carried from last month:",
+                                    text = stringResource(R.string.overview_carried),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -939,7 +915,7 @@ private fun MonthlyFinancialSummaryCard(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Current month savings:",
+                                    text = stringResource(R.string.overview_current_savings),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -957,7 +933,7 @@ private fun MonthlyFinancialSummaryCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Total Remaining (Cash + Bank):",
+                                    text = stringResource(R.string.overview_total_remaining),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1094,7 +1070,7 @@ private fun RecentActivityCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No transactions recorded yet.",
+                        text = stringResource(R.string.overview_no_transactions),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -1178,14 +1154,14 @@ private fun RecentTransactionRow(
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = transaction.description.ifBlank { category?.name ?: "Transaction" },
+                    text = com.mousa.mizani.presentation.common.localizedStoredText(transaction.description).ifBlank { category?.let { com.mousa.mizani.presentation.common.localizedCategoryName(it.name) } ?: stringResource(R.string.cat_uncategorized) },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${category?.name ?: ""} • ${DateUtils.format(transaction.date, DateUtils.PATTERN_MONTH_DAY)}",
+                    text = "${category?.let { com.mousa.mizani.presentation.common.localizedCategoryName(it.name) }.orEmpty()} • ${DateUtils.format(transaction.date, DateUtils.PATTERN_MONTH_DAY)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -1350,102 +1326,6 @@ private fun PaidLoanCard(
     }
 }
 
-@Composable
-private fun WalletYearSummaryCard(
-    summaries: List<com.mousa.mizani.domain.calculator.SalaryWalletPeriodSummary>,
-    isExpanded: Boolean,
-    onToggleExpand: () -> Unit,
-    onNavigateWallet: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onToggleExpand)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Wallet Summary ($currentYear)",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Remaining in wallet per salary month",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                }
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) "Collapse" else "Expand",
-                    tint = MaterialTheme.colorScheme.outline
-                )
-            }
-
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-                    summaries.forEach { period ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(period.label, style = MaterialTheme.typography.bodyMedium)
-                                Text(
-                                    text = when {
-                                        period.isCurrent -> "Open"
-                                        period.isClosed -> "Closed"
-                                        else -> ""
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (period.isCurrent) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outline
-                                )
-                            }
-                            Text(
-                                text = CurrencyUtils.formatCurrency(period.walletRemaining),
-                                style = MaterialTheme.typography.titleSmall.withTabularNums(),
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Button(
-                        onClick = onNavigateWallet,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Move to/from Wallet")
-                    }
-                }
-            }
-        }
-    }
-}
 
 private fun formatSigned(amount: Double): String {
     val prefix = if (amount >= 0) "+" else ""
@@ -1486,7 +1366,7 @@ private fun PendingSmsReviewSection(
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = "Unreviewed Bank Transactions (${items.size})",
+                        text = stringResource(R.string.overview_unreviewed, items.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -1517,7 +1397,7 @@ private fun PendingSmsReviewSection(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "${item.sender} • ${item.suggestedCategory ?: "Other"}",
+                                    text = "${item.sender} • ${item.suggestedCategory?.let { com.mousa.mizani.presentation.common.localizedCategoryName(it) } ?: stringResource(R.string.cat_other)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1536,7 +1416,7 @@ private fun PendingSmsReviewSection(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             TextButton(onClick = { onDismiss(item.id) }) {
-                                Text("Dismiss", color = MaterialTheme.colorScheme.outline)
+                                Text(stringResource(R.string.dismiss), color = MaterialTheme.colorScheme.outline)
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Button(
@@ -1544,7 +1424,7 @@ private fun PendingSmsReviewSection(
                                 shape = RoundedCornerShape(8.dp),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                             ) {
-                                Text("Confirm & Save")
+                                Text(stringResource(R.string.overview_confirm_save))
                             }
                         }
                     }

@@ -1,5 +1,7 @@
 ﻿package com.mousa.mizani.glance
 
+import com.mousa.mizani.R
+
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -60,7 +62,7 @@ class QuickAddWidget : GlanceAppWidget() {
             ) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Text(
-                        text = "Spent Today",
+                        text = context.getString(R.string.widget_spent_today),
                         style = TextStyle(
                             color = textSecondary,
                             fontSize = 10.sp
@@ -86,7 +88,7 @@ class QuickAddWidget : GlanceAppWidget() {
                         .clickable(addExpenseAction)
                 ) {
                     Text(
-                        text = "+ Add",
+                        text = context.getString(R.string.widget_add),
                         style = TextStyle(
                             color = textWhite,
                             fontSize = 12.sp,

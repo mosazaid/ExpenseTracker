@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable object Alerts
 @Serializable object Debts
 @Serializable object Recurring
+@Serializable object SalaryPlan
 @Serializable object Categories
 @Serializable object Settings
 @Serializable object CalculationSettings

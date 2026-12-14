@@ -1,5 +1,6 @@
 ﻿package com.mousa.mizani.presentation.feature.islamic
 
+import com.mousa.mizani.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -41,11 +42,12 @@ fun MurabahaSimulatorScreen(
     val result by viewModel.calculationResult.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val addedMessage = stringResource(R.string.islamic_murabaha_added_snackbar)
 
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Murabaha & Loan Simulator",
+                title = stringResource(R.string.islamic_murabaha_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -79,7 +81,7 @@ fun MurabahaSimulatorScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Monthly Installment",
+                        text = stringResource(R.string.islamic_murabaha_monthly_installment),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -97,7 +99,7 @@ fun MurabahaSimulatorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Financed Principal", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.islamic_murabaha_financed_principal), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 text = CurrencyRates.formatAmount(result.financedPrincipal, "JOD"),
                                 style = MaterialTheme.typography.titleMedium,
@@ -105,7 +107,7 @@ fun MurabahaSimulatorScreen(
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Total Bank Profit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.islamic_murabaha_total_profit), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 text = CurrencyRates.formatAmount(result.totalProfit, "JOD"),
                                 style = MaterialTheme.typography.titleMedium,
@@ -120,7 +122,7 @@ fun MurabahaSimulatorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Total Repayment", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.islamic_murabaha_total_repayment), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 text = CurrencyRates.formatAmount(result.totalRepayment, "JOD"),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -128,9 +130,9 @@ fun MurabahaSimulatorScreen(
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Profit Ratio", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.islamic_murabaha_profit_ratio), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
-                                text = String.format(Locale.US, "%.1f%% of principal", result.profitRatioPercent),
+                                text = stringResource(R.string.islamic_murabaha_profit_ratio_value, String.format(Locale.US, "%.1f", result.profitRatioPercent)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -143,7 +145,7 @@ fun MurabahaSimulatorScreen(
                         onClick = {
                             viewModel.saveAsConfiguredLoan {
                                 coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("Added to configured active loans successfully!")
+                                    snackbarHostState.showSnackbar(addedMessage)
                                 }
                             }
                         },
@@ -152,7 +154,7 @@ fun MurabahaSimulatorScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Add Directly to Active Loans")
+                        Text(stringResource(R.string.islamic_murabaha_add_to_loans))
                     }
                 }
             }
@@ -171,7 +173,7 @@ fun MurabahaSimulatorScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Financing Parameters",
+                        text = stringResource(R.string.islamic_murabaha_params_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -179,8 +181,8 @@ fun MurabahaSimulatorScreen(
                     OutlinedTextField(
                         value = inputs.assetName,
                         onValueChange = { viewModel.updateInputs(assetName = it) },
-                        label = { Text("Financed Item / Purpose") },
-                        placeholder = { Text("e.g. Car, Home Furniture, Medical") },
+                        label = { Text(stringResource(R.string.islamic_murabaha_item_label)) },
+                        placeholder = { Text(stringResource(R.string.islamic_murabaha_item_placeholder)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -188,7 +190,7 @@ fun MurabahaSimulatorScreen(
                     OutlinedTextField(
                         value = inputs.assetPriceStr,
                         onValueChange = { viewModel.updateInputs(priceStr = it) },
-                        label = { Text("Total Asset Price (JOD)") },
+                        label = { Text(stringResource(R.string.islamic_murabaha_price_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
@@ -197,7 +199,7 @@ fun MurabahaSimulatorScreen(
                     OutlinedTextField(
                         value = inputs.downPaymentStr,
                         onValueChange = { viewModel.updateInputs(downStr = it) },
-                        label = { Text("Down Payment (JOD)") },
+                        label = { Text(stringResource(R.string.islamic_murabaha_down_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
@@ -210,8 +212,8 @@ fun MurabahaSimulatorScreen(
                         OutlinedTextField(
                             value = inputs.profitRateStr,
                             onValueChange = { viewModel.updateInputs(rateStr = it) },
-                            label = { Text("Murabaha Profit (%)") },
-                            placeholder = { Text("e.g. 5.5") },
+                            label = { Text(stringResource(R.string.islamic_murabaha_profit_label)) },
+                            placeholder = { Text(stringResource(R.string.islamic_example_number, "5.5")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -220,8 +222,8 @@ fun MurabahaSimulatorScreen(
                         OutlinedTextField(
                             value = inputs.tenorYearsStr,
                             onValueChange = { viewModel.updateInputs(tenorStr = it) },
-                            label = { Text("Tenor (Years)") },
-                            placeholder = { Text("e.g. 5") },
+                            label = { Text(stringResource(R.string.islamic_murabaha_tenor_label)) },
+                            placeholder = { Text(stringResource(R.string.islamic_example_number, "5")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f),
                             singleLine = true

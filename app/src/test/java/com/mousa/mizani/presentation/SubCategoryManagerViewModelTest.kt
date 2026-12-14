@@ -59,6 +59,20 @@ class SubCategoryManagerViewModelTest {
     }
 
     @Test
+    fun `set translation saves the trimmed text`() = runBlocking {
+        viewModel().setTranslation(fuel, "  وقود ")
+
+        Mockito.verify(categories).setSubCategoryTranslation(1, "وقود")
+    }
+
+    @Test
+    fun `a blank translation clears it`() = runBlocking {
+        viewModel().setTranslation(fuel, "   ")
+
+        Mockito.verify(categories).setSubCategoryTranslation(1, null)
+    }
+
+    @Test
     fun `delete removes only the chosen one`() = runBlocking {
         viewModel().delete(fuel)
 

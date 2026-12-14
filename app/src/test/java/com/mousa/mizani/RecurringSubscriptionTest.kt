@@ -126,6 +126,7 @@ class RecurringSubscriptionTest {
         override fun getSubCategories(categoryId: Long): Flow<List<com.mousa.mizani.data.database.entities.SubCategory>> = flowOf(emptyList())
         override suspend fun getSubCategoriesSnapshot(categoryId: Long): List<com.mousa.mizani.data.database.entities.SubCategory> = emptyList()
         override suspend fun saveSubCategory(categoryId: Long, name: String): Long = 1L
+        override suspend fun setSubCategoryTranslation(id: Long, translatedName: String?) {}
         override suspend fun deleteSubCategory(id: Long) {}
     }
 

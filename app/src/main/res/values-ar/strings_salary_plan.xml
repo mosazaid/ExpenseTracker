@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_item_salary_plan">خطة الراتب</string>
+    <string name="salary_plan_title">خطة الراتب</string>
+    <string name="salary_plan_intro">خصّص مبالغ لما تدفعه مع كل راتب. تُقترح فقط المصاريف التي تكررت في كل فترة من آخر 3 فترات، بمبلغها المعتاد. اضغط × لتخطي بند في هذا الراتب.</string>
+    <string name="salary_plan_no_history">لا يوجد سجل كافٍ بعد. أدخل المبالغ بنفسك.</string>
+    <string name="salary_plan_suggested">المعتاد: %1$s</string>
+    <string name="salary_plan_spent_so_far">المصروف حتى الآن: %1$s</string>
+    <string name="salary_plan_total_to_reserve">المبلغ المخصّص: %1$s</string>
+    <string name="salary_plan_save">حفظ الخطة</string>
+    <string name="salary_plan_edit">تعديل الخطة</string>
+    <string name="salary_plan_copy_last">نسخ الخطة السابقة</string>
+    <string name="salary_plan_create">خطّط لهذا الراتب</string>
+    <string name="salary_plan_remove">حذف الخطة</string>
+    <string name="salary_plan_cancel">إلغاء</string>
+    <string name="salary_plan_available">المتاح (نقد + بنك)</string>
+    <string name="salary_plan_still_reserved">ما زال مخصّصاً</string>
+    <string name="salary_plan_truly_free">المتاح فعلاً للصرف</string>
+    <string name="salary_plan_shortfall">لديك %1$s لكن ما زال %2$s مخصّصاً. العجز %3$s.</string>
+    <string name="salary_plan_left_of">متبقٍّ %1$s من %2$s</string>
+    <string name="salary_plan_overspent">تجاوز بمقدار %1$s</string>
+    <string name="salary_plan_empty">لا توجد مبالغ مخصّصة في هذه الخطة بعد.</string>
+    <string name="salary_plan_amount_label">المبلغ</string>
+    <string name="salary_plan_budget_title">تحديث ميزانيات الفئات؟</string>
+    <string name="salary_plan_budget_body">صرفك المعتاد في هذه الفئات يختلف عن ميزانياتها. تنبيهات الميزانية تعتمد على الميزانية التي تحددها.</string>
+    <string name="salary_plan_budget_change">الميزانية %1$s ← %2$s</string>
+    <string name="salary_plan_budget_new">بلا ميزانية ← %1$s</string>
+    <string name="salary_plan_budget_apply">تعيين</string>
+    <string name="salary_plan_budget_updated">تم تحديث الميزانية</string>
+    <string name="salary_plan_saved">تم حفظ الخطة</string>
+    <string name="salary_plan_removed">تم حذف الخطة</string>
+    <string name="salary_plan_load_failed">تعذّر تحميل الخطة. حاول مرة أخرى.</string>
+    <string name="salary_plan_save_failed">تعذّر حفظ الخطة. حاول مرة أخرى.</string>
+    <string name="salary_plan_card_prompt">خصّص مبالغ لمصاريفك المنتظمة واعرف ما هو متاح فعلاً للصرف.</string>
+    <string name="salary_plan_card_free">المتاح فعلاً: %1$s</string>
+    <string name="salary_plan_card_details">نحو %1$s يومياً · ما زال %2$s مخصّصاً</string>
+    <string name="salary_plan_commitments">مدفوعات متكررة مستحقة</string>
+    <string name="salary_plan_commitments_note">تُدار من المتكررة. يختفي البند من هنا بعد دفعه.</string>
+    <string name="salary_plan_commitment_times">%1$s × %2$d</string>
+    <string name="salary_plan_skip">تخطَّ في هذا الراتب</string>
+    <string name="salary_plan_skipped">تم التخطي في هذا الراتب. سيُقترح مجدداً مع الراتب القادم.</string>
+    <string name="salary_plan_income">دخل هذا الراتب</string>
+    <string name="salary_plan_planned">المخطط</string>
+    <string name="salary_plan_planned_share">المخطط (%1$d%% من الدخل)</string>
+    <string name="salary_plan_left_after_plan">المتبقي بعد الخطة</string>
+    <string name="salary_plan_over_income">خطتك أكبر من دخل هذا الراتب بمقدار %1$s.</string>
+</resources>

@@ -12,6 +12,7 @@ import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.data.database.entities.SubCategory
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionSplit
+import com.mousa.mizani.data.database.entities.SalaryPlanReserve
 import com.mousa.mizani.data.database.entities.Trip
 
 /**
@@ -34,7 +35,9 @@ data class BackupSnapshot(
     val trips: List<Trip>? = null,
     val currencyExchanges: List<CurrencyExchange>? = null,
     val itemPriceHistory: List<ItemPriceRecord>? = null,
-    val pendingSmsTransactions: List<PendingSmsTransaction>? = null
+    val pendingSmsTransactions: List<PendingSmsTransaction>? = null,
+    /** Added with database version 24; null in older files, which then restore with no plan. */
+    val salaryPlanReserves: List<SalaryPlanReserve>? = null
 )
 
 /** A decoded backup file: the database tables plus the saved preferences (null if absent). */

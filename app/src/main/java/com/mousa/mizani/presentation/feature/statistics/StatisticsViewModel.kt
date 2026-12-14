@@ -390,7 +390,7 @@ class StatisticsViewModel @Inject constructor(
                     val pct = if (expense > 0) (amount / expense).toFloat() * 100f else 0f
                     CategoryExpenseShare(
                         categoryId = catId,
-                        categoryName = cat?.name ?: "Other / Uncategorized",
+                        categoryName = cat?.name ?: "Uncategorized",
                         categoryIcon = cat?.icon ?: "💰",
                         categoryColor = cat?.color ?: "#757575",
                         amount = amount,
@@ -430,7 +430,7 @@ class StatisticsViewModel @Inject constructor(
                 val pct = if (totalExpense > 0) (amount / totalExpense).toFloat() * 100f else 0f
                 CategoryExpenseShare(
                     categoryId = catId,
-                    categoryName = cat?.name ?: "Other / Uncategorized",
+                    categoryName = cat?.name ?: "Uncategorized",
                     categoryIcon = cat?.icon ?: "💰",
                     categoryColor = cat?.color ?: "#757575",
                     amount = amount,
@@ -498,9 +498,11 @@ class StatisticsViewModel @Inject constructor(
         }
 
         // Chronological order: [b1, b2, b3]
-        intervals.add(b1 ?: calendarFallback(2))
-        intervals.add(b2 ?: calendarFallback(1))
-        intervals.add(b3)
+        // Short labels ("Nov 26 – Dec 25") so chart axes and chips are not cut off.
+        fun PeriodBounds.short() = copy(label = DateUtils.formatShortRange(start, end))
+        intervals.add(b1?.short() ?: calendarFallback(2))
+        intervals.add(b2?.short() ?: calendarFallback(1))
+        intervals.add(if (b3.isSalaryFallback) b3 else b3.short())
 
         return intervals
     }
@@ -588,9 +590,9 @@ class StatisticsViewModel @Inject constructor(
                 val insight = if (deltaPct != null && deltaPct > 30.0f) {
                     val topTxn = bInfo?.second?.maxByOrNull { it.amount }
                     if (topTxn != null && topTxn.description.isNotBlank()) {
-                        "Spike +${deltaPct.roundToInt()}%: Top \"${topTxn.description}\" (${CurrencyUtils.formatCurrency(topTxn.amount)})"
+                        SpikeInsight(deltaPct.roundToInt(), bCount, topTxn.description, topTxn.amount)
                     } else {
-                        "Spike +${deltaPct.roundToInt()}% across $bCount purchases"
+                        SpikeInsight(deltaPct.roundToInt(), bCount)
                     }
                 } else null
 
@@ -612,7 +614,10 @@ class StatisticsViewModel @Inject constructor(
 
             val topSpikingSub = subItems.filter { it.deltaPercent != null && it.deltaPercent > 20.0f }
                 .maxByOrNull { it.deltaAmount }
-            val topDriver = topSpikingSub?.let { "Driven by ${it.name} (+${it.deltaPercent?.roundToInt()}%)" }
+            // Only explain a rise, and never with the catch-all "Other".
+            val topDriver = topSpikingSub
+                ?.takeIf { catDelta > 0 && !it.name.equals("Other", ignoreCase = true) }
+                ?.let { SpikeDriver(it.name, (it.deltaPercent ?: 0f).roundToInt()) }
 
             CategoryComparisonItem(
                 categoryId = catId,
@@ -691,8 +696,8 @@ class StatisticsViewModel @Inject constructor(
             val start = DateUtils.getStartOfMonth(c.time)
             val end = DateUtils.getEndOfMonth(c.time)
             val monthLabel = format.format(start)
-            val label = if (i == 0) "$monthLabel (Current)" else monthLabel
-            options.add(PeriodOption(key = "cal_$i", label = label, bounds = PeriodBounds(start, end, monthLabel)))
+            val label = monthLabel
+            options.add(PeriodOption(key = "cal_$i", label = label, bounds = PeriodBounds(start, end, monthLabel), isCurrent = i == 0))
         }
         return options
     }
@@ -702,8 +707,8 @@ class StatisticsViewModel @Inject constructor(
         var currentRef = referenceDate
         for (i in 0 until count) {
             val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, currentRef, MonthMode.SALARY)
-            val label = if (i == 0) "${bounds.label} (Current)" else bounds.label
-            options.add(PeriodOption(key = "sal_$i", label = label, bounds = bounds))
+            val shortBounds = bounds.copy(label = DateUtils.formatShortRange(bounds.start, bounds.end))
+            options.add(PeriodOption(key = "sal_$i", label = shortBounds.label, bounds = shortBounds, isCurrent = i == 0))
             val nextRefCal = Calendar.getInstance().apply {
                 time = bounds.start
                 add(Calendar.DAY_OF_MONTH, -1)
@@ -720,67 +725,11 @@ class StatisticsViewModel @Inject constructor(
     ) {
         val cat = cachedCategories[categoryId] ?: return
         val splits = cachedSplitsByTxnId
+        fun drillDown(txns: List<Transaction>, bounds: PeriodBounds?) =
+            buildSubcategoryDrillDown(txns, splits, categoryId, cat.name, subcategoryName, bounds?.label.orEmpty())
 
-        fun extractPeriodDrillDown(
-            txns: List<Transaction>,
-            bounds: PeriodBounds?
-        ): SubcategoryPeriodDrillDown {
-            val matchingItems = mutableListOf<DrillDownTransactionItem>()
-            var totalAmount = 0.0
-
-            for (txn in txns.filter { it.categoryId == categoryId }) {
-                val txnSplits = splits[txn.id].orEmpty()
-                if (txnSplits.isNotEmpty()) {
-                    val matchingSplits = txnSplits.filter {
-                        val name = it.subCategoryName?.trim()?.takeIf { s -> s.isNotBlank() } ?: "Other"
-                        name.equals(subcategoryName, ignoreCase = true)
-                    }
-                    for (split in matchingSplits) {
-                        matchingItems.add(
-                            DrillDownTransactionItem(
-                                id = txn.id,
-                                title = split.note?.takeIf { it.isNotBlank() } ?: txn.description.takeIf { it.isNotBlank() } ?: cat.name,
-                                note = "Part of Split: ${CurrencyUtils.formatCurrency(txn.amount)}",
-                                amount = split.amount,
-                                date = txn.date,
-                                accountType = txn.accountType,
-                                isSplit = true,
-                                parentAmount = txn.amount
-                            )
-                        )
-                        totalAmount += split.amount
-                    }
-                } else {
-                    val subName = txn.subDescription?.trim()?.takeIf { it.isNotBlank() } ?: "Other"
-                    if (subName.equals(subcategoryName, ignoreCase = true)) {
-                        matchingItems.add(
-                            DrillDownTransactionItem(
-                                id = txn.id,
-                                title = txn.description.takeIf { it.isNotBlank() } ?: subcategoryName,
-                                note = txn.subDescription,
-                                amount = txn.amount,
-                                date = txn.date,
-                                accountType = txn.accountType,
-                                isSplit = false
-                            )
-                        )
-                        totalAmount += txn.amount
-                    }
-                }
-            }
-
-            return SubcategoryPeriodDrillDown(
-                periodLabel = bounds?.label.orEmpty().ifBlank { "Period" },
-                totalAmount = totalAmount,
-                transactionCount = matchingItems.size,
-                transactions = matchingItems.sortedByDescending { it.date }
-            )
-        }
-
-        val basePeriodData = extractPeriodDrillDown(cachedDrillDownBaseTxns, cachedDrillDownBaseBounds)
-        val comparePeriodData = cachedDrillDownCompareBounds?.let {
-            extractPeriodDrillDown(cachedDrillDownCompareTxns, it)
-        }
+        val basePeriodData = drillDown(cachedDrillDownBaseTxns, cachedDrillDownBaseBounds)
+        val comparePeriodData = cachedDrillDownCompareBounds?.let { drillDown(cachedDrillDownCompareTxns, it) }
 
         _statisticsState.value = _statisticsState.value.copy(
             drillDownData = SubcategoryDrillDownData(

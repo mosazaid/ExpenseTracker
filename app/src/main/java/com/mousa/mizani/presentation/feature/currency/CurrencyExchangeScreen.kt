@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -50,7 +51,7 @@ fun CurrencyExchangeScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Currency Exchanges",
+                title = stringResource(R.string.fx_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -64,7 +65,7 @@ fun CurrencyExchangeScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add Exchange"
+                    contentDescription = stringResource(R.string.fx_add_cd)
                 )
             }
         }
@@ -96,13 +97,13 @@ fun CurrencyExchangeScreen(
                         }
                     }
                     Text(
-                        text = "No Currency Exchanges",
+                        text = stringResource(R.string.fx_empty_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Track your currency swaps between JOD, USD, AED, SAR, and foreign money changers.",
+                        text = stringResource(R.string.fx_empty_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp)
@@ -113,7 +114,7 @@ fun CurrencyExchangeScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Record First Exchange")
+                        Text(stringResource(R.string.fx_record_first))
                     }
                 }
             }
@@ -133,7 +134,7 @@ fun CurrencyExchangeScreen(
 
                 item {
                     Text(
-                        text = "Exchange History",
+                        text = stringResource(R.string.fx_history),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -181,12 +182,12 @@ private fun CurrencySummaryHeader(exchanges: List<CurrencyExchange>) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Total Exchanges",
+                    text = stringResource(R.string.fx_total_exchanges),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "${exchanges.size} transactions",
+                    text = pluralStringResource(R.plurals.fx_transactions_count, exchanges.size, exchanges.size),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -199,7 +200,7 @@ private fun CurrencySummaryHeader(exchanges: List<CurrencyExchange>) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Total Fees Paid",
+                        text = stringResource(R.string.fx_total_fees),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -246,7 +247,7 @@ private fun CurrencyExchangeCard(
                 // Sold
                 Column {
                     Text(
-                        text = "Sold",
+                        text = stringResource(R.string.fx_sold),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -276,7 +277,7 @@ private fun CurrencyExchangeCard(
                 // Bought
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "Bought",
+                        text = stringResource(R.string.fx_bought),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -342,7 +343,7 @@ private fun CurrencyExchangeCard(
                             modifier = Modifier.padding(end = 8.dp)
                         ) {
                             Text(
-                                text = "Fee: " + CurrencyRates.formatAmount(exchange.fee, exchange.feeCurrency),
+                                text = stringResource(R.string.fx_fee_value, CurrencyRates.formatAmount(exchange.fee, exchange.feeCurrency)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -356,7 +357,7 @@ private fun CurrencyExchangeCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "Delete",
+                            contentDescription = stringResource(R.string.delete),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -369,8 +370,8 @@ private fun CurrencyExchangeCard(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Exchange Entry?") },
-            text = { Text("This will permanently remove this exchange transaction.") },
+            title = { Text(stringResource(R.string.fx_delete_title)) },
+            text = { Text(stringResource(R.string.fx_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -378,12 +379,12 @@ private fun CurrencyExchangeCard(
                         onDelete()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -418,7 +419,7 @@ private fun AddCurrencyExchangeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Record Currency Exchange") },
+        title = { Text(stringResource(R.string.fx_dialog_title)) },
         text = {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
@@ -426,7 +427,7 @@ private fun AddCurrencyExchangeDialog(
             ) {
                 // Sold Section
                 item {
-                    Text("Sold Currency & Amount", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.fx_sold_section), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -438,8 +439,8 @@ private fun AddCurrencyExchangeDialog(
                                 soldAmountText = it
                                 updateBoughtFromSuggested()
                             },
-                            label = { Text("Amount") },
-                            placeholder = { Text("e.g. 500") },
+                            label = { Text(stringResource(R.string.amount)) },
+                            placeholder = { Text(stringResource(R.string.fx_sold_amount_hint)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -456,7 +457,7 @@ private fun AddCurrencyExchangeDialog(
 
                 // Bought Section
                 item {
-                    Text("Bought Currency & Amount", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.fx_bought_section), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -465,8 +466,8 @@ private fun AddCurrencyExchangeDialog(
                         OutlinedTextField(
                             value = boughtAmountText,
                             onValueChange = { boughtAmountText = it },
-                            label = { Text("Received") },
-                            placeholder = { Text("e.g. 705") },
+                            label = { Text(stringResource(R.string.fx_received)) },
+                            placeholder = { Text(stringResource(R.string.fx_received_hint)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -493,7 +494,7 @@ private fun AddCurrencyExchangeDialog(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = String.format(Locale.US, "Exchange Rate: 1 %s = %.4f %s", soldCurrency, calculatedRate, boughtCurrency),
+                                text = stringResource(R.string.fx_rate_preview, soldCurrency, String.format(Locale.US, "%.4f", calculatedRate), boughtCurrency),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -512,7 +513,7 @@ private fun AddCurrencyExchangeDialog(
                         OutlinedTextField(
                             value = feeText,
                             onValueChange = { feeText = it },
-                            label = { Text("Fee (Optional)") },
+                            label = { Text(stringResource(R.string.fx_fee_optional)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -524,8 +525,8 @@ private fun AddCurrencyExchangeDialog(
                     OutlinedTextField(
                         value = locationText,
                         onValueChange = { locationText = it },
-                        label = { Text("Exchange Office / Bank / ATM") },
-                        placeholder = { Text("e.g. Al-Alami Exchange (Amman)") },
+                        label = { Text(stringResource(R.string.fx_location_label)) },
+                        placeholder = { Text(stringResource(R.string.fx_location_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -535,7 +536,7 @@ private fun AddCurrencyExchangeDialog(
                     OutlinedTextField(
                         value = notesText,
                         onValueChange = { notesText = it },
-                        label = { Text("Notes (Optional)") },
+                        label = { Text(stringResource(R.string.fx_notes_optional)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -565,12 +566,12 @@ private fun AddCurrencyExchangeDialog(
                 },
                 enabled = canSave
             ) {
-                Text("Save")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

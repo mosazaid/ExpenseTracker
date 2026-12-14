@@ -616,3 +616,72 @@ val MIGRATION_21_22 = Migration(21, 22) { db ->
 val MIGRATION_22_23 = Migration(22, 23) { db ->
     db.execSQL("ALTER TABLE recurring_transactions ADD COLUMN anchorDay INTEGER")
 }
+
+/**
+ * Adds more specific Personal Care & Home subcategories. Only adds: nothing is renamed or
+ * deleted, and a name the user already has (in any letter case) is skipped.
+ */
+val MIGRATION_23_24 = Migration(23, 24) { db -> ensureSchemaV25(db) }
+
+/**
+ * Early builds of version 24 lacked the translated names and the Salary Plan table, so a phone
+ * can be on 24 without them. Version 25 runs the same additive, repeat-safe step: it only adds
+ * what is missing and never deletes or changes existing rows.
+ */
+val MIGRATION_24_25 = Migration(24, 25) { db -> ensureSchemaV25(db) }
+
+private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
+    val exists = db.query("PRAGMA table_info($table)").use { cursor ->
+        val nameIndex = cursor.getColumnIndex("name")
+        var found = false
+        while (!found && cursor.moveToNext()) found = cursor.getString(nameIndex) == column
+        found
+    }
+    if (!exists) db.execSQL("ALTER TABLE $table ADD COLUMN $column $type")
+}
+
+private fun ensureSchemaV25(db: SupportSQLiteDatabase) {
+    // Optional name in the app's other language (ADR-005).
+    addColumnIfMissing(db, "categories", "translatedName", "TEXT")
+    addColumnIfMissing(db, "sub_categories", "translatedName", "TEXT")
+
+    // Salary Plan reserves (ADR-003).
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS salary_plan_reserves (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            periodStart INTEGER NOT NULL,
+            categoryId INTEGER NOT NULL,
+            subCategoryName TEXT NOT NULL,
+            amount REAL NOT NULL,
+            createdAt INTEGER NOT NULL,
+            FOREIGN KEY(categoryId) REFERENCES categories(id) ON DELETE CASCADE
+        )
+        """.trimIndent()
+    )
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_salary_plan_reserves_categoryId ON salary_plan_reserves(categoryId)")
+    db.execSQL(
+        "CREATE UNIQUE INDEX IF NOT EXISTS index_salary_plan_reserves_periodStart_categoryId_subCategoryName " +
+            "ON salary_plan_reserves(periodStart, categoryId, subCategoryName)"
+    )
+
+    val categoryId = db.query(
+        "SELECT id FROM categories WHERE name = ? AND type = 'EXPENSE' ORDER BY id LIMIT 1",
+        arrayOf(DefaultCategories.PERSONAL_CARE_HOME)
+    ).use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else null } ?: return
+
+    val existing = db.query(
+        "SELECT name FROM sub_categories WHERE categoryId = ?",
+        arrayOf<Any>(categoryId)
+    ).use { cursor ->
+        buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+    }
+
+    val now = System.currentTimeMillis()
+    DefaultCategories.missing(DefaultCategories.personalCareAndHomeAdditions, existing).forEach { name ->
+        db.execSQL(
+            "INSERT INTO sub_categories (categoryId, name, createdAt) VALUES (?, ?, ?)",
+            arrayOf<Any>(categoryId, name, now)
+        )
+    }
+}

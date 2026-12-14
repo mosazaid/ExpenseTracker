@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Statistics screen -->
+    <string name="stats_total_capital_spent">Total Capital Spent</string>
+    <string name="stats_capital_purchase">Capital Purchase</string>
+    <string name="stats_pct_of_total">%1$s%% of total</string>
+    <string name="stats_a_vs_b">%1$s vs %2$s</string>
+    <string name="stats_three_month_avg_expense">3-Month Avg Expense:</string>
+    <string name="stats_collapse">Collapse</string>
+    <string name="stats_expand">Expand</string>
+    <string name="stats_close">Close</string>
+    <string name="stats_show_less">Show Less</string>
+    <string name="stats_show_all">Show All (%1$d)</string>
+    <string name="stats_new">New</string>
+    <string name="stats_split">Split</string>
+    <string name="stats_current">Current</string>
+    <string name="stats_previous">Previous</string>
+    <string name="stats_period_current_suffix">%1$s (Current)</string>
+    <string name="stats_previous_amount">Previous: %1$s</string>
+    <string name="stats_difference">%1$s difference</string>
+    <string name="stats_view_transactions">View transactions</string>
+
+    <!-- Budgets card -->
+    <string name="stats_budgets_title">Category Budgets</string>
+    <string name="stats_budgets_manage">Manage</string>
+    <string name="stats_budgets_set_up">Set Up</string>
+    <string name="stats_budgets_none">No category budgets set</string>
+    <string name="stats_budgets_none_desc">Set monthly spending limits to keep your expenses on target.</string>
+    <string name="stats_budgets_set_up_button">Set Up Category Budgets</string>
+    <string name="stats_budgets_total_spent">%1$s of %2$s spent</string>
+
+    <!-- Pie chart -->
+    <string name="stats_pie_title">Category Expense Comparison</string>
+    <string name="stats_pie_subtitle">Compare spending share across the last 3 months</string>
+    <string name="stats_pie_all_months">All 3 Months</string>
+    <string name="stats_pie_no_expenses">No expenses recorded for this period</string>
+    <string name="stats_pie_total_spent">Total Spent</string>
+    <plurals name="stats_categories_count">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+
+    <!-- Category row -->
+    <string name="stats_row_default">Default</string>
+    <string name="stats_row_edit_category">Edit Category</string>
+    <string name="stats_row_delete_category">Delete Category</string>
+    <string name="stats_row_monthly_budget">Monthly Budget</string>
+    <string name="stats_row_over_budget">Over Budget</string>
+    <string name="stats_row_near_limit">Near Limit</string>
+    <string name="stats_row_on_track">On Track</string>
+    <string name="stats_row_spent_of">Spent %1$s of %2$s</string>
+    <string name="stats_row_no_budget">No budget set for this category</string>
+    <string name="stats_row_set_budget">+ Set Budget</string>
+
+    <!-- Comparison card -->
+    <string name="stats_cmp_title">Category &amp; Subcategory Comparison</string>
+    <string name="stats_cmp_subtitle">Day-normalized pacing &amp; waterfall drilldown</string>
+    <string name="stats_cmp_base_period">Base Period</string>
+    <string name="stats_cmp_compare_to">Compare To</string>
+    <string name="stats_cmp_normalized_note">Normalized: Comparing Day 1–%1$d of both periods for fair pacing.</string>
+    <string name="stats_cmp_total_spend">Total Comparison Spend</string>
+    <string name="stats_cmp_no_expenses">No expenses recorded in the selected comparison window.</string>
+    <string name="stats_cmp_leaderboard">Category Trend Leaderboard</string>
+    <string name="stats_mode_day_normalized">Day-to-Day Normalized</string>
+    <string name="stats_mode_full_month">Full Month</string>
+    <plurals name="stats_txns_count">
+        <item quantity="one">%1$d txn</item>
+        <item quantity="other">%1$d txns</item>
+    </plurals>
+
+    <!-- Drill-down sheet -->
+    <string name="stats_dd_total_spending">Total Spending (%1$s)</string>
+    <string name="stats_dd_transactions_in">Transactions in %1$s</string>
+    <string name="stats_dd_none_in">No individual transactions found in %1$s.</string>
+    <plurals name="stats_dd_transactions_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+
+    <!-- 3-month chart -->
+    <string name="stats_chart_bar">Bar Chart</string>
+    <string name="stats_chart_line">Trend Line</string>
+    <string name="stats_chart_combined">Combined</string>
+    <string name="stats_trends_title">3-Month Financial Trends</string>
+    <string name="stats_trends_subtitle">Income, Expense &amp; Wallet trajectories</string>
+    <string name="stats_three_month_avg_spend">3-Mo Average Spend</string>
+    <string name="stats_mom_change">%1$s%% MoM</string>
+
+    <!-- Overview -->
+    <string name="overview_location_synced">📍 Location Synced: %1$s (%2$s)</string>
+    <string name="overview_gps_active">GPS Active</string>
+    <string name="overview_location_detected">Location detected via device services.</string>
+    <string name="overview_location_permission">Location permission required to sync GPS.</string>
+    <string name="overview_gps_acquired">GPS signal acquired via network.</string>
+    <string name="overview_sync_gps">Sync GPS Location</string>
+    <string name="overview_carried">Carried from last month:</string>
+    <string name="overview_current_savings">Current month savings:</string>
+    <string name="overview_total_remaining">Total Remaining (Cash + Bank):</string>
+    <string name="overview_no_transactions">No transactions recorded yet.</string>
+    <string name="overview_wallet_summary">Wallet Summary (%1$d)</string>
+    <string name="overview_wallet_remaining">Remaining in wallet per salary month</string>
+    <string name="overview_period_open">Open</string>
+    <string name="overview_period_closed">Closed</string>
+    <string name="overview_move_wallet">Move to/from Wallet</string>
+    <string name="overview_unreviewed">Unreviewed Bank Transactions (%1$d)</string>
+    <string name="overview_confirm_save">Confirm &amp; Save</string>
+    <string name="overview_show_more">Show more</string>
+
+    <!-- Financial health score -->
+    <string name="overview_health_title">Financial Health Score</string>
+    <string name="overview_health_tier_master">Master Saver</string>
+    <string name="overview_health_tier_planner">Smart Planner</string>
+    <string name="overview_health_tier_balanced">Balanced</string>
+    <string name="overview_health_tier_attention">Attention Needed</string>
+    <string name="overview_health_streak">3-Week Budget Streak!</string>
+    <string name="overview_health_budget_adherence">Budget Adherence</string>
+    <string name="overview_health_savings_ratio">Savings Ratio</string>
+    <string name="overview_health_discipline">Discipline &amp; Loans</string>
+    <string name="overview_health_pct_on_budget">%1$d%% on budget</string>
+    <string name="overview_health_pct_saved">%1$d%% saved this cycle</string>
+    <string name="overview_health_pts">%1$d / %2$d pts</string>
+    <string name="overview_health_no_overdue">No overdue liabilities</string>
+    <plurals name="overview_health_pending_payments">
+        <item quantity="one">%1$d pending payment</item>
+        <item quantity="other">%1$d pending payments</item>
+    </plurals>
+
+    <!-- Main / navigation -->
+    <string name="nav_insufficient_balance">Insufficient %1$s balance for %2$s. Available: %3$s, Required: %4$s</string>
+</resources>

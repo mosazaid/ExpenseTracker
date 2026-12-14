@@ -1,11 +1,24 @@
-# Status (2026-11-27)
+# Status (2026-12-14)
 
 | Feature | Phase | State |
 |---|---|---|
-| more-settings-redesign | Built | All tasks, the final review and its fix wave are done and committed; device testing is outstanding |
-| debt-review | Design | Spec approved; not built; plan comes next |
+| more-settings-redesign | Built | Committed earlier; device testing outstanding |
+| debt-review | Design | Spec approved; not built |
+| insights-fix + category-localization | Built | Not committed; on the phone (2026-12-14) |
+| translated-category-names (ADR-005) | Built | Not committed; on the phone |
+| wallet-summary-move | Built | Not committed; on the phone |
+| stats-fixes | Built | Not committed; checked against screenshots only, not re-checked on the phone |
+| app-wide string resources | Built (other session, merged into this checkout) | Not committed |
+| salary-plan (ADR-003) | Built (v1 + Overview card + recurring still due) | Not committed; on the phone, checked in English |
 
-Branch: `fix/recurring-auto-add`. Detailed task reports are in `.superpowers/sdd/` on the development machine only (not in git).
+Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
+
+Latest checks (2026-12-14): `testDebugUnitTest` 448 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+
+## Not verified
+- On the phone: app opens with balances, loans and transactions intact; Salary Plan suggestions, the Overview card and the Recurring screen checked in English. A saved plan, "Set" budget and Copy last plan were not tried on the phone (to leave the user's data as it is).
+- Migration 24 → 25 ran on the real phone database (it was already at 24 from an earlier build); 23 → 25 has no instrumentation test.
+- Arabic layout of the Salary Plan and the Statistics changes.
 
 After the final fix wave: 349 unit tests, 0 failures; `assembleDebug` succeeds; the same 12 Lint errors as the baseline. The fix wave was not run on a device.
 

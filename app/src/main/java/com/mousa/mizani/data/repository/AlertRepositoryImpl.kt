@@ -2,9 +2,9 @@
 
 import com.mousa.mizani.data.database.dao.AppAlertDao
 import com.mousa.mizani.data.database.entities.AppAlert
+import com.mousa.mizani.domain.model.AlertContent
 import com.mousa.mizani.domain.repository.IAlertRepository
 import kotlinx.coroutines.flow.Flow
-import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,48 +45,17 @@ class AlertRepositoryImpl @Inject constructor(
         limit: Double,
         isExceeded: Boolean,
         periodKey: String
-    ): Long {
-        val existing = appAlertDao.findActiveAlert(AppAlert.TYPE_BUDGET, categoryId, periodKey)
-        if (existing != null) {
-            return existing.id
-        }
-        val title = if (isExceeded) "Budget Exceeded" else "Budget Warning"
-        val message = if (isExceeded) {
-            "Budget for $categoryName exceeded! (${formatAmount(spent)} / ${formatAmount(limit)})"
-        } else {
-            "Approaching budget limit for $categoryName (${formatAmount(spent)} / ${formatAmount(limit)})"
-        }
-        return appAlertDao.insertAlert(
-            AppAlert(
-                type = AppAlert.TYPE_BUDGET,
-                title = title,
-                message = message,
-                relatedId = categoryId,
-                periodKey = periodKey
-            )
-        )
-    }
+    ): Long = postOnce(
+        AppAlert.TYPE_BUDGET, categoryId, periodKey,
+        AlertContent.Budget(categoryName, spent, limit, isExceeded)
+    )
 
     override suspend fun postLoanAlert(
         paymentId: Long,
         loanName: String,
         amount: Double,
         periodKey: String
-    ): Long {
-        val existing = appAlertDao.findActiveAlert(AppAlert.TYPE_LOAN, paymentId, periodKey)
-        if (existing != null) {
-            return existing.id
-        }
-        return appAlertDao.insertAlert(
-            AppAlert(
-                type = AppAlert.TYPE_LOAN,
-                title = "Loan Payment Due",
-                message = "You have a loan payment: $loanName (${formatAmount(amount)}). Tap to review and pay.",
-                relatedId = paymentId,
-                periodKey = periodKey
-            )
-        )
-    }
+    ): Long = postOnce(AppAlert.TYPE_LOAN, paymentId, periodKey, AlertContent.LoanDue(loanName, amount))
 
     override suspend fun postDebtAlert(
         transactionId: Long,
@@ -95,42 +64,16 @@ class AlertRepositoryImpl @Inject constructor(
         isOwedToMe: Boolean,
         periodKey: String
     ): Long {
-        val existing = appAlertDao.findActiveAlert(AppAlert.TYPE_DEBT, transactionId, periodKey)
-        if (existing != null) {
-            return existing.id
-        }
-        val title = if (isOwedToMe) "Debt Owed To You" else "Debt You Owe"
-        val message = if (isOwedToMe) {
-            "$personName owes you ${formatAmount(amount)}"
+        val content = if (isOwedToMe) {
+            AlertContent.DebtOwedToMe(personName, amount)
         } else {
-            "You owe $personName ${formatAmount(amount)}"
+            AlertContent.DebtIOwe(personName, amount)
         }
-        return appAlertDao.insertAlert(
-            AppAlert(
-                type = AppAlert.TYPE_DEBT,
-                title = title,
-                message = message,
-                relatedId = transactionId,
-                periodKey = periodKey
-            )
-        )
+        return postOnce(AppAlert.TYPE_DEBT, transactionId, periodKey, content)
     }
 
-    override suspend fun postDailyExpenseAlert(periodKey: String): Long {
-        val existing = appAlertDao.findActiveAlert(AppAlert.TYPE_DAILY, 0L, periodKey)
-        if (existing != null) {
-            return existing.id
-        }
-        return appAlertDao.insertAlert(
-            AppAlert(
-                type = AppAlert.TYPE_DAILY,
-                title = "No Expenses Logged Today",
-                message = "You haven't recorded any expenses today. Keep your budget updated!",
-                relatedId = 0L,
-                periodKey = periodKey
-            )
-        )
-    }
+    override suspend fun postDailyExpenseAlert(periodKey: String): Long =
+        postOnce(AppAlert.TYPE_DAILY, 0L, periodKey, AlertContent.DailyNoExpense)
 
     override suspend fun dismissDailyAlertIfExpenseRecorded(periodKey: String) {
         val alert = appAlertDao.findActiveAlert(AppAlert.TYPE_DAILY, 0L, periodKey)
@@ -142,24 +85,34 @@ class AlertRepositoryImpl @Inject constructor(
     override suspend fun postDebtRolloverAlert(
         monthKey: String,
         openDebtCount: Int
-    ): Long {
-        val existing = appAlertDao.findActiveAlert(AppAlert.TYPE_DEBT, -1L, monthKey)
+    ): Long = postOnce(
+        AppAlert.TYPE_DEBT, ROLLOVER_RELATED_ID, monthKey, AlertContent.DebtRollover(openDebtCount)
+    )
+
+    /**
+     * Saves the alert unless one of the same type, subject and period is still active. The text
+     * is stored as language-neutral data (see [AlertContent]); the alerts screen builds the
+     * sentence in the app language.
+     */
+    private suspend fun postOnce(type: String, relatedId: Long, periodKey: String, content: AlertContent): Long {
+        val existing = appAlertDao.findActiveAlert(type, relatedId, periodKey)
         if (existing != null) {
             return existing.id
         }
+        val stored = content.encode()
         return appAlertDao.insertAlert(
             AppAlert(
-                type = AppAlert.TYPE_DEBT,
-                title = "Rollover Open Debts",
-                message = "New month started! You have $openDebtCount open debt(s) to review and carry forward.",
-                relatedId = -1L,
-                periodKey = monthKey
+                type = type,
+                title = stored.title,
+                message = stored.message,
+                relatedId = relatedId,
+                periodKey = periodKey
             )
         )
     }
 
-    private fun formatAmount(amount: Double): String {
-        return String.format(Locale.US, "%.3f JOD", amount)
+    private companion object {
+        const val ROLLOVER_RELATED_ID = -1L
     }
 }
 

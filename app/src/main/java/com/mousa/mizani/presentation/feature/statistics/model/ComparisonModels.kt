@@ -4,15 +4,16 @@ import com.mousa.mizani.domain.calculator.PeriodBounds
 import com.mousa.mizani.data.database.entities.AccountType
 import java.util.Date
 
-enum class ComparisonMode(val label: String) {
-    DAY_NORMALIZED("Day-to-Day Normalized"),
-    FULL_PERIOD("Full Month")
+enum class ComparisonMode(@androidx.annotation.StringRes val labelRes: Int) {
+    DAY_NORMALIZED(com.mousa.mizani.R.string.stats_mode_same_days),
+    FULL_PERIOD(com.mousa.mizani.R.string.stats_mode_full_period)
 }
 
 data class PeriodOption(
     val key: String,
     val label: String,
-    val bounds: PeriodBounds
+    val bounds: PeriodBounds,
+    val isCurrent: Boolean = false
 )
 
 data class SubcategoryComparisonItem(
@@ -22,7 +23,7 @@ data class SubcategoryComparisonItem(
     val deltaAmount: Double,
     val deltaPercent: Float?,
     val baseTxnCount: Int,
-    val varianceInsight: String? = null
+    val varianceInsight: SpikeInsight? = null
 )
 
 data class CategoryComparisonItem(
@@ -35,10 +36,12 @@ data class CategoryComparisonItem(
     val deltaAmount: Double,
     val deltaPercent: Float?,
     val subcategories: List<SubcategoryComparisonItem>,
-    val topSpikeInsight: String? = null
+    val topSpikeInsight: SpikeDriver? = null
 )
 
 data class DrillDownTransactionItem(
+    /** Unique per row: one transaction can show several split rows in the same subcategory. */
+    val rowKey: String,
     val id: Long,
     val title: String,
     val note: String?,
@@ -84,3 +87,17 @@ data class AdvancedComparisonData(
     val availablePeriods: List<PeriodOption> = emptyList()
 )
 
+
+/** A subcategory that rose sharply. The UI turns it into a sentence in the app language. */
+data class SpikeInsight(
+    val percent: Int,
+    val purchaseCount: Int,
+    val topDescription: String? = null,
+    val topAmount: Double? = null
+)
+
+/** The subcategory that drove a category's rise; [subcategoryName] is the stored (English) name. */
+data class SpikeDriver(
+    val subcategoryName: String,
+    val percent: Int
+)

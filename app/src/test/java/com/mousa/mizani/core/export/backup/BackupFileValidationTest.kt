@@ -68,7 +68,8 @@ class BackupFileValidationTest {
             recurringTransactions = emptyList(), transactions = emptyList(),
             transactionSplits = emptyList(), appAlerts = emptyList(),
             trips = emptyList(), currencyExchanges = emptyList(),
-            itemPriceHistory = emptyList(), pendingSmsTransactions = emptyList()
+            itemPriceHistory = emptyList(), pendingSmsTransactions = emptyList(),
+            salaryPlanReserves = emptyList()
         )
         val json = BackupJsonCodec.encode(nothing, emptyMap(), 23, "2026-11-27T10:00:00Z").toString()
 

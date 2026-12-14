@@ -10,6 +10,7 @@ import com.mousa.mizani.data.database.dao.CategoryDao
 import com.mousa.mizani.data.database.dao.ConfiguredLoanDao
 import com.mousa.mizani.data.database.dao.MonthlyLoanPaymentDao
 import com.mousa.mizani.data.database.dao.RecurringTransactionDao
+import com.mousa.mizani.data.database.dao.SalaryPlanDao
 import com.mousa.mizani.data.database.dao.SubCategoryDao
 import com.mousa.mizani.data.database.dao.TransactionDao
 import com.mousa.mizani.data.database.dao.TransactionSplitDao
@@ -89,6 +90,7 @@ class FullBackupManagerTest {
         `when`(database.monthlyLoanPaymentDao()).thenReturn(mock(MonthlyLoanPaymentDao::class.java))
         `when`(database.recurringTransactionDao()).thenReturn(mock(RecurringTransactionDao::class.java))
         `when`(database.appAlertDao()).thenReturn(mock(AppAlertDao::class.java))
+        `when`(database.salaryPlanDao()).thenReturn(mock(SalaryPlanDao::class.java))
     }
 
     @After

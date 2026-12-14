@@ -23,5 +23,7 @@ data class SubCategory(
     val id: Long = 0,
     val categoryId: Long,
     val name: String,
-    val createdAt: Date = Date()
+    val createdAt: Date = Date(),
+    /** The name in the app's other language, shown instead of [name] there (ADR-005). */
+    val translatedName: String? = null
 )

@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -57,7 +58,7 @@ fun TravelModeScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Travel Mode & Trips",
+                title = stringResource(R.string.travel_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -71,7 +72,7 @@ fun TravelModeScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "New Trip"
+                    contentDescription = stringResource(R.string.travel_new_trip_cd)
                 )
             }
         }
@@ -103,13 +104,13 @@ fun TravelModeScreen(
                         }
                     }
                     Text(
-                        text = "No Trips Configured",
+                        text = stringResource(R.string.travel_empty_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Travel mode keeps your vacation and trip budgets separate from regular monthly living expenses, with multi-currency tracking.",
+                        text = stringResource(R.string.travel_empty_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp)
@@ -120,7 +121,7 @@ fun TravelModeScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Create Vacation Trip")
+                        Text(stringResource(R.string.travel_create_vacation_trip))
                     }
                 }
             }
@@ -150,7 +151,7 @@ fun TravelModeScreen(
 
                 item {
                     Text(
-                        text = "All Trips",
+                        text = stringResource(R.string.travel_all_trips),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -190,10 +191,10 @@ private fun ActiveTripPacingCard(
 ) {
     val trip = pacing.trip
     val (statusLabel, statusColor) = when (pacing.pacingStatus) {
-        TripPacingStatus.ON_TRACK -> "ON TRACK" to Color(0xFF10B981)
-        TripPacingStatus.CAUTION -> "CAUTION" to Color(0xFFF59E0B)
-        TripPacingStatus.OVERSPENDING -> "OVERSPENDING" to Color(0xFFEA580C)
-        TripPacingStatus.EXCEEDED -> "BUDGET EXCEEDED" to Color(0xFFEF4444)
+        TripPacingStatus.ON_TRACK -> stringResource(R.string.travel_status_on_track) to Color(0xFF10B981)
+        TripPacingStatus.CAUTION -> stringResource(R.string.travel_status_caution) to Color(0xFFF59E0B)
+        TripPacingStatus.OVERSPENDING -> stringResource(R.string.travel_status_overspending) to Color(0xFFEA580C)
+        TripPacingStatus.EXCEEDED -> stringResource(R.string.travel_status_exceeded) to Color(0xFFEF4444)
     }
 
     Card(
@@ -228,7 +229,7 @@ private fun ActiveTripPacingCard(
                         modifier = Modifier.padding(2.dp)
                     ) {
                         Text(
-                            text = "✈️ ACTIVE TRIP",
+                            text = stringResource(R.string.travel_active_badge),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimary,
@@ -279,12 +280,12 @@ private fun ActiveTripPacingCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Spent: " + CurrencyRates.formatAmount(pacing.totalSpentTripCurrency, trip.baseCurrency),
+                        text = stringResource(R.string.travel_spent_value, CurrencyRates.formatAmount(pacing.totalSpentTripCurrency, trip.baseCurrency)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Budget: " + CurrencyRates.formatAmount(pacing.totalBudget, trip.baseCurrency),
+                        text = stringResource(R.string.travel_budget_value, CurrencyRates.formatAmount(pacing.totalBudget, trip.baseCurrency)),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -299,16 +300,16 @@ private fun ActiveTripPacingCard(
             ) {
                 // Days left
                 Column {
-                    Text("Days Left", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.travel_days_left), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        text = "${pacing.daysRemaining} days",
+                        text = pluralStringResource(R.plurals.travel_days_count, pacing.daysRemaining, pacing.daysRemaining),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 // Safe daily spend
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("Safe Daily Spend", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.travel_safe_daily_spend), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         text = CurrencyRates.formatAmount(pacing.safeDailySpendRemaining, trip.baseCurrency),
                         style = MaterialTheme.typography.titleMedium,
@@ -330,14 +331,14 @@ private fun ActiveTripPacingCard(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Log Trip Expense")
+                    Text(stringResource(R.string.travel_log_expense))
                 }
 
                 OutlinedButton(
                     onClick = onDeactivate,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Deactivate")
+                    Text(stringResource(R.string.travel_deactivate))
                 }
             }
         }
@@ -410,7 +411,7 @@ private fun TripItemCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "Delete Trip",
+                        contentDescription = stringResource(R.string.travel_delete_cd),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(20.dp)
                     )
@@ -425,7 +426,7 @@ private fun TripItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Budget: " + CurrencyRates.formatAmount(trip.totalBudget, trip.baseCurrency),
+                    text = stringResource(R.string.travel_budget_value, CurrencyRates.formatAmount(trip.totalBudget, trip.baseCurrency)),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
@@ -437,7 +438,7 @@ private fun TripItemCard(
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text("Active (Tap to pause)")
+                        Text(stringResource(R.string.travel_active_tap_pause))
                     }
                 } else {
                     OutlinedButton(
@@ -445,7 +446,7 @@ private fun TripItemCard(
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text("Set as Active")
+                        Text(stringResource(R.string.travel_set_active))
                     }
                 }
             }
@@ -455,8 +456,8 @@ private fun TripItemCard(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Trip?") },
-            text = { Text("This will remove the trip record. Transactions already logged will remain in your history.") },
+            title = { Text(stringResource(R.string.travel_delete_title)) },
+            text = { Text(stringResource(R.string.travel_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -464,12 +465,12 @@ private fun TripItemCard(
                         onDelete()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -491,7 +492,7 @@ private fun CreateTripDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create Vacation / Travel Trip") },
+        title = { Text(stringResource(R.string.travel_create_title)) },
         text = {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
@@ -501,8 +502,8 @@ private fun CreateTripDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Trip Title") },
-                        placeholder = { Text("e.g. Dubai Summer Vacation") },
+                        label = { Text(stringResource(R.string.travel_field_title)) },
+                        placeholder = { Text(stringResource(R.string.travel_field_title_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -512,8 +513,8 @@ private fun CreateTripDialog(
                     OutlinedTextField(
                         value = destination,
                         onValueChange = { destination = it },
-                        label = { Text("Destination Country / City") },
-                        placeholder = { Text("e.g. United Arab Emirates") },
+                        label = { Text(stringResource(R.string.travel_field_destination)) },
+                        placeholder = { Text(stringResource(R.string.travel_field_destination_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -528,8 +529,8 @@ private fun CreateTripDialog(
                         OutlinedTextField(
                             value = budgetText,
                             onValueChange = { budgetText = it },
-                            label = { Text("Trip Budget") },
-                            placeholder = { Text("e.g. 5000") },
+                            label = { Text(stringResource(R.string.travel_field_budget)) },
+                            placeholder = { Text(stringResource(R.string.travel_field_budget_hint)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -547,7 +548,7 @@ private fun CreateTripDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Set as Active Trip now", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.travel_set_active_now), style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = isActive,
                             onCheckedChange = { isActive = it }
@@ -559,7 +560,7 @@ private fun CreateTripDialog(
                     OutlinedTextField(
                         value = notes,
                         onValueChange = { notes = it },
-                        label = { Text("Notes (Optional)") },
+                        label = { Text(stringResource(R.string.travel_field_notes)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -579,12 +580,12 @@ private fun CreateTripDialog(
                 },
                 enabled = canSave
             ) {
-                Text("Create Trip")
+                Text(stringResource(R.string.travel_create_btn))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

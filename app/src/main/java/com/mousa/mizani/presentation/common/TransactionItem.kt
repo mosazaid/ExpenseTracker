@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.mousa.mizani.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,12 +35,13 @@ import com.mousa.mizani.presentation.theme.withTabularNums
 private val OwedAccent = FinanceWarning
 private val WalletAccent = Color(0xFF7E57C2)
 
+@Composable
 private fun formatAccountLabel(account: AccountType): String {
     return when (account) {
-        AccountType.CASH -> "Cash"
-        AccountType.BANK -> "Bank"
-        AccountType.WALLET -> "Wallet"
-        AccountType.DEPOSIT -> "Vault"
+        AccountType.CASH -> stringResource(R.string.account_cash)
+        AccountType.BANK -> stringResource(R.string.account_bank)
+        AccountType.WALLET -> stringResource(R.string.account_wallet)
+        AccountType.DEPOSIT -> stringResource(R.string.txui_account_vault)
     }
 }
 
@@ -119,7 +122,7 @@ private fun TransferItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = transaction.description.ifBlank { "Transfer" },
+                        text = localizedStoredText(transaction.description).ifBlank { stringResource(R.string.action_transfer) },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -145,7 +148,7 @@ private fun TransferItem(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Transfer",
+                        text = stringResource(R.string.action_transfer),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -175,7 +178,7 @@ private fun TransferItem(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                         ) {
                             Text(
-                                text = subDesc,
+                                text = localizedStoredText(subDesc),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -201,7 +204,7 @@ private fun TransferItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Edit,
-                                contentDescription = "Edit",
+                                contentDescription = stringResource(R.string.edit),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                 modifier = Modifier.size(15.dp)
                             )
@@ -261,7 +264,7 @@ private fun WalletMoveItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = transaction.description.ifBlank { "Wallet move" },
+                        text = localizedStoredText(transaction.description).ifBlank { stringResource(R.string.txui_wallet_move) },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -287,7 +290,7 @@ private fun WalletMoveItem(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Wallet",
+                        text = stringResource(R.string.account_wallet),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -317,7 +320,7 @@ private fun WalletMoveItem(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                         ) {
                             Text(
-                                text = subDesc,
+                                text = localizedStoredText(subDesc),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -343,7 +346,7 @@ private fun WalletMoveItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Edit,
-                                contentDescription = "Edit",
+                                contentDescription = stringResource(R.string.edit),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                 modifier = Modifier.size(15.dp)
                             )
@@ -384,12 +387,7 @@ private fun StandardTransactionItem(
     val isDept = category.matchesSystemKey(CategorySystemKey.DEPT) &&
         transaction.type == TransactionType.INCOME
 
-    val accountLabel = when (transaction.accountType) {
-        AccountType.CASH -> "Cash"
-        AccountType.BANK -> "Bank"
-        AccountType.WALLET -> "Wallet"
-        AccountType.DEPOSIT -> "Vault"
-    }
+    val accountLabel = formatAccountLabel(transaction.accountType)
 
     Surface(
         tonalElevation = if (isOwed) 0.dp else 2.dp,
@@ -437,7 +435,7 @@ private fun StandardTransactionItem(
                         color = OwedAccent.copy(alpha = 0.2f)
                     ) {
                         Text(
-                            "Owed to you",
+                            stringResource(R.string.txui_owed_to_you),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = OwedAccent
@@ -453,7 +451,7 @@ private fun StandardTransactionItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = transaction.description.ifBlank { "No description" },
+                        text = localizedStoredText(transaction.description).ifBlank { stringResource(R.string.txui_no_description) },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -481,7 +479,7 @@ private fun StandardTransactionItem(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = category?.name ?: "Other",
+                        text = category?.let { localizedCategoryName(it.name) } ?: stringResource(R.string.cat_other),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -501,7 +499,7 @@ private fun StandardTransactionItem(
                 if (isOwed) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        "Awaiting Dept reimbursement",
+                        stringResource(R.string.txui_awaiting_reimbursement),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -511,12 +509,12 @@ private fun StandardTransactionItem(
                 }
                 if (isReimbursed && transaction.type == TransactionType.EXPENSE) {
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text("Reimbursed", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                    Text(stringResource(R.string.txui_reimbursed), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                 }
                 if (isDept) {
                     linkedExpenseDescription?.let { expenseDesc ->
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text("For: $expenseDesc", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                        Text(stringResource(R.string.txui_for_expense, expenseDesc), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                     }
                 }
 
@@ -535,7 +533,8 @@ private fun StandardTransactionItem(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             splits.take(2).forEach { split ->
-                                val label = (split.subCategoryName?.takeIf { it.isNotBlank() } ?: split.note?.takeIf { it.isNotBlank() } ?: "Item") +
+                                val label = (split.subCategoryName?.takeIf { it.isNotBlank() }?.let { localizedCategoryName(it) }
+                                    ?: split.note?.takeIf { it.isNotBlank() } ?: stringResource(R.string.sub_item)) +
                                     " " + CurrencyUtils.formatCurrency(split.amount)
                                 Surface(
                                     shape = MaterialTheme.shapes.extraSmall,
@@ -574,7 +573,7 @@ private fun StandardTransactionItem(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                             ) {
                                 Text(
-                                    text = subDesc,
+                                    text = localizedStoredText(subDesc),
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -601,7 +600,7 @@ private fun StandardTransactionItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Edit,
-                                contentDescription = "Edit",
+                                contentDescription = stringResource(R.string.edit),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                 modifier = Modifier.size(15.dp)
                             )
@@ -662,7 +661,7 @@ fun SwipeableTransactionItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete",
+                                contentDescription = stringResource(R.string.delete),
                                 tint = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }

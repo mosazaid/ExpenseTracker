@@ -20,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mousa.mizani.R
 import com.mousa.mizani.domain.constants.HistoryPeriod
+import com.mousa.mizani.presentation.feature.history.localizedLabel
 import com.mousa.mizani.presentation.common.AppTopBar
 import com.mousa.mizani.presentation.feature.statistics.components.CategoryPieChart
 import com.mousa.mizani.presentation.feature.statistics.components.StatisticsBarChart
@@ -86,7 +87,7 @@ fun StatisticsScreen(
                     FilterChip(
                         selected = filter == selectedFilter,
                         onClick = { selectedFilter = filter },
-                        label = { Text(filter.label) },
+                        label = { Text(filter.localizedLabel()) },
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
@@ -107,7 +108,7 @@ fun StatisticsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "${selectedFilter.label} " + stringResource(R.string.monthly_summary),
+                        text = stringResource(R.string.stats_summary_title, selectedFilter.localizedLabel()),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -301,7 +302,7 @@ private fun DepositYearCard(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
-                        text = "${String.format(Locale.US, "%.1f", depositStats.percentageOfAnnualExpense)}% of total",
+                        text = stringResource(R.string.stats_pct_of_total, String.format(Locale.US, "%.1f", depositStats.percentageOfAnnualExpense)),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -322,7 +323,7 @@ private fun DepositYearCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Total Capital Spent",
+                    text = stringResource(R.string.stats_total_capital_spent),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -344,7 +345,7 @@ private fun DepositYearCard(
                     ) {
                         Column {
                             Text(
-                                text = txn.description.ifBlank { "Capital Purchase" },
+                                text = com.mousa.mizani.presentation.common.localizedStoredText(txn.description).ifBlank { stringResource(R.string.stats_capital_purchase) },
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Medium
                             )
@@ -397,11 +398,7 @@ private fun MonthlyComparisonCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -421,7 +418,7 @@ private fun MonthlyComparisonCard(
                 }
 
                 Text(
-                    text = "${currentMonth.monthLabel} vs ${prevMonth.monthLabel}",
+                    text = stringResource(R.string.stats_a_vs_b, currentMonth.monthLabel, prevMonth.monthLabel),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -550,7 +547,7 @@ private fun MonthlyComparisonCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "3-Month Avg Expense:",
+                            text = stringResource(R.string.stats_three_month_avg_expense),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

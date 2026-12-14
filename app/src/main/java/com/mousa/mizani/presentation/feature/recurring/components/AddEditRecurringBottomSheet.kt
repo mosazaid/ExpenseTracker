@@ -266,7 +266,7 @@ fun AddEditRecurringBottomSheet(
                             FilterChip(
                                 selected = selectedCategoryId == cat.id,
                                 onClick = { selectedCategoryId = cat.id },
-                                label = { Text(cat.name) },
+                                label = { Text(com.mousa.mizani.presentation.common.localizedCategoryName(cat.name)) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Category,

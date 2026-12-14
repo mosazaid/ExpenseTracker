@@ -11,6 +11,7 @@ class DeviceOnlyPreferencesTest {
         val all = mapOf(
             "last_backup_created_at" to "1000",
             "database_viewer_unlocked" to "true",
+            "salary_plan_excluded" to "[1700000000000|2|fuel]",
             "theme_mode" to "DARK"
         )
 

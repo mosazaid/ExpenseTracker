@@ -24,6 +24,9 @@ interface MonthlyLoanPaymentDao {
     @Query("SELECT * FROM monthly_loan_payments WHERE monthKey = :monthKey AND isPaid = 0")
     fun getUnpaidPaymentsForMonthFlow(monthKey: String): Flow<List<MonthlyLoanPayment>>
 
+    @Query("SELECT * FROM monthly_loan_payments WHERE loanConfigId = :loanConfigId")
+    suspend fun getPaymentsForLoan(loanConfigId: Long): List<MonthlyLoanPayment>
+
     @Query("SELECT * FROM monthly_loan_payments WHERE loanConfigId = :loanConfigId AND monthKey = :monthKey LIMIT 1")
     suspend fun getPaymentForLoanAndMonth(loanConfigId: Long, monthKey: String): MonthlyLoanPayment?
 

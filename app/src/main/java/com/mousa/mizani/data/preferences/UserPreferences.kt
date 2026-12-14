@@ -118,6 +118,8 @@ class UserPreferences @Inject constructor(
         booleanPreferencesKey(DeviceOnlyPreferences.DATABASE_VIEWER_UNLOCKED)
     private val lastBackupCreatedAtKey =
         longPreferencesKey(DeviceOnlyPreferences.LAST_BACKUP_CREATED_AT)
+    private val salaryPlanSkippedKey =
+        stringSetPreferencesKey(DeviceOnlyPreferences.SALARY_PLAN_SKIPPED)
 
     // Calculation Rules keys
     private val calcIncludeDepositIncomeKey = booleanPreferencesKey("calc_include_deposit_income")
@@ -185,6 +187,15 @@ class UserPreferences @Inject constructor(
     /** When a full backup was last saved or shared from this device; null if never. */
     val lastBackupCreatedAt: Flow<Long?> = context.dataStore.data.map { prefs ->
         prefs[lastBackupCreatedAtKey]
+    }
+
+    /** Salary Plan rows skipped for one period, as stored by `SkippedReserves`. */
+    val salaryPlanSkipped: Flow<Set<String>> = context.dataStore.data.map { prefs ->
+        prefs[salaryPlanSkippedKey].orEmpty()
+    }
+
+    suspend fun setSalaryPlanSkipped(entries: Set<String>) {
+        context.dataStore.edit { prefs -> prefs[salaryPlanSkippedKey] = entries }
     }
 
     suspend fun setLastBackupCreatedAt(millis: Long) {

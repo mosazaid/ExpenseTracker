@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.mousa.mizani.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +74,7 @@ fun CategoryBudgetsCard(
                         }
                     }
                     Text(
-                        text = "Category Budgets",
+                        text = stringResource(R.string.stats_budgets_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -84,7 +86,7 @@ fun CategoryBudgetsCard(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = if (activeBudgets.isNotEmpty()) "Manage" else "Set Up",
+                        text = if (activeBudgets.isNotEmpty()) stringResource(R.string.stats_budgets_manage) else stringResource(R.string.stats_budgets_set_up),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -110,14 +112,14 @@ fun CategoryBudgetsCard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "No category budgets set",
+                            text = stringResource(R.string.stats_budgets_none),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Set monthly spending limits to keep your expenses on target.",
+                            text = stringResource(R.string.stats_budgets_none_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -129,7 +131,7 @@ fun CategoryBudgetsCard(
                         ) {
                             Icon(Icons.Outlined.Savings, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Set Up Category Budgets", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.stats_budgets_set_up_button), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -145,7 +147,7 @@ fun CategoryBudgetsCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${CurrencyUtils.formatCurrency(totalSpent)} of ${CurrencyUtils.formatCurrency(totalLimit)} spent",
+                        text = stringResource(R.string.stats_budgets_total_spent, CurrencyUtils.formatCurrency(totalSpent), CurrencyUtils.formatCurrency(totalLimit)),
                         style = MaterialTheme.typography.bodySmall.withTabularNums(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -163,7 +165,7 @@ fun CategoryBudgetsCard(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     activeBudgets.take(4).forEach { item ->
                         val cat = categoryMap[item.categoryId]
-                        val catName = cat?.name ?: "Category"
+                        val catName = cat?.let { com.mousa.mizani.presentation.common.localizedCategoryName(it.name) } ?: stringResource(R.string.category)
                         val catIcon = cat?.icon ?: "📋"
                         val percentInt = (item.percent * 100).toInt()
 

@@ -37,6 +37,12 @@ import com.mousa.mizani.presentation.theme.FinanceNegative
 import com.mousa.mizani.presentation.theme.FinancePositive
 import com.mousa.mizani.presentation.theme.FinanceWarning
 import com.mousa.mizani.presentation.theme.withTabularNums
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.mousa.mizani.R
+import com.mousa.mizani.presentation.common.localizedCategoryName
+import com.mousa.mizani.presentation.feature.statistics.model.SpikeDriver
+import com.mousa.mizani.presentation.feature.statistics.model.SpikeInsight
 import com.mousa.mizani.presentation.feature.statistics.SubCategoryComparisonData
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -99,13 +105,13 @@ fun SubcategoryComparisonCard(
                     }
                     Column {
                         Text(
-                            text = "Category & Subcategory Comparison",
+                            text = stringResource(R.string.stats_cmp_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Day-normalized pacing & waterfall drilldown",
+                            text = stringResource(R.string.stats_cmp_subtitle),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -129,10 +135,12 @@ fun SubcategoryComparisonCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         OutlinedTextField(
-                            value = currentBase.label,
+                            value = periodText(currentBase),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyMedium,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Base Period") },
+                            label = { Text(stringResource(R.string.stats_base_period)) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = baseExpanded) },
                             colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                             shape = RoundedCornerShape(12.dp),
@@ -146,7 +154,7 @@ fun SubcategoryComparisonCard(
                         ) {
                             periodOptions.forEachIndexed { idx, opt ->
                                 DropdownMenuItem(
-                                    text = { Text(opt.label, style = MaterialTheme.typography.bodyMedium) },
+                                    text = { Text(periodMenuText(opt), style = MaterialTheme.typography.bodyMedium) },
                                     onClick = {
                                         onSelectBaseIndex(idx)
                                         baseExpanded = false
@@ -165,10 +173,12 @@ fun SubcategoryComparisonCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         OutlinedTextField(
-                            value = currentCompare.label,
+                            value = periodText(currentCompare),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyMedium,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Compare To") },
+                            label = { Text(stringResource(R.string.stats_compare_to)) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = compareExpanded) },
                             colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                             shape = RoundedCornerShape(12.dp),
@@ -182,7 +192,7 @@ fun SubcategoryComparisonCard(
                         ) {
                             periodOptions.forEachIndexed { idx, opt ->
                                 DropdownMenuItem(
-                                    text = { Text(opt.label, style = MaterialTheme.typography.bodyMedium) },
+                                    text = { Text(periodMenuText(opt), style = MaterialTheme.typography.bodyMedium) },
                                     onClick = {
                                         onSelectCompareIndex(idx)
                                         compareExpanded = false
@@ -204,7 +214,8 @@ fun SubcategoryComparisonCard(
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = ComparisonMode.entries.size)
                     ) {
                         Text(
-                            text = mode.label,
+                            text = stringResource(mode.labelRes),
+                            maxLines = 1,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (mode == currentMode) FontWeight.Bold else FontWeight.Normal
                         )
@@ -231,7 +242,7 @@ fun SubcategoryComparisonCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Normalized: Comparing Day 1–${advancedComparison.cutoffDay} of both periods for fair pacing.",
+                            text = stringResource(R.string.stats_cmp_normalized_note, advancedComparison.cutoffDay),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -256,7 +267,7 @@ fun SubcategoryComparisonCard(
                     ) {
                         Column {
                             Text(
-                                text = "Total Comparison Spend",
+                                text = stringResource(R.string.stats_cmp_total_spend),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.outline
                             )
@@ -271,7 +282,7 @@ fun SubcategoryComparisonCard(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "vs ${CurrencyUtils.formatCurrency(advancedComparison.compareTotalExpense)}",
+                                    text = stringResource(R.string.stats_vs_amount, CurrencyUtils.formatCurrency(advancedComparison.compareTotalExpense)),
                                     style = MaterialTheme.typography.bodySmall.withTabularNums(),
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -326,7 +337,7 @@ fun SubcategoryComparisonCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No expenses recorded in the selected comparison window.",
+                            text = stringResource(R.string.stats_cmp_no_expenses),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -334,7 +345,7 @@ fun SubcategoryComparisonCard(
                 }
             } else {
                 Text(
-                    text = "Category Trend Leaderboard",
+                    text = stringResource(R.string.stats_cmp_leaderboard),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -414,11 +425,12 @@ private fun CategoryWaterfallRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = item.categoryName,
+                                text = localizedCategoryName(item.categoryName),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2
+                                maxLines = 2,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (item.subcategories.isNotEmpty()) {
                                 Surface(
@@ -434,27 +446,31 @@ private fun CategoryWaterfallRow(
                                 }
                             }
                         }
+                        // Amounts under the name, so long category names are not squeezed.
+                        Row(
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = CurrencyUtils.formatCurrency(item.baseTotal),
+                                style = MaterialTheme.typography.bodyMedium.withTabularNums(),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.stats_vs_amount, CurrencyUtils.formatCurrency(item.compareTotal)),
+                                style = MaterialTheme.typography.labelSmall.withTabularNums(),
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                        }
                     }
                 }
 
-                // Amount & Delta Badge & Chevron
+                // Delta Badge & Chevron
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = CurrencyUtils.formatCurrency(item.baseTotal),
-                            style = MaterialTheme.typography.bodyMedium.withTabularNums(),
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "vs ${CurrencyUtils.formatCurrency(item.compareTotal)}",
-                            style = MaterialTheme.typography.labelSmall.withTabularNums(),
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                    }
 
                     // Delta badge
                     val delta = item.deltaPercent
@@ -477,7 +493,7 @@ private fun CategoryWaterfallRow(
 
                     Icon(
                         imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                        contentDescription = if (isExpanded) "Collapse" else "Expand",
+                        contentDescription = if (isExpanded) stringResource(R.string.stats_collapse) else stringResource(R.string.stats_expand),
                         tint = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(20.dp)
                     )
@@ -485,7 +501,7 @@ private fun CategoryWaterfallRow(
             }
 
             // Top spike driver insight - full width so full merchant name and amount are shown cleanly without ellipsis
-            if (!item.topSpikeInsight.isNullOrBlank()) {
+            if (item.topSpikeInsight != null) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = FinanceWarning.copy(alpha = 0.08f),
@@ -505,7 +521,7 @@ private fun CategoryWaterfallRow(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = item.topSpikeInsight,
+                            text = spikeDriverText(item.topSpikeInsight),
                             style = MaterialTheme.typography.labelSmall,
                             color = FinanceWarning,
                             maxLines = 2
@@ -591,7 +607,7 @@ private fun SubcategoryWaterfallItemRow(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = subItem.name,
+                        text = localizedCategoryName(subItem.name),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -603,7 +619,7 @@ private fun SubcategoryWaterfallItemRow(
                             color = MaterialTheme.colorScheme.surfaceContainerHighest
                         ) {
                             Text(
-                                text = "${subItem.baseTxnCount} txns",
+                                text = pluralStringResource(R.plurals.stats_txns_count, subItem.baseTxnCount, subItem.baseTxnCount),
                                 style = MaterialTheme.typography.labelSmall.withTabularNums(),
                                 color = MaterialTheme.colorScheme.outline,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -628,7 +644,7 @@ private fun SubcategoryWaterfallItemRow(
                         color = deltaColor.copy(alpha = 0.12f)
                     ) {
                         Text(
-                            text = if (delta != null) "${if (delta > 0) "+" else ""}${delta.roundToInt()}%" else "New",
+                            text = if (delta != null) "${if (delta > 0) "+" else ""}${delta.roundToInt()}%" else stringResource(R.string.stats_new),
                             style = MaterialTheme.typography.labelSmall.withTabularNums(),
                             fontWeight = FontWeight.Bold,
                             color = deltaColor,
@@ -638,7 +654,7 @@ private fun SubcategoryWaterfallItemRow(
 
                     Icon(
                         imageVector = Icons.Outlined.ChevronRight,
-                        contentDescription = "View transactions",
+                        contentDescription = stringResource(R.string.stats_view_transactions),
                         tint = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(16.dp)
                     )
@@ -656,7 +672,7 @@ private fun SubcategoryWaterfallItemRow(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Previous: ${CurrencyUtils.formatCurrency(subItem.compareAmount)}",
+                    text = stringResource(R.string.stats_previous_amount, CurrencyUtils.formatCurrency(subItem.compareAmount)),
                     style = MaterialTheme.typography.labelSmall.withTabularNums(),
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -665,7 +681,7 @@ private fun SubcategoryWaterfallItemRow(
                 if (subItem.compareAmount > 0.0) {
                     val sign = if (diff > 0) "+" else ""
                     Text(
-                        text = "$sign${CurrencyUtils.formatCurrency(diff)} difference",
+                        text = stringResource(R.string.stats_difference, "$sign${CurrencyUtils.formatCurrency(diff)}"),
                         style = MaterialTheme.typography.labelSmall.withTabularNums(),
                         fontWeight = FontWeight.Medium,
                         color = deltaColor
@@ -686,7 +702,7 @@ private fun SubcategoryWaterfallItemRow(
                         .padding(vertical = 2.dp)
                 ) {
                     Text(
-                        text = "Current",
+                        text = stringResource(R.string.stats_current),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
@@ -720,7 +736,7 @@ private fun SubcategoryWaterfallItemRow(
                         .padding(vertical = 2.dp)
                 ) {
                     Text(
-                        text = "Previous",
+                        text = stringResource(R.string.stats_previous),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.Medium,
@@ -745,7 +761,7 @@ private fun SubcategoryWaterfallItemRow(
             }
 
             // Tier 4: Variance insight text (Clean full-width banner, wrapping naturally without ellipsis)
-            if (!subItem.varianceInsight.isNullOrBlank()) {
+            if (subItem.varianceInsight != null) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = FinanceNegative.copy(alpha = 0.08f),
@@ -763,7 +779,7 @@ private fun SubcategoryWaterfallItemRow(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = subItem.varianceInsight,
+                            text = spikeInsightText(subItem.varianceInsight),
                             style = MaterialTheme.typography.labelSmall,
                             color = FinanceNegative,
                             maxLines = 3
@@ -774,3 +790,27 @@ private fun SubcategoryWaterfallItemRow(
         }
     }
 }
+
+@Composable
+private fun spikeDriverText(driver: SpikeDriver): String =
+    stringResource(R.string.stats_spike_driver, localizedCategoryName(driver.subcategoryName), driver.percent)
+
+@Composable
+private fun spikeInsightText(insight: SpikeInsight): String {
+    val top = insight.topDescription
+    val amount = insight.topAmount
+    return if (top != null && amount != null) {
+        stringResource(R.string.stats_spike_top, insight.percent, top, CurrencyUtils.formatCurrency(amount))
+    } else {
+        pluralStringResource(R.plurals.stats_spike_purchases, insight.purchaseCount, insight.percent, insight.purchaseCount)
+    }
+}
+
+/** "This period" for the current one; otherwise the short range, so the field stays on one line. */
+@Composable
+private fun periodText(option: com.mousa.mizani.presentation.feature.statistics.model.PeriodOption): String =
+    if (option.isCurrent) stringResource(R.string.stats_this_period) else option.label
+
+@Composable
+private fun periodMenuText(option: com.mousa.mizani.presentation.feature.statistics.model.PeriodOption): String =
+    if (option.isCurrent) stringResource(R.string.stats_period_current, option.label) else option.label

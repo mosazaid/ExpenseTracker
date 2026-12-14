@@ -41,6 +41,8 @@ import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.data.preferences.MonthMode
 import com.mousa.mizani.domain.constants.HistoryPeriod
 import com.mousa.mizani.presentation.common.SwipeableTransactionItem
+import com.mousa.mizani.presentation.common.CategoryNames
+import com.mousa.mizani.presentation.common.localizedCategoryName
 import com.mousa.mizani.presentation.common.TransactionDetailBottomSheet
 import com.mousa.mizani.presentation.common.TransactionFilterBottomSheet
 import com.mousa.mizani.presentation.navigation.AddTransaction
@@ -58,6 +60,7 @@ fun HistoryScreen(
     navController: NavController,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
     var selectedPeriod by remember { mutableStateOf(HistoryPeriod.MONTH) }
     var selectedTypeFilter by remember { mutableStateOf(TransactionTypeFilter.ALL) }
@@ -226,11 +229,11 @@ fun HistoryScreen(
             transactions.filter { txn ->
                 val splits = splitsMap[txn.id].orEmpty()
                 txn.description.lowercase().contains(q) ||
-                (txn.subDescription?.lowercase()?.contains(q) == true) ||
-                (categoryMap[txn.categoryId]?.name?.lowercase()?.contains(q) == true) ||
+                CategoryNames.matches(context, txn.subDescription, q) ||
+                CategoryNames.matches(context, categoryMap[txn.categoryId]?.name, q) ||
                 txn.amount.toString().contains(q) ||
                 splits.any {
-                    it.subCategoryName?.lowercase()?.contains(q) == true ||
+                    CategoryNames.matches(context, it.subCategoryName, q) ||
                     it.note?.lowercase()?.contains(q) == true ||
                     it.debtPersonName?.lowercase()?.contains(q) == true
                 }
@@ -278,7 +281,7 @@ fun HistoryScreen(
 
     var deleteTarget by remember { mutableStateOf<Transaction?>(null) }
     var detailTarget by remember { mutableStateOf<Transaction?>(null) }
-    var blockedActionMessage by remember { mutableStateOf<String?>(null) }
+    var blockedActionMessage by remember { mutableStateOf<Int?>(null) }
 
     if (showFilterSheet) {
         TransactionFilterBottomSheet(
@@ -322,11 +325,11 @@ fun HistoryScreen(
         )
     }
 
-    if (blockedActionMessage != null) {
+    blockedActionMessage?.let { blockedMessageRes ->
         AlertDialog(
             onDismissRequest = { blockedActionMessage = null },
             title = { Text(stringResource(R.string.closed_salary_month)) },
-            text = { Text(blockedActionMessage!!) },
+            text = { Text(stringResource(blockedMessageRes)) },
             confirmButton = {
                 TextButton(onClick = { blockedActionMessage = null }) { Text(stringResource(R.string.ok)) }
             }
@@ -375,7 +378,7 @@ fun HistoryScreen(
                                 navController.navigate(EditWallet(transaction.id))
                             } else {
                                 blockedActionMessage =
-                                    "Wallet moves in closed salary months are read-only."
+                                    R.string.txui_wallet_readonly
                             }
                         }
                         else -> {
@@ -390,7 +393,7 @@ fun HistoryScreen(
                         deleteTarget = transaction
                     } else {
                         blockedActionMessage =
-                            "Wallet moves in closed salary months cannot be deleted."
+                            R.string.txui_wallet_no_delete
                     }
                 }
             }
@@ -420,9 +423,9 @@ fun HistoryScreen(
                 val effStart = if (selectedPeriod == HistoryPeriod.YEAR && selectedMonthFilter != null) selectedMonthFilter!!.start else startDate
                 val effEnd = if (selectedPeriod == HistoryPeriod.YEAR && selectedMonthFilter != null) selectedMonthFilter!!.end else endDate
                 val periodBadgeText = if (selectedPeriod == HistoryPeriod.YEAR && selectedMonthFilter != null) {
-                    "${selectedPeriod.label} • ${selectedMonthFilter!!.label}"
+                    "${selectedPeriod.localizedLabel()} • ${selectedMonthFilter?.label.orEmpty()}"
                 } else {
-                    selectedPeriod.label
+                    selectedPeriod.localizedLabel()
                 }
                 Surface(
                     shape = MaterialTheme.shapes.small,
@@ -435,7 +438,11 @@ fun HistoryScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "From ${DateUtils.formatDate(effStart)} To ${DateUtils.formatDate(effEnd)}",
+                            text = stringResource(
+                                R.string.txui_from_to,
+                                DateUtils.formatDate(effStart),
+                                DateUtils.formatDate(effEnd)
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -471,7 +478,7 @@ fun HistoryScreen(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = "Search",
+                        contentDescription = stringResource(R.string.txui_search),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 },
@@ -480,7 +487,7 @@ fun HistoryScreen(
                         IconButton(onClick = { searchQuery = "" }) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
-                                contentDescription = "Clear",
+                                contentDescription = stringResource(R.string.txui_clear),
                                 tint = MaterialTheme.colorScheme.outline
                             )
                         }
@@ -526,7 +533,10 @@ fun HistoryScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Active Exclusions (${excludedCategoryIds.size + excludedSubCategories.size})",
+                                    text = stringResource(
+                                        R.string.txui_active_exclusions,
+                                        excludedCategoryIds.size + excludedSubCategories.size
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.error
@@ -539,7 +549,7 @@ fun HistoryScreen(
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
-                                Text("Clear All", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.txui_clear_all), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                             }
                         }
                         FlowRow(
@@ -552,9 +562,9 @@ fun HistoryScreen(
                                 InputChip(
                                     selected = true,
                                     onClick = { excludedCategoryIds = excludedCategoryIds - id },
-                                    label = { Text("${cat?.icon ?: "🚫"} ${cat?.name ?: "Category"}") },
+                                    label = { Text("${cat?.icon ?: "🚫"} ${cat?.let { localizedCategoryName(it.name) } ?: stringResource(R.string.category)}") },
                                     trailingIcon = {
-                                        Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.txui_remove), modifier = Modifier.size(14.dp))
                                     }
                                 )
                             }
@@ -562,9 +572,9 @@ fun HistoryScreen(
                                 InputChip(
                                     selected = true,
                                     onClick = { excludedSubCategories = excludedSubCategories - sub },
-                                    label = { Text("🚫 $sub") },
+                                    label = { Text("🚫 ${localizedCategoryName(sub)}") },
                                     trailingIcon = {
-                                        Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.txui_remove), modifier = Modifier.size(14.dp))
                                     }
                                 )
                             }
@@ -583,12 +593,15 @@ fun HistoryScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (monthMode == MonthMode.SALARY) "Salary Month" else "Calendar Month",
+                        stringResource(
+                            if (monthMode == MonthMode.SALARY) R.string.txui_salary_month else R.string.txui_calendar_month
+                        ),
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        if (monthMode == MonthMode.SALARY) "Tracking from salary to salary"
-                        else "Tracking from 1st to end of month",
+                        stringResource(
+                            if (monthMode == MonthMode.SALARY) R.string.txui_tracking_salary else R.string.txui_tracking_calendar
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -609,7 +622,7 @@ fun HistoryScreen(
                     IconButton(onClick = { showFilterSheet = true }) {
                         Icon(
                             imageVector = Icons.Default.FilterList,
-                            contentDescription = "Filters",
+                            contentDescription = stringResource(R.string.txui_filters),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -645,7 +658,7 @@ fun HistoryScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Filled.Close,
-                                            contentDescription = "Clear Month Filter",
+                                            contentDescription = stringResource(R.string.txui_clear_month_filter),
                                             tint = MaterialTheme.colorScheme.outline,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -724,7 +737,7 @@ fun HistoryScreen(
                 ) {
                     OutlinedTextField(
                         value = selectedCategoryFilter?.let {
-                            "${it.icon} ${it.name}"
+                            "${it.icon} ${CategoryNames.localize(context, it.name)}"
                         } ?: stringResource(R.string.all_categories),
                         onValueChange = {},
                         readOnly = true,
@@ -755,7 +768,7 @@ fun HistoryScreen(
                                 text = {
                                     Column(modifier = Modifier.fillMaxWidth()) {
                                         Text(
-                                            "${category.icon} ${category.name} — " +
+                                            "${category.icon} ${localizedCategoryName(category.name)} — " +
                                                 CurrencyUtils.formatCurrency(total)
                                         )
                                         progress?.let { p ->
@@ -797,10 +810,10 @@ fun HistoryScreen(
                         onExpandedChange = { subCategoryMenuExpanded = !subCategoryMenuExpanded }
                     ) {
                         OutlinedTextField(
-                            value = selectedSubCategoryFilter ?: "All Subcategories",
+                            value = selectedSubCategoryFilter?.let { localizedCategoryName(it) } ?: stringResource(R.string.history_all_subcategories),
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Subcategory") },
+                            label = { Text(stringResource(R.string.history_subcategory)) },
                             trailingIcon = {
                                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = subCategoryMenuExpanded)
                             },
@@ -813,7 +826,7 @@ fun HistoryScreen(
                             onDismissRequest = { subCategoryMenuExpanded = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("All Subcategories") },
+                                text = { Text(stringResource(R.string.history_all_subcategories)) },
                                 onClick = {
                                     selectedSubCategoryFilter = null
                                     subCategoryMenuExpanded = false
@@ -823,7 +836,7 @@ fun HistoryScreen(
                                 val subTotal = subCategorySpendMap[subCat.name.trim().lowercase()] ?: 0.0
                                 DropdownMenuItem(
                                     text = {
-                                        Text("${subCat.name} — ${CurrencyUtils.formatCurrency(subTotal)}")
+                                        Text("${localizedCategoryName(subCat.name)} — ${CurrencyUtils.formatCurrency(subTotal)}")
                                     },
                                     onClick = {
                                         selectedSubCategoryFilter = subCat.name
@@ -834,7 +847,7 @@ fun HistoryScreen(
                             val otherTotal = subCategorySpendMap[HistoryGrouping.SUBCATEGORY_OTHER.lowercase()] ?: 0.0
                             DropdownMenuItem(
                                 text = {
-                                    Text("${HistoryGrouping.SUBCATEGORY_OTHER} — ${CurrencyUtils.formatCurrency(otherTotal)}")
+                                    Text("${stringResource(R.string.cat_other)} — ${CurrencyUtils.formatCurrency(otherTotal)}")
                                 },
                                 onClick = {
                                     selectedSubCategoryFilter = HistoryGrouping.SUBCATEGORY_OTHER
@@ -956,7 +969,7 @@ fun HistoryScreen(
                                         deleteTarget = it
                                     } else {
                                         blockedActionMessage =
-                                            "Wallet moves in closed salary months cannot be deleted."
+                                            R.string.txui_wallet_no_delete
                                     }
                                 }
                             },
@@ -975,7 +988,7 @@ fun HistoryScreen(
                                                 )
                                             } else {
                                                 blockedActionMessage =
-                                                    "Wallet moves in closed salary months are read-only."
+                                                    R.string.txui_wallet_readonly
                                             }
                                         }
                                         else -> {
@@ -1012,11 +1025,11 @@ private fun ActiveFiltersLine(
     sortOrder: TransactionSortOrder = TransactionSortOrder.DESC
 ) {
     val parts = buildList {
-        monthFilter?.let { add("Month: $it") }
-        if (typeFilter != TransactionTypeFilter.ALL) add(typeFilter.label)
-        categoryFilter?.let { add("${it.icon} ${it.name}") }
-        subCategoryFilter?.let { add(it) }
-        if (sortOrder == TransactionSortOrder.ASC) add(sortOrder.label)
+        monthFilter?.let { add(stringResource(R.string.txui_month_filter_part, it)) }
+        if (typeFilter != TransactionTypeFilter.ALL) add(stringResource(typeFilter.labelRes))
+        categoryFilter?.let { add("${it.icon} ${localizedCategoryName(it.name)}") }
+        subCategoryFilter?.let { add(localizedCategoryName(it)) }
+        if (sortOrder == TransactionSortOrder.ASC) add(stringResource(sortOrder.labelRes))
     }
     if (parts.isEmpty()) return
     Text(
@@ -1097,7 +1110,7 @@ private fun HistorySectionHeader(
                 Icon(
                     imageVector = if (isExpanded) androidx.compose.material.icons.Icons.Default.ExpandLess
                     else androidx.compose.material.icons.Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(if (isExpanded) R.string.txui_collapse else R.string.txui_expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

@@ -1,6 +1,7 @@
 ﻿package com.mousa.mizani.presentation.feature.wallet
 
 import android.app.DatePickerDialog
+import com.mousa.mizani.presentation.common.MessageText
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,6 +40,7 @@ fun WalletScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val monthMode by viewModel.monthMode.collectAsState()
+    val yearSummary by viewModel.yearSummary.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val calendar = Calendar.getInstance()
@@ -50,7 +52,7 @@ fun WalletScreen(
     var maxAllowedAmount by remember { mutableStateOf<Double?>(null) }
     var dateInOpenPeriod by remember { mutableStateOf(true) }
     var showBlockedDialog by remember { mutableStateOf(false) }
-    var blockedMessage by remember { mutableStateOf("") }
+    var blockedMessage by remember { mutableStateOf<MessageText?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -102,10 +104,10 @@ fun WalletScreen(
     if (showBlockedDialog) {
         AlertDialog(
             onDismissRequest = { showBlockedDialog = false },
-            title = { Text("Cannot move this amount") },
-            text = { Text(blockedMessage) },
+            title = { Text(stringResource(R.string.wallet_blocked_title)) },
+            text = { Text(blockedMessage?.asString().orEmpty()) },
             confirmButton = {
-                TextButton(onClick = { showBlockedDialog = false }) { Text("OK") }
+                TextButton(onClick = { showBlockedDialog = false }) { Text(stringResource(R.string.ok)) }
             }
         )
     }
@@ -143,7 +145,7 @@ fun WalletScreen(
                 )
             ) {
                 Text(
-                    "Wallet is only available in Salary month mode. Switch to Salary month in History.",
+                    stringResource(R.string.wallet_salary_only_banner),
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -159,7 +161,7 @@ fun WalletScreen(
                 )
             ) {
                 Text(
-                    "This date is in a closed salary month. Wallet moves cannot be added or changed for closed months.",
+                    stringResource(R.string.wallet_closed_month_banner),
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -177,7 +179,7 @@ fun WalletScreen(
                 Card(modifier = Modifier.weight(1f)) {
                     Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
                         Text(
-                            acct.name.lowercase().replaceFirstChar { it.uppercase() },
+                            liquidAccountLabel(acct),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -211,9 +213,9 @@ fun WalletScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Wallet this month", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.wallet_this_month), style = MaterialTheme.typography.labelMedium)
                     Text(
-                        "Resets each salary month — not carried forward",
+                        stringResource(R.string.wallet_resets_note),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -232,24 +234,26 @@ fun WalletScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Direction", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.wallet_direction), style = MaterialTheme.typography.labelMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = uiState.direction == WalletDirection.TO_WALLET,
                 onClick = { viewModel.updateDirection(WalletDirection.TO_WALLET) },
-                label = { Text("To wallet") }
+                label = { Text(stringResource(R.string.wallet_to_wallet)) }
             )
             FilterChip(
                 selected = uiState.direction == WalletDirection.FROM_WALLET,
                 onClick = { viewModel.updateDirection(WalletDirection.FROM_WALLET) },
-                label = { Text("From wallet") }
+                label = { Text(stringResource(R.string.wallet_from_wallet)) }
             )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            if (uiState.direction == WalletDirection.TO_WALLET) "From account" else "To account",
+            stringResource(
+                if (uiState.direction == WalletDirection.TO_WALLET) R.string.wallet_from_account else R.string.wallet_to_account
+            ),
             style = MaterialTheme.typography.labelMedium
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -257,26 +261,27 @@ fun WalletScreen(
                 FilterChip(
                     selected = uiState.liquidAccount == type,
                     onClick = { viewModel.updateLiquidAccount(type) },
-                    label = { Text(type.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                    label = { Text(liquidAccountLabel(type)) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        val maxAmountText = maxAllowedAmount?.let { CurrencyUtils.formatCurrency(it) } ?: "…"
         val maxLabel = when (uiState.direction) {
-            WalletDirection.TO_WALLET ->
-                "Max from ${uiState.liquidAccount.name.lowercase()}: " +
-                    (maxAllowedAmount?.let { CurrencyUtils.formatCurrency(it) } ?: "…")
-            WalletDirection.FROM_WALLET ->
-                "Max from wallet: " +
-                    (maxAllowedAmount?.let { CurrencyUtils.formatCurrency(it) } ?: "…")
+            WalletDirection.TO_WALLET -> stringResource(
+                R.string.wallet_max_from_account,
+                liquidAccountLabel(uiState.liquidAccount),
+                maxAmountText
+            )
+            WalletDirection.FROM_WALLET -> stringResource(R.string.wallet_max_from_wallet, maxAmountText)
         }
 
         OutlinedTextField(
             value = uiState.amount,
             onValueChange = { viewModel.updateAmount(CurrencyUtils.cleanDecimalInput(it)) },
-            label = { Text("Amount") },
+            label = { Text(stringResource(R.string.amount)) },
             supportingText = {
                 Text(
                     maxLabel,
@@ -296,7 +301,7 @@ fun WalletScreen(
         OutlinedTextField(
             value = uiState.description,
             onValueChange = { viewModel.updateDescription(it) },
-            label = { Text("Note (optional)") },
+            label = { Text(stringResource(R.string.wallet_note_optional)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth(),
@@ -310,7 +315,7 @@ fun WalletScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = canSave || isEditMode
         ) {
-            Text("Date: ${DateUtils.formatDate(uiState.selectedDate)}")
+            Text(stringResource(R.string.wallet_date, DateUtils.formatDate(uiState.selectedDate)))
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -337,8 +342,18 @@ fun WalletScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = isValid
         ) {
-            Text(if (isEditMode) "Update wallet move" else "Move money")
+            Text(stringResource(if (isEditMode) R.string.wallet_update_move else R.string.wallet_move_money))
+        }
+
+        if (isSalaryMode && !isEditMode && yearSummary.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(24.dp))
+            WalletYearSummaryCard(year = viewModel.summaryYear, summaries = yearSummary)
         }
     }
     }
 }
+
+@Composable
+private fun liquidAccountLabel(type: AccountType): String = stringResource(
+    if (type == AccountType.BANK) R.string.account_bank else R.string.account_cash
+)

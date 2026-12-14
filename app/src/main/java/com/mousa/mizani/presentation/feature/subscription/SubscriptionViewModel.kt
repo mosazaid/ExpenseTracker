@@ -1,6 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.subscription
 
 import androidx.lifecycle.ViewModel
+import com.mousa.mizani.presentation.common.MessageText
+import com.mousa.mizani.R
 import androidx.lifecycle.viewModelScope
 import com.mousa.mizani.data.preferences.UserPreferences
 import com.mousa.mizani.domain.monetization.PlanTier
@@ -17,7 +19,7 @@ data class SubscriptionUiState(
     val status: ProTrialManager.ProStatus = ProTrialManager.calculateStatus(0L, false),
     val selectedTier: PlanTier = PlanTier.PRO,
     val isAnnualBilling: Boolean = true,
-    val feedbackMessage: String? = null
+    val feedbackMessage: MessageText? = null
 )
 
 @HiltViewModel
@@ -93,11 +95,9 @@ class SubscriptionViewModel @Inject constructor(
             val newBypass = !current
             userPreferences.setIsOwnerBypass(newBypass)
             _uiState.value = _uiState.value.copy(
-                feedbackMessage = if (newBypass) {
-                    "👑 Owner Bypass Activated: Permanent Lifetime Pro+ Unlocked!"
-                } else {
-                    "Owner Bypass Deactivated."
-                }
+                feedbackMessage = MessageText(
+                    if (newBypass) R.string.sub_pro_msg_owner_on else R.string.sub_pro_msg_owner_off
+                )
             )
             updateStatus(isOwner = newBypass)
         }
@@ -116,7 +116,7 @@ class SubscriptionViewModel @Inject constructor(
             userPreferences.setIsProSubscriber(true)
             userPreferences.setUserPlanTier(tier.name)
             _uiState.value = _uiState.value.copy(
-                feedbackMessage = "Welcome to Mizani ${tier.displayName}! All features are now unlocked."
+                feedbackMessage = MessageText(R.string.sub_pro_msg_welcome, listOf(tier.displayName))
             )
             updateStatus()
         }
@@ -126,10 +126,10 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             val isSub = userPreferences.isProSubscriber.first()
             if (isSub) {
-                _uiState.value = _uiState.value.copy(feedbackMessage = "Purchases restored successfully!")
+                _uiState.value = _uiState.value.copy(feedbackMessage = MessageText(R.string.sub_pro_msg_restored))
             } else {
                 _uiState.value = _uiState.value.copy(
-                    feedbackMessage = "Active 90-day device trial is active on this device."
+                    feedbackMessage = MessageText(R.string.sub_pro_msg_trial_active)
                 )
             }
         }

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Travel mode -->
+    <string name="travel_title">Travel Mode &amp; Trips</string>
+    <string name="travel_new_trip_cd">New Trip</string>
+    <string name="travel_empty_title">No Trips Configured</string>
+    <string name="travel_empty_desc">Travel mode keeps your vacation and trip budgets separate from regular monthly living expenses, with multi-currency tracking.</string>
+    <string name="travel_create_vacation_trip">Create Vacation Trip</string>
+    <string name="travel_all_trips">All Trips</string>
+    <string name="travel_status_on_track">ON TRACK</string>
+    <string name="travel_status_caution">CAUTION</string>
+    <string name="travel_status_overspending">OVERSPENDING</string>
+    <string name="travel_status_exceeded">BUDGET EXCEEDED</string>
+    <string name="travel_active_badge">✈️ ACTIVE TRIP</string>
+    <string name="travel_spent_value">Spent: %1$s</string>
+    <string name="travel_budget_value">Budget: %1$s</string>
+    <string name="travel_days_left">Days Left</string>
+    <plurals name="travel_days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="travel_safe_daily_spend">Safe Daily Spend</string>
+    <string name="travel_log_expense">Log Trip Expense</string>
+    <string name="travel_deactivate">Deactivate</string>
+    <string name="travel_delete_cd">Delete Trip</string>
+    <string name="travel_active_tap_pause">Active (Tap to pause)</string>
+    <string name="travel_set_active">Set as Active</string>
+    <string name="travel_delete_title">Delete Trip?</string>
+    <string name="travel_delete_message">This will remove the trip record. Transactions already logged will remain in your history.</string>
+    <string name="travel_create_title">Create Vacation / Travel Trip</string>
+    <string name="travel_field_title">Trip Title</string>
+    <string name="travel_field_title_hint">e.g. Dubai Summer Vacation</string>
+    <string name="travel_field_destination">Destination Country / City</string>
+    <string name="travel_field_destination_hint">e.g. United Arab Emirates</string>
+    <string name="travel_field_budget">Trip Budget</string>
+    <string name="travel_field_budget_hint">e.g. 5000</string>
+    <string name="travel_set_active_now">Set as Active Trip now</string>
+    <string name="travel_field_notes">Notes (Optional)</string>
+    <string name="travel_create_btn">Create Trip</string>
+
+    <!-- Currency exchange -->
+    <string name="fx_title">Currency Exchanges</string>
+    <string name="fx_add_cd">Add Exchange</string>
+    <string name="fx_empty_title">No Currency Exchanges</string>
+    <string name="fx_empty_desc">Track your currency swaps between JOD, USD, AED, SAR, and foreign money changers.</string>
+    <string name="fx_record_first">Record First Exchange</string>
+    <string name="fx_history">Exchange History</string>
+    <string name="fx_total_exchanges">Total Exchanges</string>
+    <plurals name="fx_transactions_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+    <string name="fx_total_fees">Total Fees Paid</string>
+    <string name="fx_sold">Sold</string>
+    <string name="fx_bought">Bought</string>
+    <string name="fx_fee_value">Fee: %1$s</string>
+    <string name="fx_delete_title">Delete Exchange Entry?</string>
+    <string name="fx_delete_message">This will permanently remove this exchange transaction.</string>
+    <string name="fx_dialog_title">Record Currency Exchange</string>
+    <string name="fx_sold_section">Sold Currency &amp; Amount</string>
+    <string name="fx_bought_section">Bought Currency &amp; Amount</string>
+    <string name="fx_sold_amount_hint">e.g. 500</string>
+    <string name="fx_received">Received</string>
+    <string name="fx_received_hint">e.g. 705</string>
+    <string name="fx_rate_preview">Exchange Rate: 1 %1$s = %2$s %3$s</string>
+    <string name="fx_fee_optional">Fee (Optional)</string>
+    <string name="fx_location_label">Exchange Office / Bank / ATM</string>
+    <string name="fx_location_hint">e.g. Al-Alami Exchange (Amman)</string>
+    <string name="fx_notes_optional">Notes (Optional)</string>
+
+    <!-- Deposit vault -->
+    <string name="deposit_toggle_balance_cd">Toggle Balance Visibility</string>
+    <string name="deposit_wallet_available">Pocket Wallet Available: %1$s</string>
+    <string name="deposit_transactions_title">Vault Transactions</string>
+    <string name="deposit_filter_all">All</string>
+    <string name="deposit_filter_purchases">Purchases</string>
+    <string name="deposit_filter_deposits">Deposits</string>
+    <string name="deposit_filter_transfers">Transfers</string>
+    <string name="deposit_empty_title">No vault transactions yet</string>
+    <string name="deposit_empty_desc">Deposit money into your Great Wallet to build reserves outside regular circulation.</string>
+    <string name="deposit_txn_default">Vault Transaction</string>
+    <string name="deposit_type_purchase">Capital Purchase</string>
+    <string name="deposit_type_inflow">Deposit Inflow</string>
+    <string name="deposit_type_transfer">Vault Transfer</string>
+    <string name="deposit_source_account">Source Account</string>
+    <string name="deposit_source_direct">Direct Injection</string>
+    <string name="deposit_note_label">Description / Source Note</string>
+    <string name="deposit_note_hint">e.g. Savings allocation, bonus</string>
+    <string name="deposit_confirm_deposit">Confirm Deposit</string>
+    <string name="deposit_asset_name">Asset / Purchase Name</string>
+    <string name="deposit_asset_hint">e.g. Real estate share, gold, laptop</string>
+    <string name="deposit_confirm_purchase">Confirm Purchase</string>
+    <string name="deposit_transfer_title">Transfer Funds</string>
+    <string name="deposit_vault_to_wallet">Vault → Wallet</string>
+    <string name="deposit_wallet_to_vault">Wallet → Vault</string>
+    <string name="deposit_available_in_vault">Available in Vault: %1$s</string>
+    <string name="deposit_available_in_wallet">Available in Wallet: %1$s</string>
+    <string name="deposit_note_optional">Note (optional)</string>
+
+    <!-- Transfer -->
+    <string name="transfer_insufficient_title">Insufficient balance</string>
+    <string name="transfer_insufficient_message">Insufficient %1$s balance. Available: %2$s. Allow negative balance?</string>
+    <string name="transfer_allow_negative">Allow negative</string>
+    <string name="transfer_available">Available %1$s: %2$s</string>
+    <string name="transfer_note_optional">Note (optional)</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_date_value">Date: %1$s</string>
+    <string name="transfer_update">Update Transfer</string>
+</resources>

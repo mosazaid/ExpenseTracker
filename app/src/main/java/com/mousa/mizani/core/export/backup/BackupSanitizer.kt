@@ -33,6 +33,7 @@ object BackupSanitizer {
             fixes += "Skipped subcategory '${it.name}' (id=${it.id}): its category ${it.categoryId} no longer exists"
         }
 
+        val reserves = snapshot.salaryPlanReserves?.filter { it.categoryId in categoryIds }
         val (budgets, orphanBudgets) = snapshot.budgets.partition { it.categoryId in categoryIds }
         orphanBudgets.forEach {
             fixes += "Skipped budget id=${it.id}: its category ${it.categoryId} no longer exists"
@@ -71,6 +72,7 @@ object BackupSanitizer {
         val cleaned = snapshot.copy(
             subCategories = subCategories,
             budgets = budgets,
+            salaryPlanReserves = reserves,
             recurringTransactions = recurring,
             transactions = transactions,
             transactionSplits = splits,

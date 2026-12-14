@@ -1,5 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.overview.components
 
+import com.mousa.mizani.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -55,10 +58,10 @@ fun FinancialHealthScoreCard(
     val totalScore = (savingsScore + budgetScore + burnRateScore + disciplineScore).toInt().coerceIn(0, 100)
 
     val (tierLabel, tierBadge, tierColor) = when {
-        totalScore >= 90 -> Triple("Master Saver", "🌟", Color(0xFF10B981))
-        totalScore >= 75 -> Triple("Smart Planner", "🛡️", MaterialTheme.colorScheme.primary)
-        totalScore >= 50 -> Triple("Balanced", "⚖️", FinanceWarning)
-        else -> Triple("Attention Needed", "⚠️", FinanceNegative)
+        totalScore >= 90 -> Triple(stringResource(R.string.overview_health_tier_master), "🌟", Color(0xFF10B981))
+        totalScore >= 75 -> Triple(stringResource(R.string.overview_health_tier_planner), "🛡️", MaterialTheme.colorScheme.primary)
+        totalScore >= 50 -> Triple(stringResource(R.string.overview_health_tier_balanced), "⚖️", FinanceWarning)
+        else -> Triple(stringResource(R.string.overview_health_tier_attention), "⚠️", FinanceNegative)
     }
 
     val animatedScoreProgress by animateFloatAsState(
@@ -105,7 +108,7 @@ fun FinancialHealthScoreCard(
                     }
                     Column {
                         Text(
-                            text = "Financial Health Score",
+                            text = stringResource(R.string.overview_health_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -178,7 +181,7 @@ fun FinancialHealthScoreCard(
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "3-Week Budget Streak!",
+                            text = stringResource(R.string.overview_health_streak),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -188,7 +191,7 @@ fun FinancialHealthScoreCard(
 
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Show less" else "Show more",
+                    contentDescription = if (expanded) stringResource(R.string.stats_show_less) else stringResource(R.string.overview_show_more),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.size(20.dp)
                 )
@@ -206,23 +209,23 @@ fun FinancialHealthScoreCard(
 
                     HealthMetricRow(
                         icon = Icons.Outlined.CheckCircle,
-                        label = "Budget Adherence",
-                        detail = "${(budgetAdherenceRatio * 100).toInt()}% on budget",
-                        scoreText = "${budgetScore.toInt()} / 35 pts"
+                        label = stringResource(R.string.overview_health_budget_adherence),
+                        detail = stringResource(R.string.overview_health_pct_on_budget, (budgetAdherenceRatio * 100).toInt()),
+                        scoreText = stringResource(R.string.overview_health_pts, budgetScore.toInt(), 35)
                     )
 
                     HealthMetricRow(
                         icon = Icons.Outlined.Speed,
-                        label = "Savings Ratio",
-                        detail = "${(savingsRate * 100).toInt()}% saved this cycle",
-                        scoreText = "${savingsScore.toInt()} / 35 pts"
+                        label = stringResource(R.string.overview_health_savings_ratio),
+                        detail = stringResource(R.string.overview_health_pct_saved, (savingsRate * 100).toInt()),
+                        scoreText = stringResource(R.string.overview_health_pts, savingsScore.toInt(), 35)
                     )
 
                     HealthMetricRow(
                         icon = Icons.Outlined.Shield,
-                        label = "Discipline & Loans",
-                        detail = if (activeLoansUnpaidCount == 0) "No overdue liabilities" else "$activeLoansUnpaidCount pending payments",
-                        scoreText = "${disciplineScore.toInt()} / 15 pts"
+                        label = stringResource(R.string.overview_health_discipline),
+                        detail = if (activeLoansUnpaidCount == 0) stringResource(R.string.overview_health_no_overdue) else pluralStringResource(R.plurals.overview_health_pending_payments, activeLoansUnpaidCount, activeLoansUnpaidCount),
+                        scoreText = stringResource(R.string.overview_health_pts, disciplineScore.toInt(), 15)
                     )
                 }
             }

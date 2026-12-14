@@ -15,6 +15,7 @@ import com.mousa.mizani.data.database.entities.SubCategory
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionSplit
 import com.mousa.mizani.data.database.entities.TransactionType
+import com.mousa.mizani.data.database.entities.SalaryPlanReserve
 import com.mousa.mizani.data.database.entities.Trip
 import org.json.JSONArray
 import org.json.JSONObject
@@ -47,6 +48,7 @@ object BackupJsonCodec {
     private const val KEY_EXCHANGES = "currencyExchanges"
     private const val KEY_PRICES = "itemPriceHistory"
     private const val KEY_PENDING_SMS = "pendingSmsTransactions"
+    private const val KEY_SALARY_PLAN = "salaryPlanReserves"
 
     // ---------------------------------------------------------------- encode
 
@@ -73,15 +75,18 @@ object BackupJsonCodec {
         put(KEY_EXCHANGES, snapshot.currencyExchanges.orEmpty().toJsonArray(::encodeExchange))
         put(KEY_PRICES, snapshot.itemPriceHistory.orEmpty().toJsonArray(::encodePrice))
         put(KEY_PENDING_SMS, snapshot.pendingSmsTransactions.orEmpty().toJsonArray(::encodePendingSms))
+        put(KEY_SALARY_PLAN, snapshot.salaryPlanReserves.orEmpty().toJsonArray(::encodeReserve))
     }
 
     private fun encodeCategory(c: Category) = JSONObject().apply {
         put("id", c.id); put("name", c.name); put("icon", c.icon); put("color", c.color)
         put("type", c.type.name); put("isDefault", c.isDefault); put("createdAt", c.createdAt.time)
+        putNullable("translatedName", c.translatedName)
     }
 
     private fun encodeSubCategory(s: SubCategory) = JSONObject().apply {
         put("id", s.id); put("categoryId", s.categoryId); put("name", s.name); put("createdAt", s.createdAt.time)
+        putNullable("translatedName", s.translatedName)
     }
 
     private fun encodeBudget(b: Budget) = JSONObject().apply {
@@ -190,7 +195,8 @@ object BackupJsonCodec {
             trips = root.decodeOptionalList(KEY_TRIPS, ::decodeTrip),
             currencyExchanges = root.decodeOptionalList(KEY_EXCHANGES, ::decodeExchange),
             itemPriceHistory = root.decodeOptionalList(KEY_PRICES, ::decodePrice),
-            pendingSmsTransactions = root.decodeOptionalList(KEY_PENDING_SMS, ::decodePendingSms)
+            pendingSmsTransactions = root.decodeOptionalList(KEY_PENDING_SMS, ::decodePendingSms),
+            salaryPlanReserves = root.decodeOptionalList(KEY_SALARY_PLAN, ::decodeReserve)
         )
         val preferences = root.optJSONObject("preferences")?.let { prefs ->
             prefs.keys().asSequence().associateWith { prefs.optString(it, "") }
@@ -201,11 +207,23 @@ object BackupJsonCodec {
     private fun decodeCategory(o: JSONObject) = Category(
         id = o.getLong("id"), name = o.getString("name"), icon = o.getString("icon"),
         color = o.getString("color"), type = TransactionType.valueOf(o.getString("type")),
-        isDefault = o.optBoolean("isDefault", false), createdAt = o.dateOrNow("createdAt")
+        isDefault = o.optBoolean("isDefault", false), createdAt = o.dateOrNow("createdAt"),
+        translatedName = o.stringOrNull("translatedName")
     )
 
     private fun decodeSubCategory(o: JSONObject) = SubCategory(
         id = o.getLong("id"), categoryId = o.getLong("categoryId"), name = o.getString("name"),
+        createdAt = o.dateOrNow("createdAt"), translatedName = o.stringOrNull("translatedName")
+    )
+
+    private fun encodeReserve(r: SalaryPlanReserve) = JSONObject().apply {
+        put("id", r.id); put("periodStart", r.periodStart.time); put("categoryId", r.categoryId)
+        put("subCategoryName", r.subCategoryName); put("amount", r.amount); put("createdAt", r.createdAt.time)
+    }
+
+    private fun decodeReserve(o: JSONObject) = SalaryPlanReserve(
+        id = o.getLong("id"), periodStart = Date(o.getLong("periodStart")), categoryId = o.getLong("categoryId"),
+        subCategoryName = o.getString("subCategoryName"), amount = o.getDouble("amount"),
         createdAt = o.dateOrNow("createdAt")
     )
 

@@ -227,7 +227,8 @@ class NotificationHelper @Inject constructor(
         NotificationManagerCompat.from(context).notify(NOTIFICATION_DAILY_ID, builder.build())
     }
 
-    fun showBudgetNotification(categoryName: String, spent: Double, limit: Double, isExceeded: Boolean) {
+    fun showBudgetNotification(storedCategoryName: String, spent: Double, limit: Double, isExceeded: Boolean) {
+        val categoryName = com.mousa.mizani.presentation.common.CategoryNames.localize(context, storedCategoryName)
         if (!hasPermission()) return
         createChannels()
 
@@ -299,7 +300,12 @@ class NotificationHelper @Inject constructor(
 
         val title = context.getString(R.string.notif_loan_title, loanName)
         val text = if (remainingAmount != null && remainingAmount < amount && remainingAmount > 0.0) {
-            "$loanName: ${CurrencyUtils.formatCurrency(remainingAmount)} remaining of ${CurrencyUtils.formatCurrency(amount)}"
+            context.getString(
+                R.string.notif_loan_remaining_desc,
+                loanName,
+                CurrencyUtils.formatCurrency(remainingAmount),
+                CurrencyUtils.formatCurrency(amount)
+            )
         } else {
             context.getString(
                 R.string.notif_loan_desc,
@@ -374,7 +380,7 @@ class NotificationHelper @Inject constructor(
                 .build()
             val prayerChannel = NotificationChannel(
                 channelId,
-                "Prayer time reminders (${soundOption.titleEn})",
+                context.getString(R.string.notif_channel_prayer_with_sound, soundTitle(soundOption)),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 if (soundUri != null) {
@@ -384,12 +390,17 @@ class NotificationHelper @Inject constructor(
             manager?.createNotificationChannel(prayerChannel)
         }
 
+        val displayPrayer = localizedPrayerName(prayerName)
+        val prayerTitle = displayPrayer?.let { context.getString(R.string.notif_prayer_title, it) }
+            ?: context.getString(R.string.notif_prayer_generic_title)
+        val prayerText = displayPrayer?.let { context.getString(R.string.notif_prayer_desc, prayerTime, it) }
+            ?: context.getString(R.string.notif_prayer_generic_desc, prayerTime)
         val sticky = isStickyPrayer()
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.mosque)
-            .setContentTitle("Time for $prayerName prayer")
-            .setContentText("It is now $prayerTime, time to perform $prayerName prayer.")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("It is now $prayerTime, time to perform $prayerName prayer."))
+            .setContentTitle(prayerTitle)
+            .setContentText(prayerText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(prayerText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setOngoing(sticky)
@@ -406,37 +417,55 @@ class NotificationHelper @Inject constructor(
         NotificationManagerCompat.from(context).notify(notifId, builder.build())
     }
 
+    /** The prayer name in the app language; the alarm passes the English key ("Fajr", ...). */
+    private fun localizedPrayerName(prayerKey: String): String? {
+        val res = when (prayerKey.lowercase(java.util.Locale.US)) {
+            "fajr" -> R.string.prayer_fajr
+            "dhuhr" -> R.string.prayer_dhuhr
+            "asr" -> R.string.prayer_asr
+            "maghrib" -> R.string.prayer_maghrib
+            "isha" -> R.string.prayer_isha
+            else -> return null
+        }
+        return context.getString(res)
+    }
+
+    private fun soundTitle(option: com.mousa.mizani.domain.prayer.AdhanSoundOption): String {
+        val language = context.resources.configuration.locales[0].language
+        return if (language == "ar") option.titleAr else option.titleEn
+    }
+
     private fun createChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
 
             val salaryChannel = NotificationChannel(
                 CHANNEL_SALARY,
-                "Salary reminders",
+                context.getString(R.string.notif_channel_salary),
                 NotificationManager.IMPORTANCE_DEFAULT
             )
 
             val dailyChannel = NotificationChannel(
                 CHANNEL_DAILY,
-                "Daily expense reminder (9 PM)",
+                context.getString(R.string.notif_channel_daily),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
             val budgetChannel = NotificationChannel(
                 CHANNEL_BUDGET,
-                "Budget alerts",
+                context.getString(R.string.notif_channel_budget),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
             val loansChannel = NotificationChannel(
                 CHANNEL_LOANS,
-                "Loan payment reminders",
+                context.getString(R.string.notif_channel_loans),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
             val prayerChannel = NotificationChannel(
                 CHANNEL_PRAYER,
-                "Prayer time reminders",
+                context.getString(R.string.notif_channel_prayer),
                 NotificationManager.IMPORTANCE_HIGH
             )
 

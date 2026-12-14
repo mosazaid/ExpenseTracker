@@ -157,7 +157,8 @@ class FullBackupManager @Inject constructor(
         trips = appDatabase.tripDao().getAllTripsSnapshot(),
         currencyExchanges = appDatabase.currencyExchangeDao().getAllExchangesSnapshot(),
         itemPriceHistory = appDatabase.itemPriceHistoryDao().getAllPriceRecordsSnapshot(),
-        pendingSmsTransactions = appDatabase.pendingSmsTransactionDao().getAllPendingSmsSnapshot()
+        pendingSmsTransactions = appDatabase.pendingSmsTransactionDao().getAllPendingSmsSnapshot(),
+        salaryPlanReserves = appDatabase.salaryPlanDao().getAll()
     )
 
     /** Replaces the tables atomically: if any insert fails, the device keeps its current data. */
@@ -166,6 +167,7 @@ class FullBackupManager @Inject constructor(
         appDatabase.transactionSplitDao().deleteAllSplits()
         appDatabase.transactionDao().deleteAllTransactions()
         appDatabase.monthlyLoanPaymentDao().deleteAllPayments()
+        appDatabase.salaryPlanDao().deleteAll()
         appDatabase.budgetDao().deleteAllBudgets()
         appDatabase.subCategoryDao().deleteAllSubCategories()
         appDatabase.recurringTransactionDao().deleteAllRecurringTransactions()
@@ -177,6 +179,8 @@ class FullBackupManager @Inject constructor(
         appDatabase.categoryDao().insertCategories(s.categories)
         appDatabase.subCategoryDao().insertSubCategories(s.subCategories)
         appDatabase.budgetDao().insertBudgets(s.budgets)
+        // Older files have no plan: the table stays empty after the wipe above.
+        s.salaryPlanReserves?.let { appDatabase.salaryPlanDao().insertAll(it) }
         appDatabase.configuredLoanDao().insertLoans(s.configuredLoans)
         appDatabase.recurringTransactionDao().insertRecurringTransactions(s.recurringTransactions)
         appDatabase.transactionDao().insertTransactions(s.transactions)
@@ -210,7 +214,7 @@ class FullBackupManager @Inject constructor(
             "transactions=${s.transactions.size}, splits=${s.transactionSplits.size}, " +
             "alerts=${s.appAlerts.size}, trips=${s.trips?.size ?: "-"}, " +
             "exchanges=${s.currencyExchanges?.size ?: "-"}, prices=${s.itemPriceHistory?.size ?: "-"}, " +
-            "pendingSms=${s.pendingSmsTransactions?.size ?: "-"}"
+            "pendingSms=${s.pendingSmsTransactions?.size ?: "-"}, reserves=${s.salaryPlanReserves?.size ?: "-"}"
 
     companion object {
         const val TAG = "FullBackup"

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.mousa.mizani.R
@@ -30,6 +31,7 @@ import com.mousa.mizani.presentation.navigation.Onboarding
 import com.mousa.mizani.presentation.navigation.PrayerQiblah
 import com.mousa.mizani.presentation.navigation.PriceHistoryTracker
 import com.mousa.mizani.presentation.navigation.Recurring
+import com.mousa.mizani.presentation.navigation.SalaryPlan
 import com.mousa.mizani.presentation.navigation.SadaqahJar
 import com.mousa.mizani.presentation.navigation.TravelModeTrips
 import com.mousa.mizani.presentation.navigation.ZakahCalculator
@@ -53,6 +55,7 @@ data class MoreEntry(
 /** Everything the More screen links to. The list order is the order on screen. */
 object MoreMenu {
     val entries: List<MoreEntry> = listOf(
+        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_salary_plan, Icons.Outlined.Savings, SalaryPlan),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_recurring, Icons.Outlined.Autorenew, Recurring),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_budgets, Icons.Default.Category, Categories),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_loans, Icons.Default.AccountBalance, Loans),

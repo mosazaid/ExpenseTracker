@@ -1,4 +1,53 @@
-# Handoff: redesign built, next is device testing
+# Handoff (2026-12-14, evening): Salary Plan finished, version 25 on the phone
+
+- Branch: `fix/recurring-auto-add`. Nothing committed (commit only when the user asks).
+- Database is now **version 25**. The first install crashed: the phone was already at 24 from an earlier build, so the changed 23 → 24 migration never ran (Room identity-hash error; no data lost, no destructive fallback). Fix: `MIGRATION_23_24` and `MIGRATION_24_25` both call the repeat-safe `ensureSchemaV25` (adds columns only if missing, `CREATE ... IF NOT EXISTS`). Installed with `adb install -r -t`; the app opens with the user's data.
+- Added after the first phone check:
+  - Loan and Dept categories and money lent (`debtType`, split `isDebt`) are left out of the plan; they are handled in Loans and Debts. The phone had shown "Other 10,000 JOD" (money lent) and the house loan as reserves.
+  - "Other" rows name their category ("Food · Other").
+  - Overview "Salary Plan" card (`SalaryPlanOverviewCard`, `GetSalaryPlanStatusUseCase`), placed above Smart Financial Insights: a prompt with no plan; "Truly free", per day and still reserved with one; the shortfall in red. Chosen instead of a line inside the Insights card, which already holds a lot.
+  - "Recurring still due" card in the plan: active recurring expenses still owed by the period end (each missed occurrence counted), taken off Truly free. Hidden now on the phone because every recurring item is paid for this period.
+- Later the same evening (user request): the plan rows got a × that skips them for this salary only (device-only preference `salary_plan_excluded`; the next salary asks again), only spending from each of the last 3 periods is suggested (Travel was showing), an income-vs-plan card was added, and the plan loads off the main thread with lighter amount fields (janky frames 43% -> 14% after warm-up). The Overview card has no ×. 448 tests pass; installed on the phone.
+- Next:
+  1. The user checks the Salary Plan in Arabic, saves a plan and tries "Set" budget.
+  2. Default transaction descriptions ("To wallet", and similar) are still English in Arabic mode.
+  3. A Room migration instrumentation test (23 → 25 and 24 → 25).
+- Rules: tests first; commit only when the user asks. For this install the user waived the backup but required that the database stay intact: always `adb install -r`, never uninstall.
+
+## Earlier: Salary Plan v1, Statistics fixes, Wallet Summary move, translated names
+
+- Branch: `fix/recurring-auto-add`. Nothing committed (commit only when the user asks).
+- What was built: `decisions/sde/salary-plan-and-stats.md`. ADR-003 is now Accepted (budgets stay separate, with an offer to set a budget from the median). ADR-005 covers translated names.
+- The app-wide string session (`claude/pensive-jennings-9dc36f`) was merged into this checkout by that session. Its notes are in `decisions/sde/app-wide-string-resources.md`.
+- Next:
+  1. The user backs up the app, then the debug build is installed on the phone. Check:
+     - the Salary Plan (English and Arabic);
+     - Statistics: labels, pickers, leaderboard, "Driven by";
+     - the Wallet summary;
+     - translated names;
+     - the insights card.
+  2. Salary Plan follow-ups:
+     - Overview "Plan this salary" card;
+     - shortfall line and `reservedRemaining` on Smart Financial Insights;
+     - locked recurring commitment rows.
+  3. Default transaction descriptions ("To wallet", and similar) are still English in Arabic mode. They need display-time mapping like `CategoryNames`.
+- Rules: tests first; commit only when the user asks; ask for a backup before the user installs a new build.
+
+## Previous handoff (2026-12-13)
+
+
+- Branch: `fix/recurring-auto-add`. Nothing committed for this work yet (commit only when the user asks).
+- Built: `decisions/sde/insights-and-category-localization.md` (insights fix, DB 23 → 24 Personal Care & Home subcategories, display-only category localization).
+- ADRs: `adrs/003-salary-plan-reserves.md` (Proposed), `adrs/004-display-only-category-localization.md` (Accepted).
+- Spec for review: `specs/2026-12-13-salary-plan-design.md` (two open questions in section 9).
+- Next:
+  1. The user backs up, then install on the phone. Check the Overview insights card (English/Arabic), the new subcategories and Arabic names on all screens.
+  2. After approval: build the Salary Plan (DB 24 → 25).
+  3. Move Wallet Summary to the Wallet screen; redesign Statistics.
+  4. App-wide sweep of the remaining hard-coded strings.
+- Rules: tests first; commit only when the user asks; ask for a backup before the user installs a new build.
+
+## Previous handoff (2026-11-27)
 
 - Branch: `fix/recurring-auto-add` (not merged into master, not pushed by this work).
 - Specs: `specs/2026-11-27-more-settings-redesign-design.md`, `specs/2026-11-27-debt-review-design.md`.

@@ -1,6 +1,9 @@
 ﻿package com.mousa.mizani.presentation.feature.loans
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.res.pluralStringResource
+import com.mousa.mizani.presentation.common.accountTypeLabelRes
+import com.mousa.mizani.presentation.common.MessageText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -122,7 +125,7 @@ fun DebtsScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "${lentDebtItems.size} active debts",
+                            text = pluralStringResource(R.plurals.debts_active_count, lentDebtItems.size, lentDebtItems.size),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -156,7 +159,7 @@ fun DebtsScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                         Text(
-                            text = "${borrowedDebtItems.size} active debts",
+                            text = pluralStringResource(R.plurals.debts_active_count, borrowedDebtItems.size, borrowedDebtItems.size),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -194,13 +197,18 @@ fun DebtsScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Mutual Balance Detected with $personName",
+                                text = stringResource(R.string.debts_mutual_title, personName),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = "Owes you ${CurrencyUtils.formatCurrency(lentTotal)}, you owe ${CurrencyUtils.formatCurrency(borrowedTotal)}. Net: ${CurrencyUtils.formatCurrency(kotlin.math.abs(net))} (${if (net >= 0) "in your favor" else "you owe"}).",
+                                text = stringResource(
+                                    if (net >= 0) R.string.debts_mutual_favor else R.string.debts_mutual_owe,
+                                    CurrencyUtils.formatCurrency(lentTotal),
+                                    CurrencyUtils.formatCurrency(borrowedTotal),
+                                    CurrencyUtils.formatCurrency(kotlin.math.abs(net))
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -487,7 +495,7 @@ private fun DebtItemCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "${DateUtils.formatDate(item.transaction.date)} • ${item.transaction.accountType.name}",
+                        text = "${DateUtils.formatDate(item.transaction.date)} • ${stringResource(accountTypeLabelRes(item.transaction.accountType))}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -582,7 +590,7 @@ private fun DebtItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Chat,
-                            contentDescription = "Send WhatsApp Reminder",
+                            contentDescription = stringResource(R.string.debts_whatsapp_desc),
                             tint = Color(0xFF25D366),
                             modifier = Modifier.size(20.dp)
                         )
@@ -634,160 +642,4 @@ private fun DebtItemCard(
             }
         }
     }
-}
-
-@Composable
-private fun RecordDebtPaymentDialog(
-    item: DebtItemUiModel,
-    onDismiss: () -> Unit,
-    onConfirm: (amount: Double, account: AccountType) -> Unit
-) {
-    var amountText by remember {
-        mutableStateOf(String.format(java.util.Locale.US, "%.2f", item.remainingAmount))
-    }
-    var selectedAccount by remember { mutableStateOf(AccountType.CASH) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.Outlined.Payments,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(R.string.debt_record_payment_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.debt_record_payment_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                // Debtor & Remaining Summary Banner
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = item.debtorName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = "${stringResource(R.string.debt_remaining_label, CurrencyUtils.formatCurrency(item.remainingAmount))}",
-                            style = MaterialTheme.typography.labelMedium.withTabularNums(),
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                // Amount Input
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = {
-                        amountText = it
-                        errorMessage = null
-                    },
-                    label = { Text(stringResource(R.string.debt_payment_amount_label)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    isError = errorMessage != null,
-                    supportingText = errorMessage?.let { { Text(it) } },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                // Quick Chip: Pay Full Remaining
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    SuggestionChip(
-                        onClick = {
-                            amountText = String.format(java.util.Locale.US, "%.2f", item.remainingAmount)
-                            errorMessage = null
-                        },
-                        label = {
-                            Text(
-                                stringResource(
-                                    R.string.debt_quick_full_pay,
-                                    CurrencyUtils.formatCurrency(item.remainingAmount)
-                                ),
-                                style = MaterialTheme.typography.labelSmall.withTabularNums()
-                            )
-                        }
-                    )
-                }
-
-                // Account Selection: Cash vs Bank
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = stringResource(R.string.debt_payment_account_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = selectedAccount == AccountType.CASH,
-                            onClick = { selectedAccount = AccountType.CASH },
-                            label = { Text("Cash") },
-                            modifier = Modifier.weight(1f)
-                        )
-                        FilterChip(
-                            selected = selectedAccount == AccountType.BANK,
-                            onClick = { selectedAccount = AccountType.BANK },
-                            label = { Text("Bank") },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val entered = amountText.toDoubleOrNull()
-                    if (entered == null || entered <= 0.0) {
-                        errorMessage = "Please enter a valid amount greater than 0"
-                        return@Button
-                    }
-                    if (entered > item.remainingAmount + 0.001) {
-                        errorMessage = "Amount cannot exceed remaining balance (${CurrencyUtils.formatCurrency(item.remainingAmount)})"
-                        return@Button
-                    }
-                    onConfirm(entered, selectedAccount)
-                }
-            ) {
-                Text(stringResource(R.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        }
-    )
 }

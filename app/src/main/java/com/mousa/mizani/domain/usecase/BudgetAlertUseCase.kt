@@ -33,7 +33,7 @@ class BudgetAlertUseCase @Inject constructor(
         val progress = budgetProgressCalculator.getProgressForCategory(categoryId, bounds.start, bounds.end) ?: return
         if (!progress.isOverBudget && !progress.isNearLimit) return
 
-        val categoryName = categoryRepository.getCategoryById(categoryId)?.name ?: "Category"
+        val categoryName = categoryRepository.getCategoryById(categoryId)?.name ?: "Uncategorized"
         val monthKey = SimpleDateFormat("yyyy-MM", Locale.US).format(transaction.date)
         if (userPreferences.budgetAlertsEnabled.first()) {
             notificationHelper.showBudgetNotification(

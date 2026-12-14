@@ -1,5 +1,6 @@
 ﻿package com.mousa.mizani.presentation.feature.statistics.components
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -82,7 +83,7 @@ fun SubcategoryDrillDownBottomSheet(
                     }
                     Column {
                         Text(
-                            text = data.subcategoryName,
+                            text = com.mousa.mizani.presentation.common.localizedCategoryName(data.subcategoryName),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -93,7 +94,7 @@ fun SubcategoryDrillDownBottomSheet(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = data.categoryName,
+                                text = com.mousa.mizani.presentation.common.localizedCategoryName(data.categoryName),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.outline
                             )
@@ -118,7 +119,7 @@ fun SubcategoryDrillDownBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.stats_close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -185,7 +186,7 @@ fun SubcategoryDrillDownBottomSheet(
                 ) {
                     Column {
                         Text(
-                            text = "Total Spending (${activePeriod.periodLabel})",
+                            text = stringResource(R.string.stats_dd_total_spending, activePeriod.periodLabel.ifBlank { stringResource(R.string.period) }),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -202,7 +203,7 @@ fun SubcategoryDrillDownBottomSheet(
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                     ) {
                         Text(
-                            text = "${activePeriod.transactionCount} ${if (activePeriod.transactionCount == 1) "transaction" else "transactions"}",
+                            text = pluralStringResource(R.plurals.stats_dd_transactions_count, activePeriod.transactionCount, activePeriod.transactionCount),
                             style = MaterialTheme.typography.labelMedium.withTabularNums(),
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -214,7 +215,7 @@ fun SubcategoryDrillDownBottomSheet(
 
             // Transaction list header
             Text(
-                text = "Transactions in ${activePeriod.periodLabel}",
+                text = stringResource(R.string.stats_dd_transactions_in, activePeriod.periodLabel.ifBlank { stringResource(R.string.period) }),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -234,7 +235,7 @@ fun SubcategoryDrillDownBottomSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No individual transactions found in ${activePeriod.periodLabel}.",
+                            text = stringResource(R.string.stats_dd_none_in, activePeriod.periodLabel.ifBlank { stringResource(R.string.period) }),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -247,7 +248,7 @@ fun SubcategoryDrillDownBottomSheet(
                         .heightIn(max = 380.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(activePeriod.transactions, key = { it.id }) { item ->
+                    items(activePeriod.transactions, key = { it.rowKey }) { item ->
                         DrillDownTransactionRow(item = item)
                     }
                 }
@@ -298,7 +299,7 @@ private fun DrillDownTransactionRow(item: DrillDownTransactionItem) {
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = item.title,
+                        text = com.mousa.mizani.presentation.common.localizedStoredText(item.title),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -319,7 +320,7 @@ private fun DrillDownTransactionRow(item: DrillDownTransactionItem) {
                                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
                             ) {
                                 Text(
-                                    text = "Split",
+                                    text = stringResource(R.string.stats_split),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)

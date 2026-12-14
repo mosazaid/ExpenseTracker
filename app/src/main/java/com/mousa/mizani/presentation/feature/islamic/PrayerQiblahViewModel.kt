@@ -24,7 +24,7 @@ import javax.inject.Inject
 data class PrayerUiState(
     val selectedCity: CityLocation = PrayerTimesCalculator.PRESET_CITIES.first(),
     val isUsingGps: Boolean = false,
-    val gpsStatusMessage: String? = null,
+    val gpsStatus: GpsStatus? = null,
     val calculationMethod: PrayerCalculationMethod = PrayerCalculationMethod.JORDAN,
     val isAutoMethod: Boolean = true,
     val detectedCountryCode: String? = null,
@@ -132,7 +132,7 @@ class PrayerQiblahViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(
                 selectedCity = initialCity,
                 isUsingGps = detected != null,
-                gpsStatusMessage = if (detected != null) "Location: ${detected.cityName ?: "Detected"} (${detected.countryCode ?: ""})" else null,
+                gpsStatus = detected?.let { GpsStatus.Detected(it.cityName, it.countryCode) },
                 calculationMethod = effectiveMethod,
                 isAutoMethod = isAuto,
                 detectedCountryCode = setup.countryCode,
@@ -174,7 +174,7 @@ class PrayerQiblahViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(
             selectedCity = city,
             isUsingGps = false,
-            gpsStatusMessage = null,
+            gpsStatus = null,
             calculationMethod = method,
             detectedCountryCode = country,
             schedule = newSchedule
@@ -230,7 +230,7 @@ class PrayerQiblahViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(
             selectedCity = city,
             isUsingGps = true,
-            gpsStatusMessage = "GPS active: ${String.format(java.util.Locale.US, "%.3f", lat)}, ${String.format(java.util.Locale.US, "%.3f", lng)}",
+            gpsStatus = GpsStatus.Active(lat, lng),
             calculationMethod = method,
             detectedCountryCode = countryCode,
             schedule = newSchedule
