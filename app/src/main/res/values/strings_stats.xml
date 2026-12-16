@@ -21,13 +21,6 @@
     <string name="stats_view_transactions">View transactions</string>
 
     <!-- Budgets card -->
-    <string name="stats_budgets_title">Category Budgets</string>
-    <string name="stats_budgets_manage">Manage</string>
-    <string name="stats_budgets_set_up">Set Up</string>
-    <string name="stats_budgets_none">No category budgets set</string>
-    <string name="stats_budgets_none_desc">Set monthly spending limits to keep your expenses on target.</string>
-    <string name="stats_budgets_set_up_button">Set Up Category Budgets</string>
-    <string name="stats_budgets_total_spent">%1$s of %2$s spent</string>
 
     <!-- Pie chart -->
     <string name="stats_pie_title">Category Expense Comparison</string>

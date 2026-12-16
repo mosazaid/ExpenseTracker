@@ -17,6 +17,8 @@ import kotlinx.serialization.Serializable
 @Serializable object Recurring
 @Serializable object SalaryPlan
 @Serializable object Categories
+/** The Budgets tab of Categories. */
+@Serializable object Budgets
 @Serializable object Settings
 @Serializable object CalculationSettings
 @Serializable object NotificationSettings

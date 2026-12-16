@@ -1,3 +1,10 @@
+# Handoff (2026-12-16): Salary Plan redesign built and on the phone
+
+- Built: ADR-006 and `decisions/sde/salary-plan-and-stats.md` ("Redesign"). Not committed. 465 unit tests pass.
+- Database still version 25, no schema change. Installed with `adb install -r -t`.
+- Next: the user tries changing an amount, × and Add, and checks Arabic. Commit only when asked.
+- Never run `connectedAndroidTest` against the user's phone: it can uninstall the app and erase its data.
+
 # Handoff (2026-12-14, evening): Salary Plan finished, version 25 on the phone
 
 - Branch: `fix/recurring-auto-add`. Nothing committed (commit only when the user asks).

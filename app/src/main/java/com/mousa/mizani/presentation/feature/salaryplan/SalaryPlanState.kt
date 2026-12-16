@@ -1,26 +1,15 @@
 package com.mousa.mizani.presentation.feature.salaryplan
 
 import androidx.annotation.StringRes
-import com.mousa.mizani.domain.calculator.Commitment
-import com.mousa.mizani.domain.calculator.PlannedReserve
-import com.mousa.mizani.domain.calculator.ReserveSuggestions
-import com.mousa.mizani.domain.calculator.SalaryPlanSummary
+import com.mousa.mizani.core.format.CurrencyUtils
+import com.mousa.mizani.domain.calculator.ReserveProgress
+import com.mousa.mizani.domain.calculator.ReserveSuggestion
+import com.mousa.mizani.domain.calculator.SalaryPlanRows
 import com.mousa.mizani.domain.calculator.SubcategoryKey
+import com.mousa.mizani.domain.usecase.SalaryPlan
 import java.math.BigDecimal
-import java.util.Date
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-/** One row of the plan editor: a subcategory, its amount and whether it is reserved. */
-data class PlanCandidate(
-    val key: SubcategoryKey,
-    val amountText: String,
-    val checked: Boolean,
-    /** The app's suggestion (median of the last 3 periods); null when it has none. */
-    val suggested: Double?,
-    val periodsWithSpend: Int,
-    val spentSoFar: Double
-)
 
 /** "Set this category's budget to the median" (the user decides; budgets stay separate). */
 data class BudgetOffer(
@@ -31,67 +20,20 @@ data class BudgetOffer(
 
 data class SalaryPlanUiState(
     val isLoading: Boolean = true,
-    val periodStart: Date? = null,
-    val periodEnd: Date? = null,
-    val isEditing: Boolean = false,
-    val hasEnoughHistory: Boolean = true,
-    val candidates: List<PlanCandidate> = emptyList(),
-    val summary: SalaryPlanSummary? = null,
-    val commitments: List<Commitment> = emptyList(),
-    val available: Double = 0.0,
-    /** This salary period's income, the same figure Overview shows. */
-    val income: Double = 0.0,
-    val categoryNames: Map<Long, String> = emptyMap(),
-    val categoryIcons: Map<Long, String> = emptyMap(),
+    /** Null until the first load succeeds. */
+    val plan: SalaryPlan? = null,
     val budgetOffers: List<BudgetOffer> = emptyList(),
     val canCopyLastPlan: Boolean = false,
     @StringRes val messageRes: Int? = null
 ) {
-    val checkedTotal: Double
-        get() = candidates.filter { it.checked }.sumOf { parseReserveAmount(it.amountText) ?: 0.0 }
+    val groups: List<ReserveGroup> = plan?.let { groupReservesByCategory(it.summary.rows) }.orEmpty()
+    val notPlanned: List<ReserveSuggestion> =
+        plan?.let { SalaryPlanRows.notPlanned(it.suggestions, it.reserves) }.orEmpty()
+    val categoryNames: Map<Long, String> = plan?.categories.orEmpty().associate { it.id to it.name }
+    val categoryIcons: Map<Long, String> = plan?.categories.orEmpty().associate { it.id to it.icon }
 
-    /** Income against the plan: the rows ticked while editing, the saved reserves otherwise. */
-    val incomeVsPlan: IncomeVsPlan
-        get() = IncomeVsPlan.of(income, if (isEditing) checkedTotal else summary?.totalReserved ?: 0.0)
-}
-
-/**
- * The editor rows. A saved plan comes first with its own amounts; then the remaining
- * suggestions, unticked. Without a saved plan the suggestions are used as the app ticked them.
- * Rows the user skipped for this salary ([skipped]) are left out.
- */
-fun planCandidates(
-    suggestions: ReserveSuggestions,
-    saved: List<PlannedReserve>,
-    spentSoFar: Map<SubcategoryKey, Double>,
-    skipped: Set<SubcategoryKey> = emptySet()
-): List<PlanCandidate> {
-    val suggestionByKey = suggestions.items.associateBy { it.key }
-    val savedRows = saved.map { reserve ->
-        val suggestion = suggestionByKey[reserve.key]
-        PlanCandidate(
-            key = reserve.key,
-            amountText = formatAmountInput(reserve.amount),
-            checked = true,
-            suggested = suggestion?.amount,
-            periodsWithSpend = suggestion?.periodsWithSpend ?: 0,
-            spentSoFar = spentSoFar[reserve.key] ?: 0.0
-        )
-    }
-    val savedKeys = saved.map { it.key }.toSet()
-    val suggestedRows = suggestions.items
-        .filterNot { it.key in savedKeys }
-        .map {
-            PlanCandidate(
-                key = it.key,
-                amountText = formatAmountInput(it.amount),
-                checked = saved.isEmpty() && it.preTicked,
-                suggested = it.amount,
-                periodsWithSpend = it.periodsWithSpend,
-                spentSoFar = spentSoFar[it.key] ?: 0.0
-            )
-        }
-    return (savedRows + suggestedRows).filterNot { it.key in skipped }
+    /** The app's usual amount for [key], when it has one. */
+    fun usualAmount(key: SubcategoryKey): Double? = plan?.suggestions?.items?.find { it.key == key }?.amount
 }
 
 /** A positive amount, accepting "," as the decimal mark; null for anything else. */
@@ -100,6 +42,27 @@ fun parseReserveAmount(text: String): Double? =
 
 fun formatAmountInput(amount: Double): String =
     BigDecimal.valueOf(amount).stripTrailingZeros().toPlainString()
+
+/** Amounts smaller than this are rounding leftovers and count as zero. */
+private const val ZERO_TOLERANCE = 0.0005
+
+enum class AmountSign { POSITIVE, NEGATIVE, ZERO }
+
+fun signOf(amount: Double): AmountSign = when {
+    abs(amount) < ZERO_TOLERANCE -> AmountSign.ZERO
+    amount > 0 -> AmountSign.POSITIVE
+    else -> AmountSign.NEGATIVE
+}
+
+/** "+12.500 JOD" / "−12.500 JOD", isolated so the sign stays in front in Arabic too. */
+fun signedMoney(amount: Double): String {
+    val sign = when (signOf(amount)) {
+        AmountSign.POSITIVE -> "+"
+        AmountSign.NEGATIVE -> "−"
+        AmountSign.ZERO -> ""
+    }
+    return "⁦$sign${CurrencyUtils.formatCurrency(abs(amount))}⁩"
+}
 
 /** Budgets that differ from the median by this much or less are left alone. */
 private const val BUDGET_TOLERANCE = 5.0
@@ -116,27 +79,6 @@ fun budgetOffers(
         if (budget != null && abs(budget - median) <= BUDGET_TOLERANCE) null
         else BudgetOffer(id, median, budget)
     }
-
-/**
- * Rows the user skipped (×) for one salary period, stored as "periodStart|categoryId|name".
- * Only the current period is kept, so the next salary asks about every row again.
- */
-object SkippedReserves {
-    private const val SEPARATOR = "|"
-
-    fun forPeriod(stored: Set<String>, periodStart: Long): Set<SubcategoryKey> =
-        stored.mapNotNull { entry ->
-            val parts = entry.split(SEPARATOR, limit = 3)
-            if (parts.size != 3 || parts[0].toLongOrNull() != periodStart) return@mapNotNull null
-            parts[1].toLongOrNull()?.let { SubcategoryKey.of(it, parts[2]) }
-        }.toSet()
-
-    fun add(stored: Set<String>, periodStart: Long, key: SubcategoryKey): Set<String> {
-        val prefix = "$periodStart$SEPARATOR"
-        return stored.filter { it.startsWith(prefix) }.toSet() +
-            "$prefix${key.categoryId}$SEPARATOR${key.name.lowercase()}"
-    }
-}
 
 /** This salary period's income compared with the total planned. */
 data class IncomeVsPlan(
@@ -157,3 +99,26 @@ data class IncomeVsPlan(
         )
     }
 }
+
+/** Plan tree: a category with its subcategories' plan and actual spending added up. */
+data class ReserveGroup(
+    val categoryId: Long,
+    val items: List<ReserveProgress>,
+    val total: Double,
+    val spent: Double
+) {
+    val difference: Double get() = total - spent
+}
+
+/** Rows under their category, largest category total first; rows keep their order. */
+fun groupReservesByCategory(rows: List<ReserveProgress>): List<ReserveGroup> =
+    rows.groupBy { it.key.categoryId }
+        .map { (id, items) ->
+            ReserveGroup(
+                categoryId = id,
+                items = items,
+                total = items.sumOf { it.reserved },
+                spent = items.sumOf { it.spent }
+            )
+        }
+        .sortedByDescending { it.total }

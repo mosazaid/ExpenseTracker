@@ -114,4 +114,6 @@ New table `salary_plan_reserves`:
 - **Overview:** a Salary Plan card above Smart Financial Insights (prompt, or Truly free, per day and still reserved, or the shortfall) instead of a line inside the Insights card.
 - **Skip (×):** every plan row has a × that leaves it out for the current salary only; the next salary suggests it again (device-only preference, current period only).
 - **Income vs plan:** this salary's income (the Overview figure) against the planned total, with the share and what is left; red when the plan is bigger.
+- **Tree:** rows sit under their category, each category card showing its total; largest category first.
 - **Not built yet:** a migration instrumentation test.
+- **Redesign (2026-12-16, ADR-006):** no editor step; loans and recurring are fixed rows; free = balance − still reserved, signed; one Overview card with budgets. Where this section or sections 3 and 6 differ, ADR-006 wins.

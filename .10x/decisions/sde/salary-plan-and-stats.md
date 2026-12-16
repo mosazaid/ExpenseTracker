@@ -18,7 +18,17 @@
 - × on every plan row (editor and saved plan): skips that subcategory for the current salary only. Stored by `SkippedReserves` as "periodStart|categoryId|name" in the device-only string-set preference `salary_plan_excluded`; only the current period is kept, so the next salary suggests it again. Skipping a saved reserve also removes it from the saved plan. Tests in `SalaryPlanStateTest`.
 - Income vs plan (`IncomeVsPlan`): this period's income (`BalanceCalculator.buildMonthFinancialSummary().periodIncome`, the Overview figure) against the ticked total while editing or the saved total, with the share, what is left, and a red line when the plan is bigger than the income.
 - Lag (measured with `dumpsys gfxinfo` on the phone, debug build): 43% janky frames before. Loading now runs on `Dispatchers.Default`; each row's `OutlinedTextField` became a light `BasicTextField`; list items have a `contentType`. After: 23% on first scroll (one-time warm-up), 14% and no skipped-frame warnings once warmed up.
+- Tree layout (user request 2026-12-15): editor and saved plan show one card per category, with its icon, name and total (editor: ticked rows; plan: reserved, with spent and left), and its subcategories beneath on a tree line. `groupCandidatesByCategory` / `groupReservesByCategory` order categories by total, largest first (tests in `SalaryPlanStateTest`). The "Category · Other" title is gone: the category header names it.
 - Not built: a Room migration instrumentation test.
+
+### Redesign (ADR-006, 2026-12-16); replaces the editor, saved view and Overview card described above
+- `LoadSalaryPlanUseCase` builds the whole plan for the screen and the Overview card. It opens ready; only changes are saved (`SalaryPlanRows`).
+- `FixedCostCalculator`: loans and recurring expenses stay listed and show "Paid". Income is gross (`grossIncome`).
+- Screen: `SalaryPlanScreen.kt` + `SalaryPlanCards.kt`. Each category and subcategory shows spent, planned and a signed green/red difference; tap a row to change its amount, × leaves it out.
+- Overview: `PlanAndBudgetsCard` replaces `CategoryBudgetsCard` and `SalaryPlanOverviewCard`. The `Budgets` route opens the Budgets tab of Categories.
+- `budgetFor`: the budget offers now respect carried-over budgets, as `BudgetProgressCalculator` already did.
+- `ensureMonthlyPaymentsCreated` runs in one transaction: Overview and the plan both call it on resume, and could have created a loan's month twice.
+- Removed: the candidate editor, `GetSalaryPlanStatusUseCase`, unused `stats_budgets_*` strings.
 
 ## Statistics
 - Short period labels ("Nov 26 – Dec 25") via `DateUtils.formatShortRange` (test in `DateUtilsLocaleTest`). They are used for the 3-month chart and the comparison pickers. The current period shows as "This period", and the menu says "(current)".

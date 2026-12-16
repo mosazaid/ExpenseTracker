@@ -68,9 +68,11 @@ import com.mousa.mizani.presentation.feature.overview.model.MonthSummaryUiState
 import com.mousa.mizani.presentation.theme.*
 import com.mousa.mizani.presentation.feature.loans.LoansViewModel
 import com.mousa.mizani.presentation.feature.overview.OverviewViewModel
-import com.mousa.mizani.presentation.navigation.Categories
+import com.mousa.mizani.presentation.navigation.Budgets
+import com.mousa.mizani.presentation.navigation.SalaryPlan
+import com.mousa.mizani.presentation.feature.salaryplan.SalaryPlanCardViewModel
 import com.mousa.mizani.presentation.feature.overview.components.FinancialHealthScoreCard
-import com.mousa.mizani.presentation.feature.statistics.components.CategoryBudgetsCard
+import com.mousa.mizani.presentation.feature.overview.components.PlanAndBudgetsCard
 import com.mousa.mizani.presentation.common.TransactionDetailBottomSheet
 import com.mousa.mizani.presentation.feature.budget.BudgetViewModel
 import kotlinx.coroutines.launch
@@ -82,7 +84,8 @@ fun OverviewScreen(
     navController: NavController,
     viewModel: OverviewViewModel = hiltViewModel(),
     loansViewModel: LoansViewModel = hiltViewModel(),
-    budgetViewModel: BudgetViewModel = hiltViewModel()
+    budgetViewModel: BudgetViewModel = hiltViewModel(),
+    planViewModel: SalaryPlanCardViewModel = hiltViewModel()
 ) {
     val monthMode by viewModel.monthMode.collectAsState()
     val calcPrefs by viewModel.calculationPreferences.collectAsState()
@@ -90,6 +93,7 @@ fun OverviewScreen(
     val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
     val categoryMap = remember(allCategories) { allCategories.associateBy { it.id } }
     val budgetProgressMap by budgetViewModel.budgetProgressMap.collectAsState()
+    val salaryPlan by planViewModel.plan.collectAsState()
 
     val preservedAmount by loansViewModel.preservedAmount.collectAsState()
     val coroutineScope = rememberCoroutineScope()
@@ -102,6 +106,7 @@ fun OverviewScreen(
                 viewModel.refresh()
                 loansViewModel.loadMonthlyData()
                 budgetViewModel.loadBudgetProgress()
+                planViewModel.refresh()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -293,19 +298,14 @@ fun OverviewScreen(
                 )
             }
 
-            // 7b. Category Budgets Progress Card
-            item(key = "category-budgets-card") {
-                CategoryBudgetsCard(
-                    budgetProgressMap = budgetProgressMap,
+            // 7b. Salary plan and the budget closest to its limit
+            item(key = "plan-and-budgets-card") {
+                PlanAndBudgetsCard(
+                    plan = salaryPlan,
+                    budgets = budgetProgressMap.values,
                     categoryMap = categoryMap,
-                    onManageBudgets = { navController.navigate(Categories) }
-                )
-            }
-
-            // 7b. Salary Plan: "Plan this salary", or truly free money and any shortfall
-            item(key = "salary-plan-card") {
-                com.mousa.mizani.presentation.feature.salaryplan.SalaryPlanOverviewCard(
-                    onOpen = { navController.navigate(com.mousa.mizani.presentation.navigation.SalaryPlan) }
+                    onOpenPlan = { navController.navigate(SalaryPlan) },
+                    onOpenBudgets = { navController.navigate(Budgets) }
                 )
             }
 

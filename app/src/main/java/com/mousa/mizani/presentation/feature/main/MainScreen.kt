@@ -3,6 +3,7 @@
 import com.mousa.mizani.presentation.feature.add_transaction.AddTransactionScreen
 import com.mousa.mizani.presentation.feature.alerts.AlertsScreen
 import com.mousa.mizani.presentation.feature.categories.CategoriesScreen
+import com.mousa.mizani.presentation.feature.categories.CategoriesScreenTab
 import com.mousa.mizani.presentation.feature.currency.CurrencyExchangeScreen
 import com.mousa.mizani.presentation.feature.debug.DatabaseBrowserScreen
 import com.mousa.mizani.presentation.feature.deposit.DepositScreen
@@ -80,6 +81,7 @@ import com.mousa.mizani.presentation.navigation.MonthCalculationSettings
 import com.mousa.mizani.presentation.navigation.AppearanceSettings
 import com.mousa.mizani.presentation.navigation.LanguageRegionSettings
 import com.mousa.mizani.presentation.navigation.Alerts
+import com.mousa.mizani.presentation.navigation.Budgets
 import com.mousa.mizani.presentation.navigation.Categories
 import com.mousa.mizani.presentation.navigation.DatabaseBrowser
 import com.mousa.mizani.presentation.navigation.Debts
@@ -366,6 +368,7 @@ fun MainScreen(
             composable<Transfer>       { TransferScreen(navController) }
             composable<Wallet>         { WalletScreen(navController) }
             composable<Categories>     { CategoriesScreen(navController) }
+            composable<Budgets>        { CategoriesScreen(navController, initialTab = CategoriesScreenTab.BUDGETS) }
             composable<Settings>       { SettingsScreen(navController) }
             composable<CalculationSettings> { CalculationSettingsScreen(navController) }
             composable<NotificationSettings> { NotificationSettingsScreen(navController) }

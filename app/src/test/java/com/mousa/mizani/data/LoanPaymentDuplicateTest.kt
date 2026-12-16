@@ -98,4 +98,25 @@ class LoanPaymentDuplicateTest {
         Mockito.verify(paymentDao).updatePayment(paid.copy(monthKey = "salary-2026-12-25"))
         Mockito.verify(paymentDao, Mockito.never()).insertPayment(anyPayment())
     }
+
+    @Test
+    fun `a month row is looked up and created in one transaction, so two screens cannot both create it`() = runTest {
+        var isInTransaction = false
+        val runner = object : TransactionRunner {
+            override suspend fun <T> run(block: suspend () -> T): T {
+                isInTransaction = true
+                return try { block() } finally { isInTransaction = false }
+            }
+        }
+        val checked = mutableListOf<Boolean>()
+        Mockito.`when`(paymentDao.getPaymentsForLoan(3L)).thenReturn(emptyList())
+        Mockito.`when`(loanDao.getActiveLoans()).thenReturn(listOf(loan))
+        Mockito.`when`(paymentDao.getPaymentForLoanAndMonth(3L, "2026-12")).thenAnswer { checked += isInTransaction; null }
+        Mockito.`when`(paymentDao.insertPayment(anyPayment())).thenAnswer { checked += isInTransaction; 1L }
+
+        LoanRepositoryImpl(loanDao, paymentDao, transactionDao, categoryDao, alertDao, runner)
+            .ensureMonthlyPaymentsCreated("2026-12")
+
+        assertEquals(listOf(true, true), checked)
+    }
 }

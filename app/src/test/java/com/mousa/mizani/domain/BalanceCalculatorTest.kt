@@ -179,6 +179,7 @@ class BalanceCalculatorTest {
         assertEquals(0.0, summary.periodExpense, 0.001)
         assertEquals(700.0, summary.periodNet, 0.001)
         assertEquals(300.0, summary.periodLoansDeducted, 0.001)
+        assertEquals(1000.0, summary.grossIncome, 0.001)
         assertEquals(300.0, summary.totalPaidLoans, 0.001)
         assertEquals(1, summary.paidLoans.size)
         assertEquals(700.0, summary.incomeExpenseByAccount.bank, 0.001)

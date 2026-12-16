@@ -58,7 +58,8 @@ class LoanRepositoryImpl @Inject constructor(
     override fun getUnpaidPaymentsForMonthFlow(monthKey: String): Flow<List<MonthlyLoanPayment>> =
         monthlyLoanPaymentDao.getUnpaidPaymentsForMonthFlow(monthKey)
 
-    override suspend fun ensureMonthlyPaymentsCreated(monthKey: String): List<MonthlyLoanPayment> {
+    // One transaction: Overview and the Salary Plan ask at the same time, and only one may create a row.
+    override suspend fun ensureMonthlyPaymentsCreated(monthKey: String): List<MonthlyLoanPayment> = transactionRunner.run {
         val activeLoans = configuredLoanDao.getActiveLoans()
         activeLoans.forEach { loan ->
             val existing = monthlyLoanPaymentDao.getPaymentForLoanAndMonth(loan.id, monthKey)
@@ -89,7 +90,7 @@ class LoanRepositoryImpl @Inject constructor(
                 }
             }
         }
-        return monthlyLoanPaymentDao.getPaymentsForMonthSnapshot(monthKey)
+        monthlyLoanPaymentDao.getPaymentsForMonthSnapshot(monthKey)
     }
 
     override suspend fun getMonthlyLoanItems(monthKey: String): List<MonthlyLoanItem> {

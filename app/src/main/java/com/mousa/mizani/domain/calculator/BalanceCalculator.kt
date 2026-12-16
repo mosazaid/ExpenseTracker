@@ -37,7 +37,9 @@ data class MonthFinancialSummary(
     val totalPaidLoans: Double = 0.0,
     val paidLoans: List<com.mousa.mizani.data.database.dao.PaidLoanInfo> = emptyList(),
     /** The part of [periodExpense] recorded from recurring items (rent, bills, subscriptions). */
-    val periodRecurringExpense: Double = 0.0
+    val periodRecurringExpense: Double = 0.0,
+    /** Income before paid loans are taken off it; [periodIncome] is what is left after them. */
+    val grossIncome: Double = 0.0
 ) {
     val hasTransfers: Boolean get() =
         transferImpact.cash != 0.0 || transferImpact.bank != 0.0
@@ -194,7 +196,8 @@ class BalanceCalculator @Inject constructor(
             periodLoansDeducted = totalLoansDeducted,
             totalPaidLoans = totalPaidLoans,
             paidLoans = paidLoans,
-            periodRecurringExpense = periodRecurringExpense
+            periodRecurringExpense = periodRecurringExpense,
+            grossIncome = rawIncome
         )
     }
 

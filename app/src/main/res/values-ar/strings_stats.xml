@@ -21,13 +21,6 @@
     <string name="stats_view_transactions">عرض المعاملات</string>
 
     <!-- Budgets card -->
-    <string name="stats_budgets_title">ميزانيات الفئات</string>
-    <string name="stats_budgets_manage">إدارة</string>
-    <string name="stats_budgets_set_up">إعداد</string>
-    <string name="stats_budgets_none">لم يتم تحديد ميزانيات للفئات</string>
-    <string name="stats_budgets_none_desc">حدّد حدودًا شهرية للإنفاق لتبقي مصروفاتك ضمن الهدف.</string>
-    <string name="stats_budgets_set_up_button">إعداد ميزانيات الفئات</string>
-    <string name="stats_budgets_total_spent">تم إنفاق %1$s من %2$s</string>
 
     <!-- Pie chart -->
     <string name="stats_pie_title">مقارنة مصروفات الفئات</string>

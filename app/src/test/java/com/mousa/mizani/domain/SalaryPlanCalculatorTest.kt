@@ -1,11 +1,11 @@
 package com.mousa.mizani.domain
 
 import com.mousa.mizani.data.database.entities.AccountType
-import com.mousa.mizani.data.database.entities.RecurrenceFrequency
-import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionSplit
 import com.mousa.mizani.data.database.entities.TransactionType
+import com.mousa.mizani.domain.calculator.FixedCost
+import com.mousa.mizani.domain.calculator.FixedCostKind
 import com.mousa.mizani.domain.calculator.PlannedReserve
 import com.mousa.mizani.domain.calculator.ReserveSuggestionCalculator
 import com.mousa.mizani.domain.calculator.SalaryPlanCalculator
@@ -156,99 +156,70 @@ class SalaryPlanCalculatorTest {
     // ── Plan totals ──────────────────────────────────────────────────────────
 
     @Test
-    fun `truly free is available minus what is still reserved`() {
+    fun `free is the balance minus what is still reserved`() {
         val reserves = listOf(PlannedReserve(groceries, 150.0), PlannedReserve(fuel, 60.0))
 
         val summary = SalaryPlanCalculator.summarize(reserves, mapOf(groceries to 50.0), available = 400.0)
 
-        assertEquals(210.0, summary.totalReserved, 0.0001)
+        assertEquals(210.0, summary.totalPlanned, 0.0001)
         assertEquals(160.0, summary.stillReserved, 0.0001)
-        assertEquals(240.0, summary.trulyFree, 0.0001)
-        assertEquals(0.0, summary.shortfall, 0.0001)
-        assertEquals(100.0, summary.rows.first { it.key == groceries }.remaining, 0.0001)
+        assertEquals(240.0, summary.free, 0.0001)
+        assertEquals(100.0, summary.rows.first { it.key == groceries }.difference, 0.0001)
     }
 
     @Test
-    fun `an overspent reserve counts as zero remaining, never negative`() {
+    fun `overspending one row does not hide what another still needs`() {
         val summary = SalaryPlanCalculator.summarize(
-            listOf(PlannedReserve(fuel, 60.0)),
+            listOf(PlannedReserve(fuel, 60.0), PlannedReserve(groceries, 100.0)),
             mapOf(fuel to 80.0),
-            available = 100.0
+            available = 150.0
         )
 
-        assertEquals(0.0, summary.rows.single().remaining, 0.0001)
-        assertEquals(0.0, summary.stillReserved, 0.0001)
-        assertTrue(summary.rows.single().isOverspent)
+        val fuelRow = summary.rows.first { it.key == fuel }
+        assertEquals(-20.0, fuelRow.difference, 0.0001)
+        assertEquals(0.0, fuelRow.remaining, 0.0001)
+        assertEquals(100.0, summary.stillReserved, 0.0001)
+        assertEquals(50.0, summary.free, 0.0001)
+        assertEquals(1, summary.overspentCount)
     }
 
     @Test
-    fun `shortfall shows when the money left cannot cover what is still reserved`() {
+    fun `a rounding leftover is not counted as over the plan`() {
         val summary = SalaryPlanCalculator.summarize(
-            listOf(PlannedReserve(groceries, 150.0)),
-            emptyMap(),
-            available = 123.474
+            listOf(PlannedReserve(fuel, 0.3)), mapOf(fuel to 0.1 + 0.2), available = 1.0
         )
 
-        assertEquals(-26.526, summary.trulyFree, 0.0001)
-        assertEquals(26.526, summary.shortfall, 0.0001)
+        assertEquals(0, summary.overspentCount)
     }
 
     @Test
-    fun `commitments are recurring expenses still due before the period ends, each occurrence counted`() {
-        val periodEnd = Date(30 * DAY)
-        val rent = recurring(1, 300.0, RecurrenceFrequency.MONTHLY, due = 20 * DAY)
-        val weekly = recurring(2, 10.0, RecurrenceFrequency.WEEKLY, due = 10 * DAY) // days 10, 17, 24
-        val paidAlready = recurring(3, 50.0, RecurrenceFrequency.MONTHLY, due = 40 * DAY)
-        val income = recurring(4, 900.0, RecurrenceFrequency.MONTHLY, due = 25 * DAY, type = TransactionType.INCOME)
-        val paused = recurring(5, 70.0, RecurrenceFrequency.MONTHLY, due = 5 * DAY, active = false)
-
-        val result = SalaryPlanCalculator.commitmentsDue(listOf(rent, weekly, paidAlready, income, paused), periodEnd)
-
-        assertEquals(listOf(300.0, 30.0), result.map { it.amount })
-        assertEquals(3, result[1].occurrences)
-    }
-
-    @Test
-    fun `commitments still due come off truly free money`() {
+    fun `free is negative when the money left cannot cover what is still reserved`() {
         val summary = SalaryPlanCalculator.summarize(
-            listOf(PlannedReserve(fuel, 60.0)),
-            emptyMap(),
-            available = 400.0,
-            commitmentsDue = 300.0
+            listOf(PlannedReserve(groceries, 150.0)), emptyMap(), available = 123.474
         )
 
-        assertEquals(40.0, summary.trulyFree, 0.0001)
-        assertEquals(300.0, summary.commitmentsDue, 0.0001)
+        assertEquals(-26.526, summary.free, 0.0001)
     }
 
     @Test
-    fun `free per day spreads truly free money over the days left including today`() {
-        assertEquals(10.0, SalaryPlanCalculator.freePerDay(trulyFree = 120.0, daysLeft = 12), 0.0001)
-        assertEquals(0.0, SalaryPlanCalculator.freePerDay(trulyFree = -26.5, daysLeft = 12), 0.0001)
-        assertEquals(50.0, SalaryPlanCalculator.freePerDay(trulyFree = 50.0, daysLeft = 0), 0.0001)
+    fun `a loan counts in the plan, and only its unpaid part is still reserved`() {
+        val paid = FixedCost(FixedCostKind.LOAN, 1, "House loan", planned = 582.44, paid = 582.44)
+        val due = FixedCost(FixedCostKind.RECURRING, 1, "Rent", planned = 300.0, paid = 0.0)
+
+        val summary = SalaryPlanCalculator.summarize(
+            listOf(PlannedReserve(fuel, 60.0)), emptyMap(), available = 400.0, fixedCosts = listOf(paid, due)
+        )
+
+        assertEquals(942.44, summary.totalPlanned, 0.0001)
+        assertEquals(360.0, summary.stillReserved, 0.0001)
+        assertEquals(40.0, summary.free, 0.0001)
     }
 
-    private fun recurring(
-        id: Long,
-        amount: Double,
-        frequency: RecurrenceFrequency,
-        due: Long,
-        type: TransactionType = TransactionType.EXPENSE,
-        active: Boolean = true
-    ) = RecurringTransaction(
-        id = id,
-        amount = amount,
-        description = "r$id",
-        type = type,
-        categoryId = 1L,
-        accountType = AccountType.BANK,
-        frequency = frequency,
-        nextDueDate = Date(due),
-        isActive = active
-    )
-
-    private companion object {
-        const val DAY = 24L * 60 * 60 * 1000
+    @Test
+    fun `free per day spreads free money over the days left including today`() {
+        assertEquals(10.0, SalaryPlanCalculator.freePerDay(free = 120.0, daysLeft = 12), 0.0001)
+        assertEquals(0.0, SalaryPlanCalculator.freePerDay(free = -26.5, daysLeft = 12), 0.0001)
+        assertEquals(50.0, SalaryPlanCalculator.freePerDay(free = 50.0, daysLeft = 0), 0.0001)
     }
 
     private fun txn(

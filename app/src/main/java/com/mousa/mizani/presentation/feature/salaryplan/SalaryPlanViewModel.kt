@@ -1,291 +1,131 @@
 package com.mousa.mizani.presentation.feature.salaryplan
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mousa.mizani.R
-import com.mousa.mizani.core.time.DateUtils
-import com.mousa.mizani.data.database.entities.AccountType
-import com.mousa.mizani.data.database.entities.Transaction
-import com.mousa.mizani.data.database.entities.TransactionSplit
 import com.mousa.mizani.data.preferences.UserPreferences
-import com.mousa.mizani.domain.calculator.BalanceCalculator
-import com.mousa.mizani.domain.calculator.PeriodBounds
-import com.mousa.mizani.domain.calculator.PeriodCalculator
 import com.mousa.mizani.domain.calculator.PlannedReserve
-import com.mousa.mizani.domain.calculator.ReserveSuggestionCalculator
-import com.mousa.mizani.domain.calculator.ReserveSuggestions
-import com.mousa.mizani.domain.calculator.SalaryPlanCalculator
+import com.mousa.mizani.domain.calculator.SalaryPlanRows
+import com.mousa.mizani.domain.calculator.SkippedReserves
 import com.mousa.mizani.domain.calculator.SubcategoryKey
-import com.mousa.mizani.domain.calculator.expenseBySubcategory
-import com.mousa.mizani.domain.constants.HistoryPeriod
-import com.mousa.mizani.domain.constants.isDept
-import com.mousa.mizani.domain.constants.isLoan
 import com.mousa.mizani.domain.repository.IBudgetRepository
-import com.mousa.mizani.domain.repository.ICategoryRepository
 import com.mousa.mizani.domain.repository.ISalaryPlanRepository
-import com.mousa.mizani.domain.repository.ITransactionRepository
+import com.mousa.mizani.domain.repository.budgetFor
+import com.mousa.mizani.domain.usecase.LoadSalaryPlanUseCase
+import com.mousa.mizani.domain.usecase.SalaryPlan
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.util.Calendar
-import java.util.Date
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
-/** Salary Plan (ADR-003): reserves per subcategory, kept apart from Category Budgets. */
+/** Salary Plan (ADR-003, ADR-006): the plan is ready on opening; only changes are saved. */
 @HiltViewModel
 class SalaryPlanViewModel @Inject constructor(
+    private val loadSalaryPlan: LoadSalaryPlanUseCase,
     private val salaryPlanRepository: ISalaryPlanRepository,
-    private val transactionRepository: ITransactionRepository,
-    private val categoryRepository: ICategoryRepository,
     private val budgetRepository: IBudgetRepository,
-    private val periodCalculator: PeriodCalculator,
-    private val balanceCalculator: BalanceCalculator,
-    private val userPreferences: UserPreferences,
-    private val recurringRepository: com.mousa.mizani.domain.repository.IRecurringRepository
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SalaryPlanUiState())
     val state: StateFlow<SalaryPlanUiState> = _state.asStateFlow()
 
-    /** Kept from the last load so editing and copying need no new queries. */
-    private var suggestions = ReserveSuggestions(hasEnoughHistory = true, items = emptyList())
-    private var spentThisPeriod: Map<SubcategoryKey, Double> = emptyMap()
-    private var categoryMedians: Map<Long, Double> = emptyMap()
-    private var savedPlan: List<PlannedReserve> = emptyList()
-    private var period: PeriodBounds? = null
-    private var excludedCategoryIds: Set<Long> = emptySet()
-    private var skipped: Set<SubcategoryKey> = emptySet()
+    /** Changes run one after another, each on the plan the last one left. */
+    private val planLock = Mutex()
 
-    init {
-        load()
+    /** Called whenever the screen is shown, so a loan paid elsewhere is up to date here. */
+    fun load() = launchSafely(R.string.salary_plan_load_failed) {
+        planLock.withLock { reload() }
     }
 
-    fun load() {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
-            try {
-                loadPlan()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Loading the salary plan failed", e)
-                _state.update { it.copy(isLoading = false, messageRes = R.string.salary_plan_load_failed) }
+    private suspend fun reload() {
+        val plan = loadSalaryPlan()
+        val offers = offersFor(plan)
+        val canCopy = !plan.isCustomized &&
+            salaryPlanRepository.latestPlannedPeriodBefore(plan.period.start) != null
+        _state.update { it.copy(isLoading = false, plan = plan, budgetOffers = offers, canCopyLastPlan = canCopy) }
+    }
+
+    private suspend fun offersFor(plan: SalaryPlan): List<BudgetOffer> {
+        val categoryIds = plan.reserves.map { it.key.categoryId }.toSet()
+        val budgets = categoryIds.mapNotNull { id ->
+            budgetRepository.budgetFor(id, plan.period.start, plan.period.end)?.let { id to it.amount }
+        }.toMap()
+        return budgetOffers(categoryIds, plan.categoryMedians, budgets)
+    }
+
+    // ── Changing the plan ──────────────────────────────────────────────────
+
+    /** Sets a row's amount; also adds back a cost that was left out. */
+    fun setAmount(key: SubcategoryKey, amount: Double) = change(R.string.salary_plan_saved) { plan ->
+        val start = plan.period.start
+        salaryPlanRepository.savePlan(start, SalaryPlanRows.withAmount(plan.reserves, key, amount))
+        updateSkipped { SkippedReserves.remove(it, start.time, key) }
+    }
+
+    /** × on a row: leave it out for this salary only; the next salary suggests it again. */
+    fun skip(key: SubcategoryKey) = change(R.string.salary_plan_skipped) { plan ->
+        updateSkipped { SkippedReserves.add(it, plan.period.start.time, key) }
+    }
+
+    /** Back to the suggested plan: drops this salary's own amounts and skips. */
+    fun reset() = change(R.string.salary_plan_reset_done) { plan ->
+        salaryPlanRepository.savePlan(plan.period.start, emptyList())
+        updateSkipped { emptySet() }
+    }
+
+    fun copyLastPlan() = change(R.string.salary_plan_saved) { plan ->
+        salaryPlanRepository.latestPlannedPeriodBefore(plan.period.start)?.let { lastStart ->
+            val last = salaryPlanRepository.getPlan(lastStart)
+                .map { PlannedReserve(SubcategoryKey.of(it.categoryId, it.subCategoryName), it.amount) }
+            salaryPlanRepository.savePlan(plan.period.start, last)
+        }
+    }
+
+    private suspend fun updateSkipped(transform: (Set<String>) -> Set<String>) =
+        userPreferences.setSalaryPlanSkipped(transform(userPreferences.salaryPlanSkipped.first()))
+
+    private fun change(@StringRes doneMessage: Int, action: suspend (SalaryPlan) -> Unit) =
+        launchSafely(R.string.salary_plan_save_failed) {
+            planLock.withLock {
+                val plan = _state.value.plan ?: return@withLock
+                action(plan)
+                reload()
+                _state.update { it.copy(messageRes = doneMessage) }
             }
         }
-    }
-
-    // Heavy work (all transactions, three periods) runs off the main thread so the screen stays smooth.
-    private suspend fun loadPlan() = withContext(Dispatchers.Default) {
-        val mode = userPreferences.monthMode.first()
-        val current = periodCalculator.getBounds(HistoryPeriod.MONTH, Date(), mode)
-        period = current
-        skipped = SkippedReserves.forPeriod(userPreferences.salaryPlanSkipped.first(), current.start.time)
-
-        val categories = categoryRepository.getAllCategoriesSnapshot()
-        // Loan and Dept are planned in Loans and Debts, not here.
-        excludedCategoryIds = categories.filter { it.isLoan() || it.isDept() }.map { it.id }.toSet()
-        val splitsByTxn = transactionRepository.getAllSplitsSnapshot().groupBy { it.transactionId }
-        val history = completePeriodTotals(current, mode, splitsByTxn)
-        suggestions = ReserveSuggestionCalculator.suggest(history)
-        categoryMedians = ReserveSuggestionCalculator.categoryMedians(history)
-        spentThisPeriod = expenseBySubcategory(
-            transactionRepository.getTransactionsBetweenDatesSnapshot(current.start, current.end),
-            splitsByTxn,
-            excludedCategoryIds
-        )
-        savedPlan = salaryPlanRepository.getPlan(current.start)
-            .map { PlannedReserve(SubcategoryKey.of(it.categoryId, it.subCategoryName), it.amount) }
-
-        val available = balanceCalculator.getAvailableBalance(AccountType.CASH) +
-            balanceCalculator.getAvailableBalance(AccountType.BANK)
-        val canCopy = savedPlan.isEmpty() && salaryPlanRepository.latestPlannedPeriodBefore(current.start) != null
-        val income = balanceCalculator.buildMonthFinancialSummary(current.start, current.end).periodIncome
-        val commitments = SalaryPlanCalculator.commitmentsDue(
-            recurringRepository.getActiveRecurringTransactions().first(),
-            current.end
-        )
-
-        _state.update {
-            SalaryPlanUiState(
-                isLoading = false,
-                periodStart = current.start,
-                periodEnd = current.end,
-                isEditing = savedPlan.isEmpty(),
-                hasEnoughHistory = suggestions.hasEnoughHistory,
-                candidates = planCandidates(suggestions, savedPlan, spentThisPeriod, skipped),
-                income = income,
-                summary = SalaryPlanCalculator.summarize(
-                    savedPlan, spentThisPeriod, available, commitments.sumOf { c -> c.amount }
-                ),
-                commitments = commitments,
-                available = available,
-                categoryNames = categories.associate { c -> c.id to c.name },
-                categoryIcons = categories.associate { c -> c.id to c.icon },
-                budgetOffers = offersFor(savedPlan, current),
-                canCopyLastPlan = canCopy
-            )
-        }
-    }
-
-    /**
-     * Spending per subcategory in each of the last complete periods, oldest first. A period only
-     * counts when the user's records started before it, so a half-recorded first month does not
-     * pull the suggestions down.
-     */
-    private suspend fun completePeriodTotals(
-        current: PeriodBounds,
-        mode: com.mousa.mizani.data.preferences.MonthMode,
-        splitsByTxn: Map<Long, List<TransactionSplit>>
-    ): List<Map<SubcategoryKey, Double>> {
-        val all = transactionRepository.getAllTransactionsSnapshot()
-        val firstRecord = all.minOfOrNull { it.date }?.let { DateUtils.getStartOfDay(it) } ?: return emptyList()
-        val totals = mutableListOf<Map<SubcategoryKey, Double>>()
-        var cursor = current
-        repeat(ReserveSuggestionCalculator.PERIODS_NEEDED) {
-            val previous = periodCalculator.getBounds(HistoryPeriod.MONTH, dayBefore(cursor.start), mode)
-            if (previous.start.before(firstRecord)) return totals.reversed()
-            val txns: List<Transaction> = all.filter { !it.date.before(previous.start) && !it.date.after(previous.end) }
-            totals += expenseBySubcategory(txns, splitsByTxn, excludedCategoryIds)
-            cursor = previous
-        }
-        return totals.reversed()
-    }
-
-    private suspend fun offersFor(plan: List<PlannedReserve>, bounds: PeriodBounds): List<BudgetOffer> {
-        val budgets = budgetRepository.getBudgetsInPeriod(bounds.start, bounds.end).first()
-            .associate { it.categoryId to it.amount }
-        return budgetOffers(plan.map { it.key.categoryId }.toSet(), categoryMedians, budgets)
-    }
-
-    // ── Editing ────────────────────────────────────────────────────────────
-
-    fun startEditing() = _state.update {
-        it.copy(isEditing = true, candidates = planCandidates(suggestions, savedPlan, spentThisPeriod, skipped))
-    }
-
-    fun cancelEditing() = _state.update {
-        if (savedPlan.isEmpty()) it else it.copy(isEditing = false)
-    }
-
-    fun toggle(key: SubcategoryKey) = updateCandidate(key) { it.copy(checked = !it.checked) }
-
-    fun setAmount(key: SubcategoryKey, text: String) {
-        val clean = text.filter { it.isDigit() || it == '.' || it == ',' }.take(MAX_AMOUNT_CHARS)
-        updateCandidate(key) { it.copy(amountText = clean, checked = parseReserveAmount(clean) != null) }
-    }
-
-    private fun updateCandidate(key: SubcategoryKey, change: (PlanCandidate) -> PlanCandidate) =
-        _state.update { s -> s.copy(candidates = s.candidates.map { if (it.key == key) change(it) else it }) }
-
-    fun copyLastPlan() {
-        val current = period ?: return
-        viewModelScope.launch {
-            try {
-                val lastStart = salaryPlanRepository.latestPlannedPeriodBefore(current.start) ?: return@launch
-                val last = salaryPlanRepository.getPlan(lastStart)
-                    .map { PlannedReserve(SubcategoryKey.of(it.categoryId, it.subCategoryName), it.amount) }
-                _state.update {
-                    it.copy(isEditing = true, candidates = planCandidates(suggestions, last, spentThisPeriod, skipped))
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Copying the last plan failed", e)
-                _state.update { it.copy(messageRes = R.string.salary_plan_load_failed) }
-            }
-        }
-    }
-
-    fun save() = persist(
-        _state.value.candidates
-            .filter { it.checked }
-            .mapNotNull { c -> parseReserveAmount(c.amountText)?.let { PlannedReserve(c.key, it) } },
-        R.string.salary_plan_saved
-    )
-
-    fun removePlan() = persist(emptyList(), R.string.salary_plan_removed)
-
-    /**
-     * × on a row: leave it out for this salary only. A saved reserve is removed from the plan;
-     * the next salary period suggests it again.
-     */
-    fun skip(key: SubcategoryKey) {
-        val current = period ?: return
-        skipped = skipped + key
-        _state.update { s -> s.copy(candidates = s.candidates.filterNot { it.key == key }) }
-        viewModelScope.launch {
-            try {
-                val stored = userPreferences.salaryPlanSkipped.first()
-                userPreferences.setSalaryPlanSkipped(SkippedReserves.add(stored, current.start.time, key))
-                if (savedPlan.any { it.key == key }) {
-                    salaryPlanRepository.savePlan(current.start, savedPlan.filterNot { it.key == key })
-                    loadPlan()
-                }
-                _state.update { it.copy(messageRes = R.string.salary_plan_skipped) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Skipping a salary plan row failed", e)
-                _state.update { it.copy(messageRes = R.string.salary_plan_save_failed) }
-            }
-        }
-    }
-
-    private fun persist(plan: List<PlannedReserve>, successMessage: Int) {
-        val current = period ?: return
-        viewModelScope.launch {
-            try {
-                salaryPlanRepository.savePlan(current.start, plan)
-                loadPlan()
-                _state.update { it.copy(messageRes = successMessage) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Saving the salary plan failed", e)
-                _state.update { it.copy(messageRes = R.string.salary_plan_save_failed) }
-            }
-        }
-    }
 
     // ── Category budgets (separate feature; only changed when the user taps Set) ──
 
-    fun applyBudget(offer: BudgetOffer) {
-        val current = period ?: return
-        viewModelScope.launch {
-            try {
-                budgetRepository.upsertBudget(offer.categoryId, offer.median, current.start, current.end)
-                _state.update {
-                    it.copy(
-                        budgetOffers = it.budgetOffers.filterNot { o -> o.categoryId == offer.categoryId },
-                        messageRes = R.string.salary_plan_budget_updated
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Updating the category budget failed", e)
-                _state.update { it.copy(messageRes = R.string.salary_plan_save_failed) }
-            }
-        }
+    fun applyBudget(offer: BudgetOffer) = change(R.string.salary_plan_budget_updated) { plan ->
+        budgetRepository.upsertBudget(offer.categoryId, offer.median, plan.period.start, plan.period.end)
     }
 
     fun messageShown() = _state.update { it.copy(messageRes = null) }
 
-    private fun dayBefore(date: Date): Date = Calendar.getInstance().apply {
-        time = DateUtils.getStartOfDay(date)
-        add(Calendar.DAY_OF_MONTH, -1)
-    }.time
+    private fun launchSafely(@StringRes failedMessage: Int, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Salary plan action failed", e)
+                _state.update { it.copy(isLoading = false, messageRes = failedMessage) }
+            }
+        }
+    }
 
     private companion object {
         const val TAG = "SalaryPlanViewModel"
-        const val MAX_AMOUNT_CHARS = 10
     }
 }

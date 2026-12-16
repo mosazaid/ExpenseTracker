@@ -50,11 +50,12 @@ enum class CategoriesScreenTab {
 @Composable
 fun CategoriesScreen(
     navController: NavController,
+    initialTab: CategoriesScreenTab = CategoriesScreenTab.CATEGORIES,
     viewModel: CategoryViewModel = hiltViewModel(),
     budgetViewModel: BudgetViewModel = hiltViewModel()
 ) {
     val coroutineScope = rememberCoroutineScope()
-    var currentTab by remember { mutableStateOf(CategoriesScreenTab.CATEGORIES) }
+    var currentTab by remember { mutableStateOf(initialTab) }
     var selectedType by remember { mutableStateOf(TransactionType.EXPENSE) }
 
     val categoryFlow = viewModel.getCategoriesByTypeSortedByUsage(selectedType)

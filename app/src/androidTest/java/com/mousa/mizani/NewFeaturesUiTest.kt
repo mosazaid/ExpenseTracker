@@ -8,7 +8,7 @@ import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.domain.calculator.CategoryBudgetProgress
-import com.mousa.mizani.presentation.feature.statistics.components.CategoryBudgetsCard
+import com.mousa.mizani.presentation.feature.overview.components.PlanAndBudgetsCard
 import com.mousa.mizani.presentation.feature.statistics.components.CategoryRow
 import com.mousa.mizani.presentation.feature.overview.components.FinancialHealthScoreCard
 import com.mousa.mizani.presentation.feature.overview.components.FinancialInsightsCard
@@ -85,47 +85,56 @@ class NewFeaturesUiTest {
         composeTestRule.onNodeWithText("50%").assertIsDisplayed()
     }
 
-    @Test
-    fun testCategoryBudgetsCard_rendersEmptyState() {
+    private val dining = Category(
+        id = 5L,
+        name = "Dining Out",
+        icon = "Restaurant",
+        color = "#FF9800",
+        type = TransactionType.EXPENSE
+    )
+
+    private fun showPlanAndBudgets(budgets: List<CategoryBudgetProgress>) {
         composeTestRule.setContent {
             MizaniTheme {
-                CategoryBudgetsCard(
-                    budgetProgressMap = emptyMap(),
-                    categoryMap = emptyMap(),
-                    onManageBudgets = {}
+                PlanAndBudgetsCard(
+                    plan = null,
+                    budgets = budgets,
+                    categoryMap = mapOf(5L to dining, 6L to dining.copy(id = 6L, name = "Groceries")),
+                    onOpenPlan = {},
+                    onOpenBudgets = {}
                 )
             }
         }
-
-        composeTestRule.onNodeWithText("Category Budgets").assertIsDisplayed()
-        composeTestRule.onNodeWithText("No category budgets set").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Set Up Budgets").assertIsDisplayed()
     }
 
     @Test
-    fun testCategoryBudgetsCard_rendersActiveBudgets() {
-        val cat = Category(
-            id = 5L,
-            name = "Dining Out",
-            icon = "Restaurant",
-            color = "#FF9800",
-            type = TransactionType.EXPENSE
+    fun testPlanAndBudgetsCard_offersABudgetWhenThereIsNone() {
+        showPlanAndBudgets(emptyList())
+
+        composeTestRule.onNodeWithText("Plan and budgets").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Set a category budget").assertIsDisplayed()
+    }
+
+    @Test
+    fun testPlanAndBudgetsCard_hidesViewAllForASingleBudget() {
+        showPlanAndBudgets(listOf(CategoryBudgetProgress(categoryId = 5L, limit = 200.0, spent = 160.0)))
+
+        composeTestRule.onNodeWithText("Dining Out", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("View all budgets", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun testPlanAndBudgetsCard_showsTheBudgetClosestToItsLimitAndViewAll() {
+        showPlanAndBudgets(
+            listOf(
+                CategoryBudgetProgress(categoryId = 6L, limit = 200.0, spent = 20.0),
+                CategoryBudgetProgress(categoryId = 5L, limit = 200.0, spent = 160.0)
+            )
         )
-        val progress = CategoryBudgetProgress(categoryId = 5L, limit = 200.0, spent = 160.0)
 
-        composeTestRule.setContent {
-            MizaniTheme {
-                CategoryBudgetsCard(
-                    budgetProgressMap = mapOf(5L to progress),
-                    categoryMap = mapOf(5L to cat),
-                    onManageBudgets = {}
-                )
-            }
-        }
-
-        composeTestRule.onNodeWithText("Category Budgets").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Dining Out").assertIsDisplayed()
-        composeTestRule.onNodeWithText("80%").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Dining Out", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Groceries", substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("View all budgets (2)").assertIsDisplayed()
     }
 
     @Test

@@ -3,6 +3,7 @@
 import com.mousa.mizani.data.database.entities.Budget
 import com.mousa.mizani.domain.repository.IBudgetRepository
 import com.mousa.mizani.domain.repository.ITransactionRepository
+import com.mousa.mizani.domain.repository.budgetFor
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,6 +21,10 @@ data class CategoryBudgetProgress(
     val isNearLimit: Boolean get() = !isOverBudget && spent >= limit * 0.9
 }
 
+/** The budget nearest to, or furthest past, its limit; null when no limit is set. */
+fun closestToLimit(budgets: Collection<CategoryBudgetProgress>): CategoryBudgetProgress? =
+    budgets.filter { it.limit > 0 }.maxByOrNull { it.spent / it.limit }
+
 @Singleton
 class BudgetProgressCalculator @Inject constructor(
     private val budgetRepository: IBudgetRepository,
@@ -31,8 +36,7 @@ class BudgetProgressCalculator @Inject constructor(
         periodStart: Date,
         periodEnd: Date
     ): CategoryBudgetProgress? {
-        val budget = budgetRepository.getBudgetForCategoryInPeriod(categoryId, periodStart, periodEnd)
-            ?: budgetRepository.getLatestBudgetForCategory(categoryId)
+        val budget = budgetRepository.budgetFor(categoryId, periodStart, periodEnd)
             ?: return null
         val spent = transactionRepository.getTotalAmountByCategoryAndDateRange(
             categoryId,

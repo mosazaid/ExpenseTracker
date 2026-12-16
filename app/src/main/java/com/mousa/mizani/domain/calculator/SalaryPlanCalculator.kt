@@ -1,12 +1,10 @@
 package com.mousa.mizani.domain.calculator
 
-import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionSplit
 import com.mousa.mizani.data.database.entities.TransactionType
 import kotlin.math.ceil
 import kotlin.math.max
-import java.util.Date
 
 /**
  * A subcategory inside its category. Names are stored as typed (English for built-ins), so two
@@ -132,75 +130,51 @@ object ReserveSuggestionCalculator {
 
 data class PlannedReserve(val key: SubcategoryKey, val amount: Double)
 
+/** Below the smallest coin shown (0.001): a leftover of adding decimals, not money. */
+private const val ROUNDING_TOLERANCE = 0.0005
+
 data class ReserveProgress(
     val key: SubcategoryKey,
     val reserved: Double,
-    val spent: Double,
-    val remaining: Double
+    val spent: Double
 ) {
-    val isOverspent: Boolean get() = spent > reserved
+    /** Money still needed for this row; overspending leaves nothing to keep, never a negative. */
+    val remaining: Double get() = max(0.0, reserved - spent)
+
+    /** Plan minus actual: positive is left, negative is over the plan. */
+    val difference: Double get() = reserved - spent
+    val isOverspent: Boolean get() = spent > reserved + ROUNDING_TOLERANCE
 }
 
 data class SalaryPlanSummary(
     val rows: List<ReserveProgress>,
-    val totalReserved: Double,
-    val stillReserved: Double,
-    val available: Double,
-    val trulyFree: Double,
-    val shortfall: Double,
-    /** Recurring expenses still due this period; planned in Recurring, shown locked in the plan. */
-    val commitmentsDue: Double = 0.0
-)
+    /** Loans and recurring expenses; shown in the plan, changed in Loans and Recurring. */
+    val fixedCosts: List<FixedCost>,
+    val available: Double
+) {
+    val totalPlanned: Double get() = rows.sumOf { it.reserved } + fixedCosts.sumOf { it.planned }
+    val stillReserved: Double get() = rows.sumOf { it.remaining } + fixedCosts.sumOf { it.remaining }
 
-/** A recurring expense still owed this period ([occurrences] times, [amount] in total). */
-data class Commitment(
-    val recurringId: Long,
-    val description: String,
-    val categoryId: Long?,
-    val amount: Double,
-    val occurrences: Int
-)
+    /** What is left of the balance once everything planned is paid; negative when it falls short. */
+    val free: Double get() = available - stillReserved
+    val overspentCount: Int get() = rows.count { it.isOverspent }
+    val isEmpty: Boolean get() = rows.isEmpty() && fixedCosts.isEmpty()
+}
 
 /** Reserves are labels on the user's money, not separate balances (ADR-003). */
 object SalaryPlanCalculator {
-    /** Truly free money per day left (today included); 0 when nothing is free. */
-    fun freePerDay(trulyFree: Double, daysLeft: Int): Double =
-        if (trulyFree <= 0.0) 0.0 else trulyFree / max(1, daysLeft)
+    /** Free money per day left (today included); 0 when nothing is free. */
+    fun freePerDay(free: Double, daysLeft: Int): Double =
+        if (free <= 0.0) 0.0 else free / max(1, daysLeft)
 
     fun summarize(
         reserves: List<PlannedReserve>,
         spentThisPeriod: Map<SubcategoryKey, Double>,
         available: Double,
-        commitmentsDue: Double = 0.0
-    ): SalaryPlanSummary {
-        val rows = reserves.map { reserve ->
-            val spent = spentThisPeriod[reserve.key] ?: 0.0
-            ReserveProgress(reserve.key, reserve.amount, spent, max(0.0, reserve.amount - spent))
-        }
-        val stillReserved = rows.sumOf { it.remaining }
-        val trulyFree = available - stillReserved - commitmentsDue
-        return SalaryPlanSummary(
-            rows = rows,
-            totalReserved = rows.sumOf { it.reserved },
-            stillReserved = stillReserved,
-            available = available,
-            trulyFree = trulyFree,
-            shortfall = max(0.0, -trulyFree),
-            commitmentsDue = commitmentsDue
-        )
-    }
-
-    /**
-     * Active recurring expenses still owed by [periodEnd]. A paid item has moved its due date past
-     * the period, so it is not listed; an overdue one is, with every missed occurrence.
-     */
-    fun commitmentsDue(recurring: List<RecurringTransaction>, periodEnd: Date): List<Commitment> =
-        recurring
-            .filter { it.isActive && it.type == TransactionType.EXPENSE }
-            .mapNotNull { item ->
-                val count = item.dueOccurrences(periodEnd).size
-                if (count == 0) null
-                else Commitment(item.id, item.description, item.categoryId, item.amount * count, count)
-            }
-            .sortedByDescending { it.amount }
+        fixedCosts: List<FixedCost> = emptyList()
+    ): SalaryPlanSummary = SalaryPlanSummary(
+        rows = reserves.map { ReserveProgress(it.key, it.amount, spentThisPeriod[it.key] ?: 0.0) },
+        fixedCosts = fixedCosts,
+        available = available
+    )
 }
