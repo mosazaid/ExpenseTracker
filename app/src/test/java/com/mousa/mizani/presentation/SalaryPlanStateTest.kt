@@ -108,4 +108,15 @@ class SalaryPlanStateTest {
         assertEquals(65.0, groups[0].difference, 0.0001)
         assertEquals(-13.3, groups[1].difference, 0.0001)
     }
+
+    @Test
+    fun `a category's general amount comes after its subcategories`() {
+        val general = SubcategoryKey.categoryWide(1L)
+        val rows = listOf(
+            ReserveProgress(general, reserved = 40.0, spent = 0.0),
+            ReserveProgress(groceries, reserved = 100.0, spent = 30.0)
+        )
+
+        assertEquals(listOf(groceries, general), groupReservesByCategory(rows).single().items.map { it.key })
+    }
 }

@@ -60,7 +60,7 @@ fun SalaryPlanScreen(
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    var editing by remember { mutableStateOf<ReserveProgress?>(null) }
+    var editing by remember { mutableStateOf<PlanEdit?>(null) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.load()
@@ -73,11 +73,17 @@ fun SalaryPlanScreen(
         }
     }
 
-    editing?.let { row ->
-        AmountDialog(
-            row = row,
-            usual = state.usualAmount(row.key),
-            onSave = { viewModel.setAmount(row.key, it); editing = null },
+    editing?.let { edit ->
+        PlanEditDialog(
+            edit = edit,
+            state = state,
+            onSave = { amount ->
+                when (edit) {
+                    is PlanEdit.Row -> viewModel.setAmount(edit.row.key, amount)
+                    is PlanEdit.Category -> viewModel.setCategoryTotal(edit.categoryId, amount)
+                }
+                editing = null
+            },
             onDismiss = { editing = null }
         )
     }
@@ -105,17 +111,21 @@ fun SalaryPlanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            val openFixed: (FixedCostKind) -> Unit = { kind ->
+                if (kind == FixedCostKind.LOAN) navController.navigate(Loans) else navController.navigate(Recurring)
+            }
             item(key = "period") { PeriodHeader(plan) }
+            if (!plan.suggestions.hasEnoughHistory) {
+                // Too little history to plan from: say when the plan comes; loans already count.
+                item(key = "empty") { EmptyPlanCard(plan.suggestions.periodsUsed) }
+                if (plan.summary.fixedCosts.isNotEmpty()) {
+                    item(key = "fixed") { FixedCostsCard(plan.summary.fixedCosts, openFixed) }
+                }
+                return@LazyColumn
+            }
             item(key = "free") { FreeCard(plan) }
             item(key = "income") { IncomeVsPlanCard(IncomeVsPlan.of(plan.income, plan.summary.totalPlanned)) }
-            planRows(
-                state = state,
-                onOpenFixed = { kind ->
-                    if (kind == FixedCostKind.LOAN) navController.navigate(Loans) else navController.navigate(Recurring)
-                },
-                onEdit = { editing = it },
-                viewModel = viewModel
-            )
+            planRows(state = state, onOpenFixed = openFixed, onEdit = { editing = it }, viewModel = viewModel)
             planActions(state, viewModel)
         }
     }
@@ -124,15 +134,13 @@ fun SalaryPlanScreen(
 private fun LazyListScope.planRows(
     state: SalaryPlanUiState,
     onOpenFixed: (FixedCostKind) -> Unit,
-    onEdit: (ReserveProgress) -> Unit,
+    onEdit: (PlanEdit) -> Unit,
     viewModel: SalaryPlanViewModel
 ) {
     val plan = state.plan ?: return
     item(key = "intro") {
         Text(
-            text = stringResource(
-                if (plan.suggestions.hasEnoughHistory) R.string.salary_plan_intro else R.string.salary_plan_no_history
-            ),
+            text = stringResource(R.string.salary_plan_intro, plan.suggestions.periodsUsed),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -145,8 +153,10 @@ private fun LazyListScope.planRows(
             group = group,
             icon = state.categoryIcons[group.categoryId].orEmpty(),
             categoryName = state.categoryNames[group.categoryId],
-            onEdit = onEdit,
-            onSkip = { viewModel.skip(it) }
+            onEdit = { onEdit(PlanEdit.Row(it)) },
+            onSkip = { viewModel.skip(it) },
+            onEditCategory = { onEdit(PlanEdit.Category(group.categoryId)) },
+            onRemoveCategory = { viewModel.removeCategory(group.categoryId) }
         )
     }
     if (state.notPlanned.isNotEmpty()) {
@@ -155,7 +165,7 @@ private fun LazyListScope.planRows(
                 items = state.notPlanned,
                 icons = state.categoryIcons,
                 categoryNames = state.categoryNames,
-                onAdd = { viewModel.setAmount(it.key, it.amount) }
+                onAdd = { viewModel.addBack(it.key, it.amount) }
             )
         }
     }
@@ -189,18 +199,41 @@ private fun PeriodHeader(plan: SalaryPlan) {
     )
 }
 
+/** What the amount dialog edits: one row, or a category's total. */
+internal sealed interface PlanEdit {
+    data class Row(val row: ReserveProgress) : PlanEdit
+    data class Category(val categoryId: Long) : PlanEdit
+}
+
+/** Below the smallest coin shown (0.001). */
+private const val AMOUNT_TOLERANCE = 0.0005
+
 @Composable
-private fun AmountDialog(
-    row: ReserveProgress,
-    usual: Double?,
+private fun PlanEditDialog(
+    edit: PlanEdit,
+    state: SalaryPlanUiState,
     onSave: (Double) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var text by remember(row.key) { mutableStateOf(formatAmountInput(row.reserved)) }
-    val amount = parseReserveAmount(text)
+    val group = (edit as? PlanEdit.Category)?.let { e -> state.groups.find { it.categoryId == e.categoryId } }
+    val initial = when (edit) {
+        is PlanEdit.Row -> edit.row.reserved
+        is PlanEdit.Category -> group?.total ?: 0.0
+    }
+    val minimum = (edit as? PlanEdit.Category)?.let { state.subcategoryTotal(it.categoryId) } ?: 0.0
+    val usual = (edit as? PlanEdit.Row)?.let { state.usualAmount(it.row.key) }
+    var text by remember(edit) { mutableStateOf(formatAmountInput(initial)) }
+    val amount = parseReserveAmount(text)?.takeIf { it >= minimum - AMOUNT_TOLERANCE }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(localizedCategoryName(row.key.name)) },
+        title = {
+            Text(
+                when (edit) {
+                    is PlanEdit.Row -> rowName(edit.row.key)
+                    is PlanEdit.Category -> localizedCategoryName(state.categoryNames[edit.categoryId])
+                }
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -208,17 +241,25 @@ private fun AmountDialog(
                     onValueChange = { input ->
                         text = input.filter { it.isDigit() || it == '.' || it == ',' }.take(MAX_AMOUNT_CHARS)
                     },
-                    label = { Text(stringResource(R.string.salary_plan_amount_label)) },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (edit is PlanEdit.Category) R.string.salary_plan_category_amount_label
+                                else R.string.salary_plan_amount_label
+                            )
+                        )
+                    },
                     singleLine = true,
                     isError = amount == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (minimum > 0.0) {
+                    DialogNote(stringResource(R.string.salary_plan_category_min, CurrencyUtils.formatCurrency(minimum)))
+                }
                 usual?.let {
-                    Text(
-                        stringResource(R.string.salary_plan_suggested, CurrencyUtils.formatCurrency(it)),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    DialogNote(stringResource(R.string.salary_plan_suggested, CurrencyUtils.formatCurrency(it)))
+                    DialogNote(stringResource(R.string.salary_plan_suggested_how))
                 }
             }
         },
@@ -231,4 +272,9 @@ private fun AmountDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.salary_plan_cancel)) }
         }
     )
+}
+
+@Composable
+private fun DialogNote(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

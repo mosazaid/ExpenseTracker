@@ -68,7 +68,10 @@ fun PlanAndBudgetsCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            plan?.let { PlanFigures(it) }
+            plan?.let {
+                if (it.suggestions.hasEnoughHistory) PlanFigures(it)
+                else SmallText(stringResource(R.string.plan_card_waiting, it.suggestions.periodsUsed.coerceAtMost(3)))
+            }
         }
         HorizontalDivider(Modifier.padding(horizontal = 16.dp))
         BudgetPart(budgets, categoryMap, onOpenBudgets)

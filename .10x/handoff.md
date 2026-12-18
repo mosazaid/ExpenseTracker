@@ -1,3 +1,17 @@
+# Handoff (2026-12-18): Salary Plan round 3, new guide, review plan
+
+- Built, not committed:
+  - ADR-007: suggestions from up to 5 months using a typical month; own amounts; category general amount ("Any subcategory") and category removal; budget offers without irregular costs or "Other".
+  - An empty state when there are fewer than 3 months.
+  - The guide rewritten as 9 short pages, in English and Arabic.
+- Checks: 478 unit tests pass; `assembleDebug` succeeds. Installed with `adb install -r -t`.
+- Checked on the phone by screenshots only, with no data changed:
+  - The plan shows the 4 earlier-skipped subcategories folded into "Any subcategory" rows.
+  - The guide's page 3.
+- Not tried on the phone: saving an amount, × and Add, and the Arabic layout.
+- Waiting on the user: `specs/2026-12-18-app-review-plan.md`, which covers the Add screen, gamification and the app review. No code for it until approved.
+- Never run `connectedAndroidTest` on the user's phone.
+
 # Handoff (2026-12-16): Salary Plan redesign built and on the phone
 
 - Built: ADR-006 and `decisions/sde/salary-plan-and-stats.md` ("Redesign"). Not committed. 465 unit tests pass.

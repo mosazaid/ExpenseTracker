@@ -2,8 +2,7 @@
 <resources>
     <string name="more_item_salary_plan">Salary Plan</string>
     <string name="salary_plan_title">Salary Plan</string>
-    <string name="salary_plan_intro">What you pay every month, ready for this salary. Tap a cost to change its amount, or × to leave it out until next salary.</string>
-    <string name="salary_plan_no_history">Your monthly costs appear here after 3 full salary periods. Loans and recurring expenses show right away.</string>
+    <string name="salary_plan_intro">Your usual month, worked out from your last %1$d months. Tap any amount to set your own, or × to leave a cost out of this salary.</string>
     <string name="salary_plan_free">Free after everything reserved</string>
     <string name="salary_plan_free_per_day">About %1$s a day until your next salary</string>
     <string name="salary_plan_short">Your balance can\'t cover everything still reserved.</string>
@@ -41,6 +40,16 @@
     <string name="salary_plan_save_failed">Couldn\'t save the plan. Try again.</string>
     <string name="salary_plan_skip">Leave out of this salary</string>
     <string name="salary_plan_skipped">Left out of this salary. It comes back next salary.</string>
+    <string name="salary_plan_general">Any subcategory</string>
+    <string name="salary_plan_category_amount_label">Amount for this category</string>
+    <string name="salary_plan_category_min">At least %1$s, what its subcategories hold</string>
+    <string name="salary_plan_remove_category">Leave this category out of this salary</string>
+    <string name="salary_plan_suggested_how">Your usual month: unusual months are set aside, and recent months count more.</string>
+    <string name="salary_plan_moved_to_general">Its amount stays in the category, under Any subcategory.</string>
+    <string name="salary_plan_empty_title">Your plan is on its way</string>
+    <string name="salary_plan_empty_body">Mizani builds your Salary Plan from what you really spend each month. Keep recording your expenses: after 3 full salary periods you\'ll see how much to set aside for each regular cost, what\'s still free to spend, and how each category is going.</string>
+    <string name="salary_plan_empty_progress">%1$d of %2$d months recorded</string>
+    <string name="plan_card_waiting">Ready after 3 full months: %1$d of 3 so far</string>
     <string name="plan_card_title">Plan and budgets</string>
     <string name="plan_card_reserved">%1$s still reserved</string>
     <plurals name="plan_card_over">

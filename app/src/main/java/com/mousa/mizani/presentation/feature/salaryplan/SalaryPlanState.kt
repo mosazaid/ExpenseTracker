@@ -34,6 +34,10 @@ data class SalaryPlanUiState(
 
     /** The app's usual amount for [key], when it has one. */
     fun usualAmount(key: SubcategoryKey): Double? = plan?.suggestions?.items?.find { it.key == key }?.amount
+
+    /** What [categoryId]'s subcategories hold; its total may not go below this. */
+    fun subcategoryTotal(categoryId: Long): Double =
+        plan?.let { SalaryPlanRows.subcategoryTotal(it.reserves, categoryId) } ?: 0.0
 }
 
 /** A positive amount, accepting "," as the decimal mark; null for anything else. */
@@ -116,7 +120,8 @@ fun groupReservesByCategory(rows: List<ReserveProgress>): List<ReserveGroup> =
         .map { (id, items) ->
             ReserveGroup(
                 categoryId = id,
-                items = items,
+                // The general amount comes last: it holds what the subcategories above do not.
+                items = items.sortedBy { it.key.isCategoryWide },
                 total = items.sumOf { it.reserved },
                 spent = items.sumOf { it.spent }
             )

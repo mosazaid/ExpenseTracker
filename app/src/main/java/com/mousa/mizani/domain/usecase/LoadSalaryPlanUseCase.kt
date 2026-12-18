@@ -41,7 +41,8 @@ data class SalaryPlan(
     val period: PeriodBounds,
     val daysLeft: Int,
     val suggestions: ReserveSuggestions,
-    val categoryMedians: Map<Long, Double>,
+    /** A budget per category from its regular costs (ADR-007). */
+    val budgetAmounts: Map<Long, Double>,
     val reserves: List<PlannedReserve>,
     /** The user changed this salary's amounts; false while the suggested plan is used. */
     val isCustomized: Boolean,
@@ -97,7 +98,7 @@ class LoadSalaryPlanUseCase @Inject constructor(
             period = period,
             daysLeft = (TimeUnit.MILLISECONDS.toDays(period.end.time - now.time) + 1).toInt().coerceAtLeast(1),
             suggestions = suggestions,
-            categoryMedians = ReserveSuggestionCalculator.categoryMedians(history),
+            budgetAmounts = ReserveSuggestionCalculator.budgetAmounts(suggestions),
             reserves = reserves,
             isCustomized = saved.isNotEmpty() || skipped.isNotEmpty(),
             summary = SalaryPlanCalculator.summarize(
@@ -123,7 +124,7 @@ class LoadSalaryPlanUseCase @Inject constructor(
         val firstRecord = all.minOfOrNull { it.date }?.let { DateUtils.getStartOfDay(it) } ?: return emptyList()
         val totals = mutableListOf<Map<SubcategoryKey, Double>>()
         var cursor = current
-        repeat(ReserveSuggestionCalculator.PERIODS_NEEDED) {
+        repeat(ReserveSuggestionCalculator.MAX_PERIODS) {
             val previous = periodCalculator.getBounds(HistoryPeriod.MONTH, dayBefore(cursor.start), mode)
             if (previous.start.before(firstRecord)) return totals.reversed()
             val txns: List<Transaction> = all.filter { !it.date.before(previous.start) && !it.date.after(previous.end) }

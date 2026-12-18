@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.filled.FlightTakeoff
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -20,6 +19,8 @@ import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Receipt
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.*
@@ -58,119 +59,26 @@ fun OnboardingScreen(
     val haptic = LocalHapticFeedback.current
     val coroutineScope = rememberCoroutineScope()
 
+    // One page per area of the app, in the order a new user meets them.
     val pages = listOf(
-        // 1. Accounts & Safe Vaults
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_1,
-            descRes = R.string.onboarding_desc_1,
-            tagRes = R.string.onboarding_tag_1,
-            icon = Icons.Outlined.AccountBalanceWallet,
-            iconColor = MaterialTheme.colorScheme.primary,
-            highlights = listOf(
-                R.string.onboarding_h1_1,
-                R.string.onboarding_h1_2,
-                R.string.onboarding_h1_3
-            ),
-            proTipRes = R.string.onboarding_tip_1
-        ),
-        // 2. Proactive Financial Insights & Pacing
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_2,
-            descRes = R.string.onboarding_desc_2,
-            tagRes = R.string.onboarding_tag_2,
-            icon = Icons.Outlined.Insights,
-            iconColor = MaterialTheme.colorScheme.secondary,
-            highlights = listOf(
-                R.string.onboarding_h2_1,
-                R.string.onboarding_h2_2,
-                R.string.onboarding_h2_3
-            ),
-            proTipRes = R.string.onboarding_tip_2
-        ),
-        // 3. Deep Comparisons & Analytics
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_4,
-            descRes = R.string.onboarding_desc_4,
-            tagRes = R.string.onboarding_tag_3,
-            icon = Icons.Outlined.BarChart,
-            iconColor = MaterialTheme.colorScheme.tertiary,
-            highlights = listOf(
-                R.string.onboarding_h3_1,
-                R.string.onboarding_h3_2,
-                R.string.onboarding_h3_3
-            ),
-            proTipRes = R.string.onboarding_tip_3
-        ),
-        // 4. Split Receipts & Loans
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_6,
-            descRes = R.string.onboarding_desc_6,
-            tagRes = R.string.onboarding_tag_4,
-            icon = Icons.AutoMirrored.Outlined.CallSplit,
-            iconColor = Color(0xFF0284C7),
-            highlights = listOf(
-                R.string.onboarding_h4_1,
-                R.string.onboarding_h4_2,
-                R.string.onboarding_h4_3
-            ),
-            proTipRes = R.string.onboarding_tip_4
-        ),
-        // 5. Bank SMS & Recurring Bills
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_7,
-            descRes = R.string.onboarding_desc_7,
-            tagRes = R.string.onboarding_tag_5,
-            icon = Icons.Outlined.Autorenew,
-            iconColor = Color(0xFF8B5CF6),
-            highlights = listOf(
-                R.string.onboarding_h5_1,
-                R.string.onboarding_h5_2,
-                R.string.onboarding_h5_3
-            ),
-            proTipRes = R.string.onboarding_tip_5
-        ),
-        // 6. Travel Mode & Multi-Currency
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_8,
-            descRes = R.string.onboarding_desc_8,
-            tagRes = R.string.onboarding_tag_6,
-            icon = Icons.Default.FlightTakeoff,
-            iconColor = Color(0xFF0D9488),
-            highlights = listOf(
-                R.string.onboarding_h6_1,
-                R.string.onboarding_h6_2,
-                R.string.onboarding_h6_3
-            ),
-            proTipRes = R.string.onboarding_tip_6
-        ),
-        // 7. Zakah & Virtual Sadaqah Jar
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_9,
-            descRes = R.string.onboarding_desc_9,
-            tagRes = R.string.onboarding_tag_7,
-            icon = Icons.Outlined.VolunteerActivism,
-            iconColor = Color(0xFF10B981),
-            highlights = listOf(
-                R.string.onboarding_h7_1,
-                R.string.onboarding_h7_2,
-                R.string.onboarding_h7_3
-            ),
-            proTipRes = R.string.onboarding_tip_7
-        ),
-        // 8. Glance Widgets & Biometric Privacy
-        OnboardingPageData(
-            titleRes = R.string.onboarding_title_3,
-            descRes = R.string.onboarding_desc_3,
-            tagRes = R.string.onboarding_tag_8,
-            icon = Icons.Outlined.Security,
-            iconColor = MaterialTheme.colorScheme.primary,
-            highlights = listOf(
-                R.string.onboarding_h8_1,
-                R.string.onboarding_h8_2,
-                R.string.onboarding_h8_3
-            ),
-            proTipRes = R.string.onboarding_tip_8
-        )
+        guidePage(R.string.onboarding_title_1, R.string.onboarding_desc_1, R.string.onboarding_tag_1,
+            Icons.Outlined.AccountBalanceWallet, MaterialTheme.colorScheme.primary, 1, R.string.onboarding_tip_1),
+        guidePage(R.string.onboarding_title_6, R.string.onboarding_desc_6, R.string.onboarding_tag_4,
+            Icons.Outlined.Receipt, MaterialTheme.colorScheme.tertiary, 4, R.string.onboarding_tip_4),
+        guidePage(R.string.onboarding_title_5, R.string.onboarding_desc_5, R.string.onboarding_tag_9,
+            Icons.Outlined.Savings, MaterialTheme.colorScheme.primary, 9, R.string.onboarding_tip_9),
+        guidePage(R.string.onboarding_title_2, R.string.onboarding_desc_2, R.string.onboarding_tag_2,
+            Icons.Outlined.Insights, MaterialTheme.colorScheme.secondary, 2, R.string.onboarding_tip_2),
+        guidePage(R.string.onboarding_title_4, R.string.onboarding_desc_4, R.string.onboarding_tag_3,
+            Icons.Outlined.BarChart, MaterialTheme.colorScheme.tertiary, 3, R.string.onboarding_tip_3),
+        guidePage(R.string.onboarding_title_7, R.string.onboarding_desc_7, R.string.onboarding_tag_5,
+            Icons.Outlined.Autorenew, MaterialTheme.colorScheme.primary, 5, R.string.onboarding_tip_5),
+        guidePage(R.string.onboarding_title_8, R.string.onboarding_desc_8, R.string.onboarding_tag_6,
+            Icons.Default.FlightTakeoff, MaterialTheme.colorScheme.secondary, 6, R.string.onboarding_tip_6),
+        guidePage(R.string.onboarding_title_9, R.string.onboarding_desc_9, R.string.onboarding_tag_7,
+            Icons.Outlined.VolunteerActivism, MaterialTheme.colorScheme.tertiary, 7, R.string.onboarding_tip_7),
+        guidePage(R.string.onboarding_title_3, R.string.onboarding_desc_3, R.string.onboarding_tag_8,
+            Icons.Outlined.Security, MaterialTheme.colorScheme.primary, 8, R.string.onboarding_tip_8)
     )
 
     val pagerState = rememberPagerState(pageCount = { pages.size })
@@ -477,4 +385,27 @@ fun OnboardingScreen(
             }
         }
     }
+}
+
+/** The three highlights of guide page [n] are `onboarding_h{n}_1` to `_3`. */
+private fun guidePage(
+    titleRes: Int,
+    descRes: Int,
+    tagRes: Int,
+    icon: ImageVector,
+    iconColor: Color,
+    n: Int,
+    proTipRes: Int
+) = OnboardingPageData(titleRes, descRes, tagRes, icon, iconColor, highlightsOf(n), proTipRes)
+
+private fun highlightsOf(n: Int): List<Int> = when (n) {
+    1 -> listOf(R.string.onboarding_h1_1, R.string.onboarding_h1_2, R.string.onboarding_h1_3)
+    2 -> listOf(R.string.onboarding_h2_1, R.string.onboarding_h2_2, R.string.onboarding_h2_3)
+    3 -> listOf(R.string.onboarding_h3_1, R.string.onboarding_h3_2, R.string.onboarding_h3_3)
+    4 -> listOf(R.string.onboarding_h4_1, R.string.onboarding_h4_2, R.string.onboarding_h4_3)
+    5 -> listOf(R.string.onboarding_h5_1, R.string.onboarding_h5_2, R.string.onboarding_h5_3)
+    6 -> listOf(R.string.onboarding_h6_1, R.string.onboarding_h6_2, R.string.onboarding_h6_3)
+    7 -> listOf(R.string.onboarding_h7_1, R.string.onboarding_h7_2, R.string.onboarding_h7_3)
+    8 -> listOf(R.string.onboarding_h8_1, R.string.onboarding_h8_2, R.string.onboarding_h8_3)
+    else -> listOf(R.string.onboarding_h9_1, R.string.onboarding_h9_2, R.string.onboarding_h9_3)
 }

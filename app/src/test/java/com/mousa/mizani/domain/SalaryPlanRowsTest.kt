@@ -7,6 +7,8 @@ import com.mousa.mizani.domain.calculator.SalaryPlanRows
 import com.mousa.mizani.domain.calculator.SkippedReserves
 import com.mousa.mizani.domain.calculator.SubcategoryKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,14 +41,15 @@ class SalaryPlanRowsTest {
     }
 
     @Test
-    fun `skipped rows are left out of suggested and saved plans`() {
+    fun `a subcategory left out earlier keeps its money in its category, in suggested and saved plans`() {
         val suggested = SalaryPlanRows.effective(suggestions, emptyList(), skipped = setOf(fuel))
         val saved = SalaryPlanRows.effective(
             suggestions, listOf(PlannedReserve(fuel, 80.0), PlannedReserve(groceries, 100.0)), skipped = setOf(fuel)
         )
 
-        assertEquals(listOf(groceries), suggested.map { it.key })
-        assertEquals(listOf(groceries), saved.map { it.key })
+        val fuelCategory = SubcategoryKey.categoryWide(2L)
+        assertEquals(listOf(PlannedReserve(groceries, 135.0), PlannedReserve(fuelCategory, 60.0)), suggested)
+        assertEquals(listOf(PlannedReserve(groceries, 100.0), PlannedReserve(fuelCategory, 80.0)), saved)
     }
 
     @Test
@@ -62,6 +65,77 @@ class SalaryPlanRowsTest {
         val plan = listOf(PlannedReserve(groceries, 135.0))
 
         assertEquals(listOf(fuel, gifts), SalaryPlanRows.notPlanned(suggestions, plan).map { it.key })
+    }
+
+    // ── Category amounts ─────────────────────────────────────────────────────
+
+    private val bakery = SubcategoryKey.of(1L, "Bakery")
+    private val general = SubcategoryKey.categoryWide(1L)
+
+    @Test
+    fun `removing a subcategory keeps its money in the category's general amount`() {
+        val plan = listOf(PlannedReserve(groceries, 135.0), PlannedReserve(bakery, 20.0), PlannedReserve(fuel, 60.0))
+
+        val result = SalaryPlanRows.removeSubcategory(plan, bakery)
+
+        assertEquals(
+            listOf(PlannedReserve(groceries, 135.0), PlannedReserve(fuel, 60.0), PlannedReserve(general, 20.0)),
+            result
+        )
+    }
+
+    @Test
+    fun `removing every subcategory keeps the category plan as one general amount`() {
+        val plan = listOf(PlannedReserve(groceries, 135.0), PlannedReserve(bakery, 20.0))
+
+        val result = SalaryPlanRows.removeSubcategory(SalaryPlanRows.removeSubcategory(plan, bakery), groceries)
+
+        assertEquals(listOf(PlannedReserve(general, 155.0)), result)
+    }
+
+    @Test
+    fun `adding a subcategory back takes its amount from the general amount first`() {
+        val plan = listOf(PlannedReserve(groceries, 135.0), PlannedReserve(general, 20.0))
+
+        assertEquals(
+            listOf(PlannedReserve(groceries, 135.0), PlannedReserve(bakery, 20.0)),
+            SalaryPlanRows.addSubcategory(plan, bakery, 20.0)
+        )
+        assertEquals(
+            listOf(PlannedReserve(groceries, 135.0), PlannedReserve(general, 0.0), PlannedReserve(bakery, 30.0)).filter { it.amount > 0 },
+            SalaryPlanRows.addSubcategory(plan, bakery, 30.0)
+        )
+    }
+
+    @Test
+    fun `removing a category takes all its rows out but keeps the saved plan from being empty`() {
+        val plan = listOf(PlannedReserve(groceries, 135.0), PlannedReserve(general, 20.0))
+
+        val saved = SalaryPlanRows.removeCategory(plan, 1L)
+
+        assertEquals(listOf(PlannedReserve(general, 0.0)), saved)
+        assertTrue(SalaryPlanRows.effective(suggestions, saved, skipped = emptySet()).isEmpty())
+    }
+
+    @Test
+    fun `a category total puts what its subcategories do not use into the general amount`() {
+        val plan = listOf(PlannedReserve(groceries, 135.0), PlannedReserve(fuel, 60.0))
+
+        assertEquals(
+            listOf(PlannedReserve(groceries, 135.0), PlannedReserve(fuel, 60.0), PlannedReserve(general, 65.0)),
+            SalaryPlanRows.withCategoryTotal(plan, 1L, 200.0)
+        )
+        assertEquals(listOf(PlannedReserve(groceries, 135.0), PlannedReserve(fuel, 60.0)), SalaryPlanRows.withCategoryTotal(plan, 1L, 135.0))
+        assertNull(SalaryPlanRows.withCategoryTotal(plan, 1L, 100.0))
+    }
+
+    @Test
+    fun `the general amount is not a subcategory to add back`() {
+        val plan = listOf(PlannedReserve(general, 155.0))
+
+        assertEquals(listOf(groceries, fuel, gifts), SalaryPlanRows.notPlanned(suggestions, plan).map { it.key })
+        assertTrue(general.isCategoryWide)
+        assertFalse(groceries.isCategoryWide)
     }
 
     // ── Skip for this salary (×) ─────────────────────────────────────────────

@@ -7,7 +7,9 @@ import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.domain.calculator.FixedCost
 import com.mousa.mizani.domain.calculator.FixedCostKind
 import com.mousa.mizani.domain.calculator.PlannedReserve
+import com.mousa.mizani.domain.calculator.ReserveSuggestion
 import com.mousa.mizani.domain.calculator.ReserveSuggestionCalculator
+import com.mousa.mizani.domain.calculator.ReserveSuggestions
 import com.mousa.mizani.domain.calculator.SalaryPlanCalculator
 import com.mousa.mizani.domain.calculator.SubcategoryKey
 import com.mousa.mizani.domain.calculator.expenseBySubcategory
@@ -26,27 +28,75 @@ class SalaryPlanCalculatorTest {
     // ── Suggestions ──────────────────────────────────────────────────────────
 
     @Test
-    fun `suggests the median of three periods rounded up to 5`() {
-        val periods = listOf(
-            mapOf(groceries to 120.0),
-            mapOf(groceries to 400.0), // one big month does not inflate the suggestion
-            mapOf(groceries to 131.2)
-        )
+    fun `an unusual month is set aside, so bills of 35 with one month of 60 suggest 35`() {
+        val bills = SubcategoryKey.of(4L, "Electricity")
+        val periods = listOf(35.0, 35.0, 60.0, 35.0, 35.0).map { mapOf(bills to it) }
 
         val result = ReserveSuggestionCalculator.suggest(periods)
 
         assertTrue(result.hasEnoughHistory)
         val item = result.items.single()
-        assertEquals(135.0, item.amount, 0.0001)
+        assertEquals(35.0, item.amount, 0.0001)
         assertTrue(item.preTicked)
-        assertEquals(3, item.periodsWithSpend)
+        assertEquals(5, result.periodsUsed)
     }
 
     @Test
-    fun `an exact multiple of 5 is not rounded up further`() {
-        val periods = List(3) { mapOf(fuel to 60.0) }
+    fun `a much bigger month among three is set aside too`() {
+        val periods = listOf(mapOf(groceries to 120.0), mapOf(groceries to 400.0), mapOf(groceries to 131.2))
 
-        assertEquals(60.0, ReserveSuggestionCalculator.suggest(periods).items.single().amount, 0.0001)
+        // 400 is set aside; 120 and the newer 131.2 (counted twice) give 127.47, rounded up to 128.
+        assertEquals(128.0, ReserveSuggestionCalculator.suggest(periods).items.single().amount, 0.0001)
+    }
+
+    @Test
+    fun `recent months weigh more, so a rising cost is followed`() {
+        val periods = listOf(30.0, 40.0, 50.0).map { mapOf(fuel to it) }
+
+        // (30 x 1 + 40 x 2 + 50 x 3) / 6 = 43.33, rounded up to 44.
+        assertEquals(44.0, ReserveSuggestionCalculator.suggest(periods).items.single().amount, 0.0001)
+    }
+
+    @Test
+    fun `only the last 5 complete months are used`() {
+        val old = SubcategoryKey.of(9L, "Old gym")
+        val periods = listOf(mapOf(fuel to 1000.0, old to 30.0)) + List(5) { mapOf(fuel to 20.0) }
+
+        val result = ReserveSuggestionCalculator.suggest(periods)
+
+        assertEquals(listOf(fuel), result.items.map { it.key })
+        assertEquals(20.0, result.items.single().amount, 0.0001)
+        assertEquals(5, result.periodsUsed)
+    }
+
+    @Test
+    fun `with 4 or more months a cost missed in one month is still monthly, but not when missed in two`() {
+        val water = SubcategoryKey.of(4L, "Water")
+        val periods = listOf(
+            mapOf(fuel to 20.0, water to 10.0),
+            mapOf(fuel to 20.0),
+            mapOf(fuel to 20.0, water to 10.0),
+            mapOf(water to 10.0),
+            mapOf(fuel to 20.0, water to 12.0)
+        )
+
+        val keys = ReserveSuggestionCalculator.suggest(periods).items.map { it.key }.toSet()
+
+        assertEquals(setOf(fuel, water), keys)
+        val twiceMissed = listOf(
+            mapOf(fuel to 20.0, water to 10.0),
+            mapOf(fuel to 20.0, water to 10.0),
+            mapOf(water to 10.0),
+            mapOf(water to 10.0),
+            mapOf(fuel to 20.0)
+        )
+        assertEquals(listOf(water), ReserveSuggestionCalculator.suggest(twiceMissed).items.map { it.key })
+    }
+
+    @Test
+    fun `amounts are rounded up to a whole unit, and whole amounts stay as they are`() {
+        assertEquals(132.0, ReserveSuggestionCalculator.suggest(List(3) { mapOf(fuel to 131.2) }).items.single().amount, 0.0001)
+        assertEquals(60.0, ReserveSuggestionCalculator.suggest(List(3) { mapOf(fuel to 60.0) }).items.single().amount, 0.0001)
     }
 
     @Test
@@ -61,7 +111,8 @@ class SalaryPlanCalculatorTest {
         val items = ReserveSuggestionCalculator.suggest(periods).items
 
         assertEquals(listOf(fuel), items.map { it.key })
-        assertEquals(55.0, items.single().amount, 0.0001)
+        // (50 x 1 + 55 x 2 + 70 x 3) / 6 = 61.67, rounded up to 62.
+        assertEquals(62.0, items.single().amount, 0.0001)
     }
 
     @Test
@@ -96,16 +147,21 @@ class SalaryPlanCalculatorTest {
     }
 
     @Test
-    fun `category median sums subcategories per period before taking the median`() {
-        val periods = listOf(
-            mapOf(groceries to 100.0, SubcategoryKey.of(1L, "Bakery") to 20.0),
-            mapOf(groceries to 300.0),
-            mapOf(groceries to 90.0, SubcategoryKey.of(1L, "Bakery") to 12.0)
+    fun `budget amounts count only regular costs, leave out Other, and round up to 5`() {
+        val suggestions = ReserveSuggestions(
+            hasEnoughHistory = true,
+            items = listOf(
+                ReserveSuggestion(groceries, 135.0, 3, preTicked = true),
+                ReserveSuggestion(SubcategoryKey.of(1L, "Bakery"), 12.0, 3, preTicked = true),
+                ReserveSuggestion(SubcategoryKey.of(1L, null), 40.0, 3, preTicked = true),
+                ReserveSuggestion(fuel, 62.0, 3, preTicked = true),
+                ReserveSuggestion(gift, 3.0, 3, preTicked = false)
+            )
         )
 
-        val medians = ReserveSuggestionCalculator.categoryMedians(periods)
+        val amounts = ReserveSuggestionCalculator.budgetAmounts(suggestions)
 
-        assertEquals(120.0, medians.getValue(1L), 0.0001)
+        assertEquals(mapOf(1L to 150.0, 2L to 65.0), amounts)
     }
 
     // ── Subcategory keys and spend ───────────────────────────────────────────
@@ -181,6 +237,20 @@ class SalaryPlanCalculatorTest {
         assertEquals(100.0, summary.stillReserved, 0.0001)
         assertEquals(50.0, summary.free, 0.0001)
         assertEquals(1, summary.overspentCount)
+    }
+
+    @Test
+    fun `a category's general amount counts its spending outside the planned subcategories`() {
+        val bakery = SubcategoryKey.of(1L, "Bakery")
+        val general = SubcategoryKey.categoryWide(1L)
+        val summary = SalaryPlanCalculator.summarize(
+            listOf(PlannedReserve(groceries, 100.0), PlannedReserve(general, 50.0)),
+            mapOf(groceries to 30.0, bakery to 20.0, SubcategoryKey.of(1L, null) to 5.0, fuel to 10.0),
+            available = 500.0
+        )
+
+        assertEquals(listOf(30.0, 25.0), summary.rows.map { it.spent })
+        assertEquals(95.0, summary.stillReserved, 0.0001)
     }
 
     @Test

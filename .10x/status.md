@@ -1,4 +1,4 @@
-# Status (2026-12-16)
+# Status (2026-12-18)
 
 | Feature | Phase | State |
 |---|---|---|
@@ -9,11 +9,13 @@
 | wallet-summary-move | Built | Not committed; on the phone |
 | stats-fixes | Built | Not committed; checked against screenshots only, not re-checked on the phone |
 | app-wide string resources | Built (other session, merged into this checkout) | Not committed |
-| salary-plan (ADR-003, redesigned in ADR-006) | Built | First version committed (4da61ce); redesign not committed; on the phone, checked in English |
+| salary-plan (ADR-003, ADR-006, ADR-007) | Built | Redesign committed (2dfe708). ADR-007 round (own amounts, typical month from 5 months, category general amounts, empty state) not committed; on the phone, checked in English by screenshots only |
+| guide (onboarding) rewrite | Built | Not committed; on the phone; 9 pages |
+| app review plan | Proposal | `specs/2026-12-18-app-review-plan.md`, waiting for the user |
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-16): `testDebugUnitTest` 465 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-18): `testDebugUnitTest` 478 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
 
 ## Not verified
 - Salary Plan redesign on the phone: saving an amount, ×, Add, Reset and "Set" budget (left alone to keep the user's data unchanged); "View all budgets" (the user has one budget); the Arabic layout. The instrumented UI tests compile but were not run: that can uninstall the app from the phone.

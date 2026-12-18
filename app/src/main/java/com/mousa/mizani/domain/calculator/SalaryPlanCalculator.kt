@@ -3,6 +3,7 @@ package com.mousa.mizani.domain.calculator
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionSplit
 import com.mousa.mizani.data.database.entities.TransactionType
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -18,10 +19,18 @@ class SubcategoryKey private constructor(val categoryId: Long, val name: String)
 
     override fun hashCode(): Int = 31 * categoryId.hashCode() + matchName.hashCode()
 
+    /** The category's general amount: spending in any of its subcategories not planned on their own. */
+    val isCategoryWide: Boolean get() = name == CATEGORY_WIDE
+
     override fun toString(): String = "SubcategoryKey($categoryId, $name)"
 
     companion object {
         const val OTHER = "Other"
+
+        /** Stored as the subcategory name of a category's general amount (ADR-007). */
+        const val CATEGORY_WIDE = "*"
+
+        fun categoryWide(categoryId: Long): SubcategoryKey = SubcategoryKey(categoryId, CATEGORY_WIDE)
 
         fun of(categoryId: Long, rawName: String?): SubcategoryKey =
             SubcategoryKey(categoryId, rawName?.trim()?.takeIf { it.isNotEmpty() } ?: OTHER)
@@ -73,53 +82,80 @@ data class ReserveSuggestion(
 
 data class ReserveSuggestions(
     val hasEnoughHistory: Boolean,
-    val items: List<ReserveSuggestion>
+    val items: List<ReserveSuggestion>,
+    /** Complete months the suggestions come from (up to [ReserveSuggestionCalculator.MAX_PERIODS]). */
+    val periodsUsed: Int = 0
 )
 
-/** Suggests reserves from the last complete periods (ADR-003, spec section 4). */
+/**
+ * Suggests the plan from the last complete periods (ADR-003, ADR-007): up to 5 months, at least 3.
+ * A month far from the usual one is set aside, and recent months weigh more.
+ */
 object ReserveSuggestionCalculator {
     const val PERIODS_NEEDED = 3
-    private const val ROUND_TO = 5.0
+    const val MAX_PERIODS = 5
+    private const val BUDGET_ROUND_TO = 5.0
     private const val MIN_REGULAR_AMOUNT = 5.0
 
-    private const val EPSILON = 1e-9
+    /** A month more than half above or below the usual (median) month is unusual. */
+    private const val UNUSUAL_SHARE = 0.5
+
+    /** Ignores float leftovers when rounding up (35.0000001 stays 35). */
+    private const val EPSILON = 1e-6
 
     /** [periodTotals]: spending per subcategory for each complete period, oldest first. */
     fun suggest(periodTotals: List<Map<SubcategoryKey, Double>>): ReserveSuggestions {
-        if (periodTotals.size < PERIODS_NEEDED) return ReserveSuggestions(false, emptyList())
-        val recent = periodTotals.takeLast(PERIODS_NEEDED)
+        val recent = periodTotals.takeLast(MAX_PERIODS)
+        if (recent.size < PERIODS_NEEDED) return ReserveSuggestions(false, emptyList(), recent.size)
+        // Monthly costs only: every month of three, or all but one month of four or five. One-time
+        // or unfamiliar spending (a trip across two months, a gift) is not planned.
+        val monthsNeeded = if (recent.size > PERIODS_NEEDED) recent.size - 1 else recent.size
         val keys = recent.flatMap { it.keys }.toSet()
         val items = keys.mapNotNull { key ->
             val values = recent.map { it[key] ?: 0.0 }
             val withSpend = values.count { it > 0.0 }
-            // Only spending in every one of the last 3 periods is planned: one-time or unfamiliar
-            // spending (a trip across two months, a gift) is not.
-            if (withSpend < PERIODS_NEEDED) return@mapNotNull null
-            val base = median(values)
-            val amount = roundUp(base)
+            if (withSpend < monthsNeeded) return@mapNotNull null
+            val base = typicalMonth(values.filter { it > 0.0 })
             ReserveSuggestion(
                 key = key,
-                amount = amount,
+                amount = roundUpWhole(base),
                 periodsWithSpend = withSpend,
-                // Judge the amount before rounding: rounding up would lift any amount to 5.
+                // Judge the amount before rounding: rounding up would lift a tiny amount.
                 preTicked = base >= MIN_REGULAR_AMOUNT
             )
         }
-        return ReserveSuggestions(true, items.sortedByDescending { it.amount })
+        return ReserveSuggestions(true, items.sortedByDescending { it.amount }, recent.size)
     }
 
-    /** Median spending per category (subcategories summed per period), rounded up to 5. */
-    fun categoryMedians(periodTotals: List<Map<SubcategoryKey, Double>>): Map<Long, Double> {
-        val recent = periodTotals.takeLast(PERIODS_NEEDED)
-        val perPeriod = recent.map { totals ->
-            totals.entries.groupBy({ it.key.categoryId }, { it.value }).mapValues { it.value.sum() }
-        }
-        val categoryIds = perPeriod.flatMap { it.keys }.toSet()
-        return categoryIds.associateWith { id -> roundUp(median(perPeriod.map { it[id] ?: 0.0 })) }
+    /**
+     * The usual month of [values] (oldest first): unusual months are set aside, then the rest is
+     * averaged with the newest month counting most, so a cost that rises is followed.
+     */
+    fun typicalMonth(values: List<Double>): Double {
+        if (values.isEmpty()) return 0.0
+        val usual = median(values)
+        val kept = values.filter { abs(it - usual) <= usual * UNUSUAL_SHARE + EPSILON }
+        if (kept.isEmpty()) return usual
+        val weights = kept.indices.map { it + 1.0 }
+        return kept.zip(weights).sumOf { (value, weight) -> value * weight } / weights.sum()
     }
 
+    /**
+     * A budget per category from its regular costs only, rounded up to 5. "Other" is left out:
+     * it holds whatever did not fit a subcategory, so it is no steady limit.
+     */
+    fun budgetAmounts(suggestions: ReserveSuggestions): Map<Long, Double> =
+        suggestions.items
+            .filter { it.preTicked && it.key.name != SubcategoryKey.OTHER && !it.key.isCategoryWide }
+            .groupBy { it.key.categoryId }
+            .mapValues { (_, items) -> roundUp(items.sumOf { it.amount }) }
+
+    /** Up to the next multiple of 5. */
     fun roundUp(value: Double): Double =
-        if (value <= 0.0) 0.0 else ceil(value / ROUND_TO - EPSILON) * ROUND_TO
+        if (value <= 0.0) 0.0 else ceil(value / BUDGET_ROUND_TO - EPSILON) * BUDGET_ROUND_TO
+
+    /** Up to the next whole unit (131.2 becomes 132). */
+    fun roundUpWhole(value: Double): Double = if (value <= 0.0) 0.0 else ceil(value - EPSILON)
 
     private fun median(values: List<Double>): Double {
         val sorted = values.sorted()
@@ -173,8 +209,19 @@ object SalaryPlanCalculator {
         available: Double,
         fixedCosts: List<FixedCost> = emptyList()
     ): SalaryPlanSummary = SalaryPlanSummary(
-        rows = reserves.map { ReserveProgress(it.key, it.amount, spentThisPeriod[it.key] ?: 0.0) },
+        rows = reserves.map { ReserveProgress(it.key, it.amount, spentFor(it.key, reserves, spentThisPeriod)) },
         fixedCosts = fixedCosts,
         available = available
     )
+
+    /** A category's general amount takes its spending in every subcategory not planned on its own. */
+    private fun spentFor(
+        key: SubcategoryKey,
+        reserves: List<PlannedReserve>,
+        spent: Map<SubcategoryKey, Double>
+    ): Double {
+        if (!key.isCategoryWide) return spent[key] ?: 0.0
+        val ownRows = reserves.map { it.key }.filter { it.categoryId == key.categoryId && !it.isCategoryWide }.toSet()
+        return spent.filterKeys { it.categoryId == key.categoryId && it !in ownRows }.values.sum()
+    }
 }

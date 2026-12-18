@@ -2,8 +2,7 @@
 <resources>
     <string name="more_item_salary_plan">خطة الراتب</string>
     <string name="salary_plan_title">خطة الراتب</string>
-    <string name="salary_plan_intro">ما تدفعه كل شهر، جاهز لهذا الراتب. اضغط على أي بند لتغيير مبلغه، أو × لاستبعاده حتى الراتب القادم.</string>
-    <string name="salary_plan_no_history">تظهر مصاريفك الشهرية هنا بعد 3 فترات راتب كاملة. أما القروض والمدفوعات المتكررة فتظهر مباشرة.</string>
+    <string name="salary_plan_intro">شهرك المعتاد، محسوب من آخر %1$d أشهر. اضغط على أي مبلغ لتحدده بنفسك، أو × لاستبعاد بند من هذا الراتب.</string>
     <string name="salary_plan_free">المتاح بعد كل المبالغ المخصّصة</string>
     <string name="salary_plan_free_per_day">نحو %1$s يومياً حتى راتبك القادم</string>
     <string name="salary_plan_short">رصيدك لا يغطي كل ما زال مخصّصاً.</string>
@@ -41,6 +40,16 @@
     <string name="salary_plan_save_failed">تعذّر حفظ الخطة. حاول مرة أخرى.</string>
     <string name="salary_plan_skip">استبعاد من هذا الراتب</string>
     <string name="salary_plan_skipped">تم الاستبعاد من هذا الراتب. سيعود مع الراتب القادم.</string>
+    <string name="salary_plan_general">أي فئة فرعية</string>
+    <string name="salary_plan_category_amount_label">مبلغ هذه الفئة</string>
+    <string name="salary_plan_category_min">على الأقل %1$s، وهو ما تحتاجه فئاتها الفرعية</string>
+    <string name="salary_plan_remove_category">استبعاد هذه الفئة من هذا الراتب</string>
+    <string name="salary_plan_suggested_how">شهرك المعتاد: تُستبعد الأشهر غير المعتادة، وللأشهر الأخيرة وزن أكبر.</string>
+    <string name="salary_plan_moved_to_general">بقي مبلغها في الفئة، تحت «أي فئة فرعية».</string>
+    <string name="salary_plan_empty_title">خطتك في الطريق</string>
+    <string name="salary_plan_empty_body">يبني ميزاني خطة راتبك مما تنفقه فعلاً كل شهر. واصل تسجيل مصاريفك: بعد 3 فترات راتب كاملة سترى كم تخصص لكل مصروف منتظم، وكم بقي لك لتنفقه بحرية، وكيف تسير كل فئة.</string>
+    <string name="salary_plan_empty_progress">سُجّل %1$d من %2$d أشهر</string>
+    <string name="plan_card_waiting">جاهزة بعد 3 أشهر كاملة: %1$d من 3 حتى الآن</string>
     <string name="plan_card_title">الخطة والميزانيات</string>
     <string name="plan_card_reserved">ما زال %1$s مخصّصاً</string>
     <plurals name="plan_card_over">

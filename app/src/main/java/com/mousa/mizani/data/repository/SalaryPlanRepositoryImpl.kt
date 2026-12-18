@@ -21,7 +21,8 @@ class SalaryPlanRepositoryImpl @Inject constructor(
     override suspend fun savePlan(periodStart: Date, reserves: List<PlannedReserve>) {
         val now = Date()
         val rows = reserves
-            .filter { it.amount > 0.0 }
+            // A zero general amount marks a category taken out (ADR-007), so it is kept.
+            .filter { it.amount > 0.0 || it.key.isCategoryWide }
             .distinctBy { it.key }
             .map {
                 SalaryPlanReserve(

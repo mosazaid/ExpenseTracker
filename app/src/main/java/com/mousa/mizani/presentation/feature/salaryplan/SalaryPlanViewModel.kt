@@ -60,22 +60,49 @@ class SalaryPlanViewModel @Inject constructor(
         val budgets = categoryIds.mapNotNull { id ->
             budgetRepository.budgetFor(id, plan.period.start, plan.period.end)?.let { id to it.amount }
         }.toMap()
-        return budgetOffers(categoryIds, plan.categoryMedians, budgets)
+        return budgetOffers(categoryIds, plan.budgetAmounts, budgets)
     }
 
     // ── Changing the plan ──────────────────────────────────────────────────
 
-    /** Sets a row's amount; also adds back a cost that was left out. */
+    /** Sets a row's amount (a subcategory, or a category's general amount). */
     fun setAmount(key: SubcategoryKey, amount: Double) = change(R.string.salary_plan_saved) { plan ->
-        val start = plan.period.start
-        salaryPlanRepository.savePlan(start, SalaryPlanRows.withAmount(plan.reserves, key, amount))
-        updateSkipped { SkippedReserves.remove(it, start.time, key) }
+        save(plan, SalaryPlanRows.withAmount(plan.reserves, key, amount))
     }
 
-    /** × on a row: leave it out for this salary only; the next salary suggests it again. */
-    fun skip(key: SubcategoryKey) = change(R.string.salary_plan_skipped) { plan ->
-        updateSkipped { SkippedReserves.add(it, plan.period.start.time, key) }
+    /** Adds back a cost that was left out, taking its amount from its category's general amount first. */
+    fun addBack(key: SubcategoryKey, amount: Double) = change(R.string.salary_plan_saved) { plan ->
+        save(plan, SalaryPlanRows.addSubcategory(plan.reserves, key, amount))
+        updateSkipped { SkippedReserves.remove(it, plan.period.start.time, key) }
     }
+
+    /**
+     * × on a row, for this salary only (each salary has its own plan). A subcategory's money stays
+     * in its category's general amount; × on the general amount takes that money out.
+     */
+    fun skip(key: SubcategoryKey) = change(
+        if (key.isCategoryWide) R.string.salary_plan_skipped else R.string.salary_plan_moved_to_general
+    ) { plan ->
+        val rows = if (key.isCategoryWide) {
+            SalaryPlanRows.withCategoryTotal(plan.reserves, key.categoryId, SalaryPlanRows.subcategoryTotal(plan.reserves, key.categoryId))
+        } else {
+            SalaryPlanRows.removeSubcategory(plan.reserves, key)
+        }
+        rows?.let { save(plan, if (it.none { row -> row.key.categoryId == key.categoryId }) SalaryPlanRows.removeCategory(it, key.categoryId) else it) }
+    }
+
+    /** × on a category: the whole category leaves this salary's plan. */
+    fun removeCategory(categoryId: Long) = change(R.string.salary_plan_skipped) { plan ->
+        save(plan, SalaryPlanRows.removeCategory(plan.reserves, categoryId))
+    }
+
+    /** A category's total; ignored below what its subcategories hold (the dialog does not allow it). */
+    fun setCategoryTotal(categoryId: Long, total: Double) = change(R.string.salary_plan_saved) { plan ->
+        SalaryPlanRows.withCategoryTotal(plan.reserves, categoryId, total)?.let { save(plan, it) }
+    }
+
+    private suspend fun save(plan: SalaryPlan, rows: List<PlannedReserve>) =
+        salaryPlanRepository.savePlan(plan.period.start, rows)
 
     /** Back to the suggested plan: drops this salary's own amounts and skips. */
     fun reset() = change(R.string.salary_plan_reset_done) { plan ->
