@@ -227,6 +227,32 @@ class NotificationHelper @Inject constructor(
         NotificationManagerCompat.from(context).notify(NOTIFICATION_DAILY_ID, builder.build())
     }
 
+    fun showHawlReminderNotification(stage: com.mousa.mizani.domain.islamic.HawlStage, daysLeft: Int) {
+        if (!hasPermission()) return
+        createChannels()
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context, NOTIFICATION_HAWL_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val text = when (stage) {
+            com.mousa.mizani.domain.islamic.HawlStage.WEEK_BEFORE ->
+                context.resources.getQuantityString(R.plurals.notif_hawl_week_desc, daysLeft, daysLeft)
+            com.mousa.mizani.domain.islamic.HawlStage.DUE -> context.getString(R.string.notif_hawl_due_desc)
+        }
+        val builder = NotificationCompat.Builder(context, CHANNEL_SALARY)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notif_hawl_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+        appIconBitmap?.let { builder.setLargeIcon(it) }
+        NotificationManagerCompat.from(context).notify(NOTIFICATION_HAWL_ID, builder.build())
+    }
+
     fun showBudgetNotification(storedCategoryName: String, spent: Double, limit: Double, isExceeded: Boolean) {
         val categoryName = com.mousa.mizani.presentation.common.CategoryNames.localize(context, storedCategoryName)
         if (!hasPermission()) return
@@ -483,5 +509,6 @@ class NotificationHelper @Inject constructor(
         const val CHANNEL_PRAYER = "prayer_reminders"
 
         const val NOTIFICATION_DAILY_ID = 10001
+        const val NOTIFICATION_HAWL_ID = 10002
     }
 }

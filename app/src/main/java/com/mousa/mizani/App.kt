@@ -64,6 +64,7 @@ class App : Application(), Configuration.Provider {
         scheduleSalaryReminderWorker()
         scheduleDailyExpenseReminderWorker()
         scheduleLoanReminderWorker()
+        scheduleHawlReminderWorker()
         scheduleAutoDeductRecurringWorker()
         syncPrayerAlarms()
         keepCategoryTranslationsInSync()
@@ -130,6 +131,11 @@ class App : Application(), Configuration.Provider {
             ExistingPeriodicWorkPolicy.KEEP,
             request
         )
+    }
+
+    private fun scheduleHawlReminderWorker() {
+        val request = PeriodicWorkRequestBuilder<com.mousa.mizani.data.worker.HawlReminderWorker>(24, TimeUnit.HOURS).build()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork("hawl_reminder_daily", ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
     private fun scheduleLoanReminderWorker() {

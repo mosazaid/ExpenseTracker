@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,7 +42,9 @@ data class ZakahUiState(
 class ZakahViewModel @Inject constructor(
     private val balanceCalculator: BalanceCalculator,
     private val depositCalculator: DepositCalculator,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val gamificationPreferences: com.mousa.mizani.data.preferences.GamificationPreferences,
+    private val zakahPreferences: com.mousa.mizani.data.preferences.ZakahPreferences
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ZakahUiState())
@@ -49,6 +52,9 @@ class ZakahViewModel @Inject constructor(
 
     init {
         syncBalances()
+        viewModelScope.launch {
+            zakahPreferences.hawlStartMillis.first()?.let { showHawl(Date(it)) }
+        }
     }
 
     fun syncBalances() {
@@ -93,9 +99,17 @@ class ZakahViewModel @Inject constructor(
     }
 
     fun setHawlStartDate(date: Date) {
+        showHawl(date)
+        viewModelScope.launch {
+            zakahPreferences.setHawlStart(date.time)
+            gamificationPreferences.markZakahWorkedOut()
+        }
+    }
+
+    private fun showHawl(date: Date) {
         val now = System.currentTimeMillis()
         val diffDays = TimeUnit.MILLISECONDS.toDays(max(0L, now - date.time)).toInt()
-        val hawlDuration = 354 // Lunar year in days
+        val hawlDuration = com.mousa.mizani.domain.islamic.HawlReminder.LUNAR_YEAR_DAYS
         val remaining = max(0, hawlDuration - diffDays)
 
         _uiState.value = _uiState.value.copy(
