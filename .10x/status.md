@@ -11,11 +11,20 @@
 | app-wide string resources | Built (other session, merged into this checkout) | Not committed |
 | salary-plan (ADR-003, ADR-006, ADR-007) | Built | Redesign committed (2dfe708). ADR-007 round (own amounts, typical month from 5 months, category general amounts, empty state) not committed; on the phone, checked in English by screenshots only |
 | guide (onboarding) rewrite | Built | Not committed; on the phone; 9 pages |
-| app review plan | Proposal | `specs/2026-12-18-app-review-plan.md`, waiting for the user |
+| app review plan | Built | User decisions 2026-12-18 all built (see below); committed 2026-12-19 in feature commits; on the phone, screenshots only |
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-18): `testDebugUnitTest` 478 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-18): `testDebugUnitTest` 553 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+
+## App review build (2026-12-18, not committed)
+- Add screen split (ADR-008); gamification with a switch per feature in Settings, Motivation; savings goals (More, Goals) with Car, Travel, Umrah and Home suggestions; end-of-salary choice (carry, vault, wallet or none); debt repayments default to the vault.
+- Challenges (one per salary, Overview card); payday calendar (More); hawl reminder (daily worker, a week before and on the day); price note after saving; "Free until salary" widget.
+- Bank notification reading (Settings, Money, "Read bank notifications" opens Android notification access). The paste-SMS button stays. Confirmed inbox items now keep income or expense type.
+- Overview, History and Prayer & Qibla split into smaller files (each under 800 lines).
+- All new state outside Room (ADR-009); database still version 25.
+- On the phone 2026-12-19 (`adb install -r -t`, data kept), checked by screenshots only: the app opens with balances intact; Overview shows the streak, challenge offer, plan card and health score; History filters; More lists Payday calendar and Goals; both screens open. No buttons that change data were tapped.
+- Not checked on a device: the widget, bank notification reading, hawl reminder notification, the Arabic layout of the new screens.
 
 ## Not verified
 - Salary Plan redesign on the phone: saving an amount, ×, Add, Reset and "Set" budget (left alone to keep the user's data unchanged); "View all budgets" (the user has one budget); the Arabic layout. The instrumented UI tests compile but were not run: that can uninstall the app from the phone.

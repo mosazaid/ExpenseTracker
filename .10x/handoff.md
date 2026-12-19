@@ -1,3 +1,16 @@
+# Handoff (2026-12-18, later): app review decisions built
+
+- Every accepted review item is built: A2, A4, A5, A7, A8, A9; B1–B7; C1–C7. Committed 2026-12-19. Details are in `status.md` and ADR-008/ADR-009.
+- Where things live:
+  - **Domain (pure, tested):** `domain/calculator` (SalaryLeftover, PriceMemory, PaydayCalendar), `domain/gamification` (streak, badges, scorecard, Challenges), `domain/goals`, `domain/islamic/HawlReminder`, `domain/sms/BankNotificationFilter`.
+  - **Stores:** `data/preferences` (GamificationPreferences, SavingsGoalStore, ZakahPreferences).
+  - **Background:** `data/notification/BankNotificationListener`, `data/worker/HawlReminderWorker`, `glance/SalaryPlanWidget`.
+- Screens split: Overview → `Overview*.kt`, History → `HistoryFilterControls.kt` and `HistoryDropdowns.kt`, Prayer → `Prayer*.kt`. The `HistoryScreen` composable itself is still long (about 550 lines of state and list); a state holder would be the next step.
+- Checks: 553 unit tests pass; `assembleDebug` succeeds.
+- Installed 2026-12-19 with `adb install -r -t`; Overview, History, More, Goals and Payday calendar checked by screenshots.
+- Next:
+  - Check by screenshots: Overview challenge card, More → Goals and Payday calendar, Settings → Motivation and "Read bank notifications", the widget, and the Arabic layout.
+
 # Handoff (2026-12-18): Salary Plan round 3, new guide, review plan
 
 - Built, not committed:

@@ -93,3 +93,40 @@ Ground rules I suggest:
 5. **Bank notifications (C1):** which bank apps do you use? I need sample notifications to build the parsers, with names and numbers removed.
 6. **Cloud backup (C8):** keep "no cloud" strictly, or allow an opt-in?
 7. **Amounts:** hide ".000" on whole JOD amounts: yes or no?
+
+---
+
+## Decisions (user, 2026-12-18)
+
+**Add screen:**
+- Accepted: A2, A4, A5, A7, A8, A9.
+- Not accepted: A1 (amount first), A3 ("Again" row), A6 (remember the account).
+- The account stays defaulted to Bank.
+- The user records mostly in the evening in batches, and sometimes right after paying.
+
+**Gamification:**
+- All of B1–B7 accepted.
+- Each one gets its own on/off switch in Settings.
+
+**Features:**
+- C1 accepted, keeping the "Paste bank SMS" button: the user sometimes pays from another phone that receives the SMS. The parser must work for many banks, not just the user's (Arab Islamic Bank).
+- C2 accepted.
+- C3 accepted.
+- C4 accepted: when a salary ends with money left, ask whether to move it to the Savings vault, move it to the Wallet, or carry it to next month (as today).
+- C5, C6 and C7 accepted.
+- C8 rejected. Amounts keep their 3 decimals.
+
+**Business rules:**
+- Debts: a reminder only, nothing in the plan. When a debtor repays, record it as income into the Savings vault.
+- Wallet and vault are not shown in the Salary Plan, because they are outside the month calculations.
+- A bonus or other income goes to the plan, unless the user moves it to the vault or Wallet themselves.
+
+**Order:** chosen by Claude, and everything is to be done. Large screens get split into clean components as they are touched.
+
+### Build order
+1. Add screen (A9 split first, then A5, A2, A4, A7, A8).
+2. Gamification switches, then B1 streak, B2 scorecard, B3 badges, B6 celebrations and B7 health trend.
+3. Savings goals (B4/C2), then C4 end-of-salary choice, then debt repayment to vault.
+4. B5 challenges, C3 payday calendar, C5 hawl reminder, C6 price alert, C7 plan widget.
+5. C1 bank notification reading.
+6. Split the remaining large screens: Overview, History, Prayer and Qibla.
