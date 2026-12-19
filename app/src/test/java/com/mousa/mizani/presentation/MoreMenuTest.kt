@@ -32,7 +32,7 @@ class MoreMenuTest {
     @Test
     fun `destinations are in spec order per group`() {
         val expected = mapOf(
-            MoreGroup.EVERYDAY to listOf<Any>(SalaryPlan, Recurring, Categories, Loans, Debts, DepositVault),
+            MoreGroup.EVERYDAY to listOf<Any>(SalaryPlan, Recurring, com.mousa.mizani.presentation.navigation.PaydayCalendar, Categories, Loans, Debts, DepositVault, com.mousa.mizani.presentation.navigation.SavingsGoals),
             MoreGroup.PLAN_TRAVEL to listOf<Any>(
                 TravelModeTrips,
                 CurrencyExchangeTracker,
@@ -40,7 +40,7 @@ class MoreMenuTest {
                 FinancialRunway
             ),
             MoreGroup.ISLAMIC to listOf<Any>(ZakahCalculator, SadaqahJar, PrayerQiblah, MurabahaSimulator),
-            MoreGroup.APP to listOf<Any>(Settings, Onboarding)
+            MoreGroup.APP to listOf<Any>(com.mousa.mizani.presentation.navigation.Badges, Settings, Onboarding)
         )
 
         val actual = MoreMenu.entries.groupBy({ it.group }, { it.destination })
@@ -54,10 +54,12 @@ class MoreMenuTest {
         val expected = listOf<Pair<Int, Any>>(
             R.string.more_item_salary_plan to SalaryPlan,
             R.string.more_item_recurring to Recurring,
+            R.string.more_item_calendar to com.mousa.mizani.presentation.navigation.PaydayCalendar,
             R.string.more_item_budgets to Categories,
             R.string.more_item_loans to Loans,
             R.string.more_item_debts to Debts,
             R.string.more_item_vault to DepositVault,
+            R.string.more_item_goals to com.mousa.mizani.presentation.navigation.SavingsGoals,
             R.string.more_item_trips to TravelModeTrips,
             R.string.more_item_exchange to CurrencyExchangeTracker,
             R.string.more_item_price_memory to PriceHistoryTracker,
@@ -66,6 +68,7 @@ class MoreMenuTest {
             R.string.more_item_sadaqah to SadaqahJar,
             R.string.more_item_prayer to PrayerQiblah,
             R.string.more_item_murabaha to MurabahaSimulator,
+            R.string.more_item_badges to com.mousa.mizani.presentation.navigation.Badges,
             R.string.settings to Settings,
             R.string.more_item_help to Onboarding
         )
@@ -79,7 +82,7 @@ class MoreMenuTest {
     fun `each destination appears once`() {
         val destinations = MoreMenu.entries.map { it.destination }
 
-        assertEquals(16, destinations.size)
+        assertEquals(19, destinations.size)
         assertEquals(destinations.size, destinations.distinct().size)
     }
 

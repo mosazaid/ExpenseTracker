@@ -5,6 +5,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.FlightTakeoff
@@ -57,10 +60,12 @@ object MoreMenu {
     val entries: List<MoreEntry> = listOf(
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_salary_plan, Icons.Outlined.Savings, SalaryPlan),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_recurring, Icons.Outlined.Autorenew, Recurring),
+        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_calendar, Icons.Default.CalendarMonth, com.mousa.mizani.presentation.navigation.PaydayCalendar),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_budgets, Icons.Default.Category, Categories),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_loans, Icons.Default.AccountBalance, Loans),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_debts, Icons.Default.Handshake, Debts),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_vault, Icons.Outlined.Lock, DepositVault),
+        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_goals, Icons.Default.Flag, com.mousa.mizani.presentation.navigation.SavingsGoals),
 
         MoreEntry(MoreGroup.PLAN_TRAVEL, R.string.more_item_trips, Icons.Default.FlightTakeoff, TravelModeTrips),
         MoreEntry(
@@ -82,6 +87,7 @@ object MoreMenu {
         MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_prayer, Icons.Outlined.Explore, PrayerQiblah),
         MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_murabaha, Icons.Default.Calculate, MurabahaSimulator),
 
+        MoreEntry(MoreGroup.APP, R.string.more_item_badges, Icons.Default.EmojiEvents, com.mousa.mizani.presentation.navigation.Badges),
         MoreEntry(MoreGroup.APP, R.string.settings, Icons.Default.Settings, SettingsDestination),
         MoreEntry(MoreGroup.APP, R.string.more_item_help, Icons.AutoMirrored.Outlined.HelpOutline, Onboarding)
     )

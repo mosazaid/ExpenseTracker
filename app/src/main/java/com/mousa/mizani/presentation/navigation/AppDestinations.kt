@@ -34,6 +34,10 @@ import kotlinx.serialization.Serializable
 @Serializable object FinancialRunway
 @Serializable object MurabahaSimulator
 @Serializable object SubscriptionPlan
+@Serializable object Badges
+@Serializable object SavingsGoals
+@Serializable object PaydayCalendar
+@Serializable object MotivationSettings
 
 // ── Settings pages ───────────────────────────────────────────────────────────
 @Serializable object AppearanceSettings
