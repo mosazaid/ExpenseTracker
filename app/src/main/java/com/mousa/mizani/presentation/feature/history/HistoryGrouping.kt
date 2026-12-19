@@ -2,6 +2,7 @@
 
 import androidx.annotation.StringRes
 import com.mousa.mizani.R
+import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -44,6 +45,15 @@ const val SUBCATEGORY_OTHER = "Other"
 
 object HistoryGrouping {
     const val SUBCATEGORY_OTHER = "Other"
+
+    /** What was spent in [month]: expenses only, without wallet, vault or excluded entries. */
+    fun monthSpend(transactions: List<Transaction>, month: HistoryMonthOption): Double = transactions.filter {
+        it.type == TransactionType.EXPENSE &&
+            it.accountType != AccountType.WALLET &&
+            it.accountType != AccountType.DEPOSIT &&
+            !it.excludeFromMonthExpenses &&
+            it.date.time in month.start.time..month.end.time
+    }.sumOf { it.amount }
 
     fun buildMonthOptionsForYear(
         referenceDate: Date,
