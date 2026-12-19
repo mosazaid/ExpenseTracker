@@ -383,7 +383,7 @@ fun MainScreen(
             composable<com.mousa.mizani.presentation.navigation.PaydayCalendar> { com.mousa.mizani.presentation.feature.calendar.PaydayCalendarScreen(navController) }
             composable<com.mousa.mizani.presentation.navigation.SavingsGoals> { com.mousa.mizani.presentation.feature.goals.SavingsGoalsScreen(navController) }
             composable<com.mousa.mizani.presentation.navigation.Badges> { com.mousa.mizani.presentation.feature.gamification.BadgesScreen(navController) }
-            composable<com.mousa.mizani.presentation.navigation.MotivationSettings> { com.mousa.mizani.presentation.feature.gamification.MotivationSettingsScreen(navController) }
+            composable<com.mousa.mizani.presentation.navigation.FeatureSettings> { com.mousa.mizani.presentation.feature.features.FeatureSettingsScreen(navController) }
             composable<DatabaseBrowser> { DatabaseBrowserScreen(navController) }
             composable<Onboarding>     { OnboardingScreen(onFinish = { navController.popBackStack() }) }
             composable<ZakahCalculator> { ZakahCalculatorScreen(navController) }

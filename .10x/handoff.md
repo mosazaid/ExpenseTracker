@@ -8,6 +8,7 @@
 - Screens split: Overview → `Overview*.kt`, History → `HistoryFilterControls.kt` and `HistoryDropdowns.kt`, Prayer → `Prayer*.kt`. The `HistoryScreen` composable itself is still long (about 550 lines of state and list); a state holder would be the next step.
 - Checks: 553 unit tests pass; `assembleDebug` succeeds.
 - Installed 2026-12-19 with `adb install -r -t`; Overview, History, More, Goals and Payday calendar checked by screenshots.
+- Show and hide features (ADR-010), built 2026-12-19: setup screen once after the guide or update (`MainActivity`), Settings > "Show and hide features" (replaces Motivation), Overview cards and More tool groups hidden by choice, hawl and prayer notifications silent while Islamic tools are hidden. Code: `domain/features/FeatureChoices.kt`, `data/preferences/FeaturePreferences.kt`, `presentation/feature/features/`.
 - Next:
   - Check by screenshots: Overview challenge card, More → Goals and Payday calendar, Settings → Motivation and "Read bank notifications", the widget, and the Arabic layout.
 

@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -29,10 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mousa.mizani.R
-import com.mousa.mizani.data.preferences.GameFeature
 import com.mousa.mizani.domain.gamification.Badge
 import com.mousa.mizani.presentation.common.AppTopBar
-import com.mousa.mizani.presentation.feature.settings.components.SettingsSwitchRow
 
 private const val LOCKED_ALPHA = 0.4f
 
@@ -72,31 +68,6 @@ private fun BadgeRow(badge: Badge, isEarned: Boolean) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(text.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(text.howTo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
-/** Settings → Motivation: one switch per gamification feature. */
-@Composable
-fun MotivationSettingsScreen(navController: NavController, viewModel: GamificationViewModel = hiltViewModel()) {
-    val enabled by viewModel.enabledFeatures.collectAsState()
-    Scaffold(topBar = { AppTopBar(title = stringResource(R.string.game_settings_title), navController = navController, canNavigateBack = true) }) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            Text(
-                stringResource(R.string.game_settings_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp)
-            )
-            GameFeature.entries.forEach { feature ->
-                val text = feature.text()
-                SettingsSwitchRow(
-                    title = stringResource(text.title),
-                    summary = stringResource(text.summary),
-                    checked = feature in enabled,
-                    onCheckedChange = { viewModel.setFeatureEnabled(feature, it) }
-                )
             }
         }
     }

@@ -23,6 +23,8 @@ import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.mousa.mizani.R
+import com.mousa.mizani.domain.features.FeatureChoices
+import com.mousa.mizani.domain.features.ToolGroup
 import com.mousa.mizani.presentation.navigation.Categories
 import com.mousa.mizani.presentation.navigation.CurrencyExchangeTracker
 import com.mousa.mizani.presentation.navigation.Debts
@@ -52,7 +54,9 @@ data class MoreEntry(
     val group: MoreGroup,
     @StringRes val labelRes: Int,
     val icon: ImageVector,
-    val destination: Any
+    val destination: Any,
+    /** The group that hides this entry, or null for screens that always show. */
+    val toolGroup: ToolGroup? = null
 )
 
 /** Everything the More screen links to. The list order is the order on screen. */
@@ -60,37 +64,43 @@ object MoreMenu {
     val entries: List<MoreEntry> = listOf(
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_salary_plan, Icons.Outlined.Savings, SalaryPlan),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_recurring, Icons.Outlined.Autorenew, Recurring),
-        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_calendar, Icons.Default.CalendarMonth, com.mousa.mizani.presentation.navigation.PaydayCalendar),
+        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_calendar, Icons.Default.CalendarMonth, com.mousa.mizani.presentation.navigation.PaydayCalendar, ToolGroup.PLANNING_EXTRAS),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_budgets, Icons.Default.Category, Categories),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_loans, Icons.Default.AccountBalance, Loans),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_debts, Icons.Default.Handshake, Debts),
         MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_vault, Icons.Outlined.Lock, DepositVault),
-        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_goals, Icons.Default.Flag, com.mousa.mizani.presentation.navigation.SavingsGoals),
+        MoreEntry(MoreGroup.EVERYDAY, R.string.more_item_goals, Icons.Default.Flag, com.mousa.mizani.presentation.navigation.SavingsGoals, ToolGroup.PLANNING_EXTRAS),
 
-        MoreEntry(MoreGroup.PLAN_TRAVEL, R.string.more_item_trips, Icons.Default.FlightTakeoff, TravelModeTrips),
+        MoreEntry(MoreGroup.PLAN_TRAVEL, R.string.more_item_trips, Icons.Default.FlightTakeoff, TravelModeTrips, ToolGroup.TRAVEL),
         MoreEntry(
             MoreGroup.PLAN_TRAVEL,
             R.string.more_item_exchange,
             Icons.Default.CurrencyExchange,
-            CurrencyExchangeTracker
+            CurrencyExchangeTracker,
+            ToolGroup.TRAVEL
         ),
         MoreEntry(
             MoreGroup.PLAN_TRAVEL,
             R.string.more_item_price_memory,
             Icons.Default.PriceChange,
-            PriceHistoryTracker
+            PriceHistoryTracker,
+            ToolGroup.PLANNING_EXTRAS
         ),
-        MoreEntry(MoreGroup.PLAN_TRAVEL, R.string.more_item_runway, Icons.Default.Shield, FinancialRunway),
+        MoreEntry(MoreGroup.PLAN_TRAVEL, R.string.more_item_runway, Icons.Default.Shield, FinancialRunway, ToolGroup.PLANNING_EXTRAS),
 
-        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_zakah, Icons.Outlined.VolunteerActivism, ZakahCalculator),
-        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_sadaqah, Icons.Default.Savings, SadaqahJar),
-        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_prayer, Icons.Outlined.Explore, PrayerQiblah),
-        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_murabaha, Icons.Default.Calculate, MurabahaSimulator),
+        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_zakah, Icons.Outlined.VolunteerActivism, ZakahCalculator, ToolGroup.ISLAMIC),
+        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_sadaqah, Icons.Default.Savings, SadaqahJar, ToolGroup.ISLAMIC),
+        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_prayer, Icons.Outlined.Explore, PrayerQiblah, ToolGroup.ISLAMIC),
+        MoreEntry(MoreGroup.ISLAMIC, R.string.more_item_murabaha, Icons.Default.Calculate, MurabahaSimulator, ToolGroup.ISLAMIC),
 
         MoreEntry(MoreGroup.APP, R.string.more_item_badges, Icons.Default.EmojiEvents, com.mousa.mizani.presentation.navigation.Badges),
         MoreEntry(MoreGroup.APP, R.string.settings, Icons.Default.Settings, SettingsDestination),
         MoreEntry(MoreGroup.APP, R.string.more_item_help, Icons.AutoMirrored.Outlined.HelpOutline, Onboarding)
     )
+
+    /** The entries to show: those of hidden tool groups are left out. */
+    fun visibleEntries(choices: FeatureChoices): List<MoreEntry> =
+        entries.filter { entry -> entry.toolGroup?.let(choices::shows) ?: true }
 }
 
 /** Three tiles per row, or two when text is large or a tile would be too narrow. */

@@ -15,6 +15,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.mousa.mizani.R
+import com.mousa.mizani.domain.features.HomeCard
 import com.mousa.mizani.presentation.feature.recurring.due.DueRecurringBanner
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -53,7 +54,8 @@ fun OverviewScreen(
     loansViewModel: LoansViewModel = hiltViewModel(),
     budgetViewModel: BudgetViewModel = hiltViewModel(),
     planViewModel: SalaryPlanCardViewModel = hiltViewModel(),
-    gameViewModel: com.mousa.mizani.presentation.feature.gamification.GamificationViewModel = hiltViewModel()
+    gameViewModel: com.mousa.mizani.presentation.feature.gamification.GamificationViewModel = hiltViewModel(),
+    choicesViewModel: com.mousa.mizani.presentation.feature.features.FeatureChoicesViewModel = hiltViewModel()
 ) {
     val monthMode by viewModel.monthMode.collectAsState()
     val calcPrefs by viewModel.calculationPreferences.collectAsState()
@@ -88,6 +90,7 @@ fun OverviewScreen(
     val monthSummary by viewModel.monthSummary.collectAsState()
 
     val game by gameViewModel.state.collectAsState()
+    val choices by choicesViewModel.choices.collectAsState()
     val challenge by gameViewModel.challenge.collectAsState()
     val categoryNames = categoryMap.mapValues { (_, category) -> com.mousa.mizani.presentation.common.localizedCategoryName(category.name) }
     val gameUi = rememberOverviewGameUi()
@@ -229,7 +232,7 @@ fun OverviewScreen(
             }
 
             // 5. Preserved for Loans Banner (if active)
-            if (preservedAmount > 0) {
+            if (choices.shows(HomeCard.LOAN_BANNERS) && preservedAmount > 0) {
                 val spendable = (totalAvailable - preservedAmount).coerceAtLeast(0.0)
                 item(key = "preserved-loan-banner") {
                     PreservedLoanCard(
@@ -241,7 +244,7 @@ fun OverviewScreen(
             }
 
             // 5b. Paid Loans Banner (if loans paid this month)
-            if (monthSummary.totalPaidLoans > 0) {
+            if (choices.shows(HomeCard.LOAN_BANNERS) && monthSummary.totalPaidLoans > 0) {
                 item(key = "paid-loans-banner") {
                     PaidLoanCard(
                         paidAmount = monthSummary.totalPaidLoans,
@@ -252,58 +255,66 @@ fun OverviewScreen(
             }
 
             // 6. Monthly Financial Overview (Spending progress, metrics & breakdown)
-            item(key = "month-summary-card") {
-                MonthlyFinancialSummaryCard(
-                    monthSummary = monthSummary,
-                    isExpanded = summaryExpanded,
-                    onToggleExpand = { summaryExpanded = !summaryExpanded }
-                )
+            if (choices.shows(HomeCard.MONTH_SUMMARY)) {
+                item(key = "month-summary-card") {
+                    MonthlyFinancialSummaryCard(
+                        monthSummary = monthSummary,
+                        isExpanded = summaryExpanded,
+                        onToggleExpand = { summaryExpanded = !summaryExpanded }
+                    )
+                }
             }
 
             // 7. Gamified Financial Health Score Card
-            item(key = "financial-health-score-card") {
-                FinancialHealthScoreCard(
-                    totalIncome = monthSummary.monthIncome,
-                    totalExpense = monthSummary.monthExpense,
-                    budgetAdherenceRatio = if (budgetProgressMap.isNotEmpty()) {
-                        val normalCount = budgetProgressMap.values.count { !it.isOverBudget }
-                        (normalCount.toFloat() / budgetProgressMap.size.toFloat()).coerceIn(0f, 1f)
-                    } else 0.85f,
-                    activeLoansUnpaidCount = monthSummary.dueReminders.size,
-                    previousScore = game.previousHealthScore.takeIf { com.mousa.mizani.data.preferences.GameFeature.HEALTH_TREND in game.features },
-                    onScore = gameViewModel::saveHealthScore
-                )
+            if (choices.shows(HomeCard.HEALTH_SCORE)) {
+                item(key = "financial-health-score-card") {
+                    FinancialHealthScoreCard(
+                        totalIncome = monthSummary.monthIncome,
+                        totalExpense = monthSummary.monthExpense,
+                        budgetAdherenceRatio = if (budgetProgressMap.isNotEmpty()) {
+                            val normalCount = budgetProgressMap.values.count { !it.isOverBudget }
+                            (normalCount.toFloat() / budgetProgressMap.size.toFloat()).coerceIn(0f, 1f)
+                        } else 0.85f,
+                        activeLoansUnpaidCount = monthSummary.dueReminders.size,
+                        previousScore = game.previousHealthScore.takeIf { com.mousa.mizani.data.preferences.GameFeature.HEALTH_TREND in game.features },
+                        onScore = gameViewModel::saveHealthScore
+                    )
+                }
             }
 
             // 7b. Salary plan and the budget closest to its limit
-            item(key = "plan-and-budgets-card") {
-                PlanAndBudgetsCard(
-                    plan = salaryPlan,
-                    budgets = budgetProgressMap.values,
-                    categoryMap = categoryMap,
-                    onOpenPlan = { navController.navigate(SalaryPlan) },
-                    onOpenBudgets = { navController.navigate(Budgets) }
-                )
+            if (choices.shows(HomeCard.PLAN_BUDGETS)) {
+                item(key = "plan-and-budgets-card") {
+                    PlanAndBudgetsCard(
+                        plan = salaryPlan,
+                        budgets = budgetProgressMap.values,
+                        categoryMap = categoryMap,
+                        onOpenPlan = { navController.navigate(SalaryPlan) },
+                        onOpenBudgets = { navController.navigate(Budgets) }
+                    )
+                }
             }
 
             // 8. Smart Financial Insights Card
-            item(key = "financial-insights-card") {
-                FinancialInsightsCard(
-                    totalIncome = monthSummary.monthIncome,
-                    totalExpense = monthSummary.monthExpense,
-                    recurringExpense = monthSummary.monthRecurringExpense,
-                    totalWallet = monthSummary.walletBalance,
-                    carriedForwardBalance = monthSummary.broughtForward,
-                    currentAvailableBalance = totalAvailable,
-                    periodStartDate = monthSummary.monthBounds?.start,
-                    periodEndDate = monthSummary.monthBounds?.end,
-                    cycleLabel = monthSummary.monthBounds?.label,
-                    calcPrefs = calcPrefs
-                )
+            if (choices.shows(HomeCard.INSIGHTS)) {
+                item(key = "financial-insights-card") {
+                    FinancialInsightsCard(
+                        totalIncome = monthSummary.monthIncome,
+                        totalExpense = monthSummary.monthExpense,
+                        recurringExpense = monthSummary.monthRecurringExpense,
+                        totalWallet = monthSummary.walletBalance,
+                        carriedForwardBalance = monthSummary.broughtForward,
+                        currentAvailableBalance = totalAvailable,
+                        periodStartDate = monthSummary.monthBounds?.start,
+                        periodEndDate = monthSummary.monthBounds?.end,
+                        cycleLabel = monthSummary.monthBounds?.label,
+                        calcPrefs = calcPrefs
+                    )
+                }
             }
 
             // 8b. Pending Bank SMS Review Inbox
-            if (pendingSmsList.isNotEmpty()) {
+            if (choices.shows(HomeCard.SMS_INBOX) && pendingSmsList.isNotEmpty()) {
                 item(key = "pending-sms-review-inbox") {
                     PendingSmsReviewSection(
                         items = pendingSmsList,
@@ -314,23 +325,25 @@ fun OverviewScreen(
             }
 
             // 9. Recent Activity Preview
-            item(key = "recent-activity-preview") {
-                RecentActivityCard(
-                    recentTransactions = recentTransactions,
-                    categoryMap = categoryMap,
-                    onViewAll = {
-                        navController.navigate(History) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+            if (choices.shows(HomeCard.RECENT_ACTIVITY)) {
+                item(key = "recent-activity-preview") {
+                    RecentActivityCard(
+                        recentTransactions = recentTransactions,
+                        categoryMap = categoryMap,
+                        onViewAll = {
+                            navController.navigate(History) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                            launchSingleTop = true
-                            restoreState = true
+                        },
+                        onTransactionClick = { txn ->
+                            detailTarget = txn
                         }
-                    },
-                    onTransactionClick = { txn ->
-                        detailTarget = txn
-                    }
-                )
+                    )
+                }
             }
 
         }

@@ -5,7 +5,9 @@ import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.mousa.mizani.data.preferences.FeaturePreferences
 import com.mousa.mizani.data.preferences.ZakahPreferences
+import com.mousa.mizani.domain.features.ToolGroup
 import com.mousa.mizani.domain.islamic.HawlReminder
 import com.mousa.mizani.util.NotificationHelper
 import dagger.assisted.Assisted
@@ -19,12 +21,15 @@ class HawlReminderWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val zakahPreferences: ZakahPreferences,
+    private val featurePreferences: FeaturePreferences,
     private val notificationHelper: NotificationHelper
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = try {
+        // Islamic tools hidden (ADR-010): no hawl notifications until they are shown again.
+        val islamicShown = featurePreferences.choices.first().shows(ToolGroup.ISLAMIC)
         val start = zakahPreferences.hawlStartMillis.first()
-        if (start != null) {
+        if (islamicShown && start != null) {
             val now = System.currentTimeMillis()
             val stage = HawlReminder.stageToRemind(start, now, zakahPreferences.remindedStages.first())
             if (stage != null) {

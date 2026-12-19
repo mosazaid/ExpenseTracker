@@ -61,8 +61,6 @@
     <string name="badge_goal_how">ادّخر نحو هدف ادخار.</string>
 
     <string name="game_settings_title">التحفيز</string>
-    <string name="game_settings_summary">السلسلة، النتيجة، الأوسمة والمزيد</string>
-    <string name="game_settings_intro">فعّل ما يفيدك فقط. لا شيء هنا يغيّر سجلاتك.</string>
     <string name="game_feature_streak">سلسلة التسجيل</string>
     <string name="game_feature_streak_desc">أيام متتالية بمعاملات، في النظرة العامة.</string>
     <string name="game_feature_scorecard">نتيجة الراتب</string>

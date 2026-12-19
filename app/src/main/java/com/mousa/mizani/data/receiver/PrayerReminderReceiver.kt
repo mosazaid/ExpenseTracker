@@ -3,7 +3,9 @@
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.mousa.mizani.data.preferences.FeaturePreferences
 import com.mousa.mizani.data.preferences.UserPreferences
+import com.mousa.mizani.domain.features.ToolGroup
 import com.mousa.mizani.domain.prayer.PrayerCalculationMethod
 import com.mousa.mizani.domain.prayer.PrayerTimesCalculator
 import com.mousa.mizani.util.AlarmScheduler
@@ -28,6 +30,9 @@ class PrayerReminderReceiver : BroadcastReceiver() {
     @Inject
     lateinit var alarmScheduler: AlarmScheduler
 
+    @Inject
+    lateinit var featurePreferences: FeaturePreferences
+
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         val prayerName = intent.getStringExtra(EXTRA_PRAYER_NAME) ?: "Prayer"
@@ -50,7 +55,9 @@ class PrayerReminderReceiver : BroadcastReceiver() {
                                 "isha" -> userPreferences.ishaAlertEnabled.first()
                                 else -> false
                             }
-                            if (isPrayerEnabled) {
+                            // Islamic tools hidden (ADR-010): stay quiet, but keep the daily chain going.
+                            val islamicShown = featurePreferences.choices.first().shows(ToolGroup.ISLAMIC)
+                            if (isPrayerEnabled && islamicShown) {
                                 val soundKey = userPreferences.prayerAdhanSound.first()
                                 val soundOption = com.mousa.mizani.domain.prayer.AdhanSoundOption.fromId(soundKey)
                                 notificationHelper.showPrayerReminderNotification(prayerName, prayerTime, soundOption)

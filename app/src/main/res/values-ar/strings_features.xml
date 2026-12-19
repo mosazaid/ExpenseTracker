@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- إظهار الميزات وإخفاؤها (ADR-010) -->
+    <string name="features_title">إظهار الميزات وإخفاؤها</string>
+    <string name="features_settings_summary">بطاقات النظرة العامة، أدوات المزيد، والتحفيز</string>
+    <string name="features_setup_title">اجعل ميزاني على ذوقك</string>
+    <string name="features_setup_done">تم</string>
+    <string name="features_intro">اختر ما تريد أن تراه. الإخفاء لا يحذف شيئًا، ويمكنك إعادته في أي وقت من الإعدادات.</string>
+    <string name="features_preset_simple">بسيط</string>
+    <string name="features_preset_everything">كل شيء</string>
+    <string name="features_group_cards">بطاقات النظرة العامة</string>
+    <string name="features_group_tools">الأدوات في المزيد</string>
+
+    <string name="features_card_month">ملخص الشهر</string>
+    <string name="features_card_month_summary">الدخل والصرف وما تبقى هذا الشهر</string>
+    <string name="features_card_health">مؤشر الصحة المالية</string>
+    <string name="features_card_health_summary">تقييم لسير هذا الشهر</string>
+    <string name="features_card_plan">الخطة والميزانيات</string>
+    <string name="features_card_plan_summary">ما يبقى حرًا بعد خطة الراتب، والميزانية الأقرب لحدها</string>
+    <string name="features_card_insights">رؤى ذكية</string>
+    <string name="features_card_insights_summary">سرعة الصرف ونصائح لهذه الفترة</string>
+    <string name="features_card_sms">صندوق رسائل البنك</string>
+    <string name="features_card_sms_summary">دفعات قُرئت من رسائل البنك وتنتظر تأكيدك</string>
+    <string name="features_card_recent">آخر الحركات</string>
+    <string name="features_card_recent_summary">أحدث ما أدخلته</string>
+    <string name="features_card_loans">لافتات القروض</string>
+    <string name="features_card_loans_summary">المال المحجوز للقروض والقروض المدفوعة هذا الشهر</string>
+
+    <string name="features_tool_islamic">الأدوات الإسلامية</string>
+    <string name="features_tool_islamic_summary">الزكاة، الصدقة، الصلاة والقبلة، المرابحة. إخفاؤها يوقف أيضًا تنبيهات الحول والصلاة.</string>
+    <string name="features_tool_travel">السفر</string>
+    <string name="features_tool_travel_summary">الرحلات وتحويل العملات</string>
+    <string name="features_tool_planning">إضافات التخطيط</string>
+    <string name="features_tool_planning_summary">تقويم الراتب، الأهداف، مدة الأمان، وذاكرة الأسعار</string>
+</resources>

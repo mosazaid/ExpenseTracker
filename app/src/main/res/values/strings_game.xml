@@ -62,8 +62,6 @@
 
     <!-- Settings -->
     <string name="game_settings_title">Motivation</string>
-    <string name="game_settings_summary">Streak, scorecard, badges and more</string>
-    <string name="game_settings_intro">Turn on only what helps you. Nothing here changes your records.</string>
     <string name="game_feature_streak">Recording streak</string>
     <string name="game_feature_streak_desc">Days in a row with an entry, on Overview.</string>
     <string name="game_feature_scorecard">Salary scorecard</string>

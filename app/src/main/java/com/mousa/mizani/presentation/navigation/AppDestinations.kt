@@ -37,7 +37,7 @@ import kotlinx.serialization.Serializable
 @Serializable object Badges
 @Serializable object SavingsGoals
 @Serializable object PaydayCalendar
-@Serializable object MotivationSettings
+@Serializable object FeatureSettings
 
 // ── Settings pages ───────────────────────────────────────────────────────────
 @Serializable object AppearanceSettings

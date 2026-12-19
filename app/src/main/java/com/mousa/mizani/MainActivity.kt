@@ -37,6 +37,8 @@ import com.mousa.mizani.presentation.feature.main.MainScreen
 import com.mousa.mizani.presentation.theme.MizaniTheme
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import com.mousa.mizani.data.preferences.FeaturePreferences
+import com.mousa.mizani.presentation.feature.features.FeatureSetupScreen
 import com.mousa.mizani.presentation.feature.onboarding.OnboardingScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -49,6 +51,9 @@ class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var openingPromptSession: OpeningPromptSession
+
+    @Inject
+    lateinit var featurePreferences: FeaturePreferences
 
     private val pendingLaunch = mutableStateOf(LaunchRequest())
 
@@ -70,6 +75,8 @@ class MainActivity : FragmentActivity() {
             val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val themePalette by userPreferences.themePalette.collectAsState(initial = com.mousa.mizani.data.preferences.ThemePalette.EMERALD)
             val onboardingCompleted by userPreferences.onboardingCompleted
+                .collectAsState<Boolean, Boolean?>(initial = null)
+            val featureSetupDone by featurePreferences.setupDone
                 .collectAsState<Boolean, Boolean?>(initial = null)
             val isDark = when (themeMode) {
                 ThemeMode.LIGHT -> false
@@ -100,17 +107,22 @@ class MainActivity : FragmentActivity() {
                             )
                         }
                     ) {
-                        MainScreen(
-                            initialRecurringId = pendingLaunch.value.recurringId,
-                            initialRecurringDueMillis = pendingLaunch.value.recurringDueMillis,
-                            onRecurringHandled = {
-                                pendingLaunch.value = pendingLaunch.value.withoutRecurring()
-                            },
-                            initialNavigateTo = pendingLaunch.value.navigationTarget,
-                            onNavigateHandled = {
-                                pendingLaunch.value = pendingLaunch.value.copy(navigationTarget = null)
-                            }
-                        )
+                        when (featureSetupDone) {
+                            // Once, after the guide or after updating (ADR-010).
+                            false -> FeatureSetupScreen(modifier = Modifier.safeDrawingPadding(), onDone = {})
+                            true -> MainScreen(
+                                initialRecurringId = pendingLaunch.value.recurringId,
+                                initialRecurringDueMillis = pendingLaunch.value.recurringDueMillis,
+                                onRecurringHandled = {
+                                    pendingLaunch.value = pendingLaunch.value.withoutRecurring()
+                                },
+                                initialNavigateTo = pendingLaunch.value.navigationTarget,
+                                onNavigateHandled = {
+                                    pendingLaunch.value = pendingLaunch.value.copy(navigationTarget = null)
+                                }
+                            )
+                            null -> Unit
+                        }
                     }
                 }
             }

@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ImportExport
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
@@ -137,10 +137,10 @@ fun SettingsScreen(
             )
 
             SettingsNavRow(
-                title = stringResource(R.string.game_settings_title),
-                summary = stringResource(R.string.game_settings_summary),
-                icon = Icons.Outlined.EmojiEvents,
-                onClick = { navController.navigate(com.mousa.mizani.presentation.navigation.MotivationSettings) }
+                title = stringResource(R.string.features_title),
+                summary = stringResource(R.string.features_settings_summary),
+                icon = Icons.Outlined.Tune,
+                onClick = { navController.navigate(com.mousa.mizani.presentation.navigation.FeatureSettings) }
             )
 
             HorizontalDivider()

@@ -25,7 +25,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.mousa.mizani.presentation.feature.features.FeatureChoicesViewModel
 import com.mousa.mizani.BuildConfig
 import com.mousa.mizani.R
 import com.mousa.mizani.presentation.common.AppTopBar
@@ -41,7 +45,8 @@ import com.mousa.mizani.presentation.feature.settings.components.SettingsNavRow
 private val ScreenPadding = 16.dp
 
 @Composable
-fun MoreScreen(navController: NavController) {
+fun MoreScreen(navController: NavController, choicesViewModel: FeatureChoicesViewModel = hiltViewModel()) {
+    val choices by choicesViewModel.choices.collectAsState()
     Scaffold(
         topBar = {
             AppTopBar(
@@ -67,7 +72,7 @@ fun MoreScreen(navController: NavController) {
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 48.dp)
             ) {
-                MoreMenu.entries.groupBy { it.group }.forEach { (group, entries) ->
+                MoreMenu.visibleEntries(choices).groupBy { it.group }.forEach { (group, entries) ->
                     moreGroup(group, entries, columns, onEntryClick)
                 }
                 item { MoreFooter() }
