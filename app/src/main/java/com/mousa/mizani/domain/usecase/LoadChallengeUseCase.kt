@@ -9,6 +9,7 @@ import com.mousa.mizani.domain.gamification.Challenge
 import com.mousa.mizani.domain.gamification.ChallengeProgress
 import com.mousa.mizani.domain.gamification.ChallengeRules
 import com.mousa.mizani.domain.gamification.EpochDays
+import com.mousa.mizani.domain.repository.ICategoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -20,6 +21,7 @@ data class ChallengeState(val active: ChallengeProgress? = null, val suggestion:
 
 class LoadChallengeUseCase @Inject constructor(
     private val loadSalaryPlan: LoadSalaryPlanUseCase,
+    private val categoryRepository: ICategoryRepository,
     private val periodCalculator: PeriodCalculator,
     private val userPreferences: UserPreferences,
     private val gamePreferences: GamificationPreferences
@@ -35,7 +37,8 @@ class LoadChallengeUseCase @Inject constructor(
         }
         if (gamePreferences.challengeSkippedPeriod.first() == currentStart) return@withContext ChallengeState()
         val rows = loadSalaryPlan(now).summary.rows
-        ChallengeState(suggestion = ChallengeRules.suggest(rows, currentStart))
+        val catchAll = categoryRepository.getAllCategoriesSnapshot().filter { ChallengeRules.isCatchAll(it.name) }.map { it.id }.toSet()
+        ChallengeState(suggestion = ChallengeRules.suggest(rows, currentStart, catchAll))
     }
 
     /** Money spent in the capped category, or no-spend days marked, within the challenge's own salary. */

@@ -25,6 +25,30 @@ class ChallengesTest {
     }
 
     @Test
+    fun `skips the catch-all category even when it is closest to running over`() {
+        val rows = listOf(
+            row(9, "Other", reserved = 65.0, spent = 64.0),
+            row(2, "Fuel", reserved = 60.0, spent = 20.0)
+        )
+        assertEquals(
+            Challenge.CategoryCap(categoryId = 2, limit = 60.0, periodStart = start),
+            ChallengeRules.suggest(rows, start, skipCategoryIds = setOf(9L))
+        )
+    }
+
+    @Test
+    fun `falls back to no-spend days when only the catch-all category is planned`() {
+        val rows = listOf(row(9, "Other", reserved = 65.0, spent = 64.0))
+        assertEquals(Challenge.NoSpendDays(target = 4, periodStart = start), ChallengeRules.suggest(rows, start, setOf(9L)))
+    }
+
+    @Test
+    fun `recognises catch-all category names in English and Arabic`() {
+        listOf("Other", " others ", "أخرى", "اخرى", "Misc").forEach { assertEquals(it, true, ChallengeRules.isCatchAll(it)) }
+        listOf("Fuel", "Other bills").forEach { assertEquals(it, false, ChallengeRules.isCatchAll(it)) }
+    }
+
+    @Test
     fun `without a plan it suggests no-spend days`() {
         assertEquals(Challenge.NoSpendDays(target = 4, periodStart = start), ChallengeRules.suggest(emptyList(), start))
     }

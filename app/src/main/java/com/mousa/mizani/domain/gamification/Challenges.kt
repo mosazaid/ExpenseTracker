@@ -35,9 +35,18 @@ object ChallengeRules {
     const val NO_SPEND_TARGET = 4
     private const val TOLERANCE = 0.0005
 
-    /** The planned category nearest to running over, or no-spend days when nothing is planned. */
-    fun suggest(rows: List<ReserveProgress>, periodStart: Long): Challenge {
-        val atRisk = rows.groupBy { it.key.categoryId }
+    /** Names of a catch-all category: it holds whatever fits nowhere else, so a cap on it teaches nothing. */
+    private val CATCH_ALL_NAMES = setOf("other", "others", "misc", "miscellaneous", "أخرى", "اخرى", "متفرقات")
+
+    fun isCatchAll(categoryName: String): Boolean = categoryName.trim().lowercase() in CATCH_ALL_NAMES
+
+    /**
+     * The planned category nearest to running over, leaving out [skipCategoryIds] (the catch-all ones),
+     * or no-spend days when nothing else is planned.
+     */
+    fun suggest(rows: List<ReserveProgress>, periodStart: Long, skipCategoryIds: Set<Long> = emptySet()): Challenge {
+        val atRisk = rows.filter { it.key.categoryId !in skipCategoryIds }
+            .groupBy { it.key.categoryId }
             .map { (categoryId, group) -> Triple(categoryId, group.sumOf { it.reserved }, group.sumOf { it.spent }) }
             .filter { (_, reserved, _) -> reserved > 0.0 }
             .maxByOrNull { (_, reserved, spent) -> spent / reserved }
