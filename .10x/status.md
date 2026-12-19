@@ -15,13 +15,14 @@
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-18): `testDebugUnitTest` 553 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-18): `testDebugUnitTest` 556 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
 
 ## App review build (2026-12-18, not committed)
 - Add screen split (ADR-008); gamification with a switch per feature in Settings, Motivation; savings goals (More, Goals) with Car, Travel, Umrah and Home suggestions; end-of-salary choice (carry, vault, wallet or none); debt repayments default to the vault.
 - Challenges (one per salary, Overview card); payday calendar (More); hawl reminder (daily worker, a week before and on the day); price note after saving; "Free until salary" widget.
 - Bank notification reading (Settings, Money, "Read bank notifications" opens Android notification access). The paste-SMS button stays. Confirmed inbox items now keep income or expense type.
-- Overview, History and Prayer & Qibla split into smaller files (each under 800 lines).
+- Overview, History and Prayer & Qibla split into smaller files (each under 800 lines). Theme.kt (849 lines) and SubcategoryComparisonCard.kt (816) split too: no source file is over 800 lines now.
+- Challenges never suggest a catch-all category (Other, Misc, أخرى); with nothing else planned they offer no-spend days.
 - All new state outside Room (ADR-009); database still version 25.
 - On the phone 2026-12-19 (`adb install -r -t`, data kept), checked by screenshots only: the app opens with balances intact; Overview shows the streak, challenge offer, plan card and health score; History filters; More lists Payday calendar and Goals; both screens open. No buttons that change data were tapped.
 - Not checked on a device: the widget, bank notification reading, hawl reminder notification, the Arabic layout of the new screens.
