@@ -46,15 +46,6 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
-data class BudgetWarningInfo(
-    val categoryName: String,
-    val currentSpent: Double,
-    val projectedSpent: Double,
-    val limit: Double,
-    val isExceeded: Boolean,
-    val transactionAmount: Double = 0.0
-)
-
 @HiltViewModel
 class AddEditTransactionViewModel @Inject constructor(
     private val transactionRepository: ITransactionRepository,
@@ -72,8 +63,12 @@ class AddEditTransactionViewModel @Inject constructor(
     private val alertRepository: IAlertRepository,
     private val notificationHelper: NotificationHelper,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
-    private val recordRecurringOccurrence: RecordRecurringOccurrenceUseCase
-) : ViewModel() {
+    private val recordRecurringOccurrence: RecordRecurringOccurrenceUseCase,
+    private val loadEntryContext: com.mousa.mizani.domain.usecase.LoadEntryContextUseCase
+) : ViewModel(), AddTransactionFormActions {
+
+    /** Recent entries and this salary's plan, loaded once for ordering and the after-save line. */
+    private val entryContext = MutableStateFlow(com.mousa.mizani.domain.usecase.EntryContext())
 
     private val _uiState = MutableStateFlow(AddEditTransactionUiState())
     val uiState: StateFlow<AddEditTransactionUiState> = _uiState.asStateFlow()
@@ -88,6 +83,7 @@ class AddEditTransactionViewModel @Inject constructor(
     private var isRecurringFormSaved = false
 
     init {
+        viewModelScope.launch { loadEntryContextSafely() }
         viewModelScope.launch {
             tripRepository.getAllTrips().collect { trips ->
                 _uiState.value = _uiState.value.copy(availableTrips = trips)
@@ -104,6 +100,17 @@ class AddEditTransactionViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    /** Only ordering and the after-save line depend on it, so the form works without it. */
+    private suspend fun loadEntryContextSafely() {
+        try {
+            entryContext.value = loadEntryContext()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("AddEditTransaction", "Entry history not loaded", e)
         }
     }
 
@@ -212,7 +219,7 @@ class AddEditTransactionViewModel @Inject constructor(
         return true
     }
 
-    fun setSplitMode(enabled: Boolean) {
+    override fun setSplitMode(enabled: Boolean) {
         _uiState.value = _uiState.value.copy(isSplitMode = enabled)
         if (enabled && _uiState.value.splits.isEmpty()) {
             val mainAmount = _uiState.value.amount
@@ -227,16 +234,16 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun setReceiptImagePath(path: String?) {
+    override fun setReceiptImagePath(path: String?) {
         _uiState.value = _uiState.value.copy(receiptImagePath = path)
     }
 
-    fun addSplitItem(split: TransactionSplitItem = TransactionSplitItem()) {
+    override fun addSplitItem(split: TransactionSplitItem) {
         val current = _uiState.value.splits
         _uiState.value = _uiState.value.copy(splits = current + split)
     }
 
-    fun updateSplitItem(index: Int, split: TransactionSplitItem) {
+    override fun updateSplitItem(index: Int, split: TransactionSplitItem) {
         val current = _uiState.value.splits.toMutableList()
         if (index in current.indices) {
             current[index] = split
@@ -244,7 +251,7 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun removeSplitItem(index: Int) {
+    override fun removeSplitItem(index: Int) {
         val current = _uiState.value.splits.toMutableList()
         if (index in current.indices) {
             current.removeAt(index)
@@ -515,35 +522,40 @@ class AddEditTransactionViewModel @Inject constructor(
             original.accountType != state.accountType
     }
 
-    fun updateAmount(amount: String) {
+    override fun updateAmount(amount: String) {
         _uiState.value = _uiState.value.copy(amount = amount)
     }
 
-    fun updateDescription(description: String) {
+    override fun updateDescription(description: String) {
         _uiState.value = _uiState.value.copy(description = description)
     }
 
-    fun updateSubDescription(subDescription: String) {
+    override fun updateSubDescription(subDescription: String) {
         _uiState.value = _uiState.value.copy(subDescription = subDescription)
     }
 
-    fun updateSelectedCategory(category: Category?) {
+    override fun updateSelectedCategory(category: Category?) {
         val isDeptCat = category.isDept()
         val defaultAwaiting = if (isDeptCat && _uiState.value.transactionType == TransactionType.EXPENSE) true else _uiState.value.awaitingReimbursement
         val defaultDebtType = if (isDeptCat) {
             if (_uiState.value.transactionType == TransactionType.EXPENSE) "LENT" else "REPAYMENT"
         } else null
 
-        _uiState.value = _uiState.value.copy(
+        val state = _uiState.value
+        val account = DebtDefaults.accountFor(isDeptCat, state.transactionType, state.isIncomeBorrowedDebt, state.accountType)
+        _uiState.value = state.copy(
             selectedCategory = category,
             awaitingReimbursement = defaultAwaiting,
             debtType = defaultDebtType
         )
+        if (account != state.accountType) updateAccountType(account)
     }
 
-    fun updateTransactionType(type: TransactionType) {
+    override fun updateTransactionType(type: TransactionType) {
         _uiState.value = _uiState.value.copy(
             transactionType = type,
+            // Only expenses can be split.
+            isSplitMode = _uiState.value.isSplitMode && type == TransactionType.EXPENSE,
             selectedCategory = null,
             linkedExpenseId = null,
             awaitingReimbursement = false,
@@ -552,7 +564,7 @@ class AddEditTransactionViewModel @Inject constructor(
         )
     }
 
-    fun updateAccountType(type: AccountType) {
+    override fun updateAccountType(type: AccountType) {
         // Wallet and Deposit expenses are always excluded from monthly operational expenses.
         // The manual toggle is only relevant for CASH/BANK transactions.
         val shouldExclude = when (type) {
@@ -569,15 +581,15 @@ class AddEditTransactionViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(excludeFromMonthExpenses = exclude)
     }
 
-    fun updateSelectedDate(date: Date) {
+    override fun updateSelectedDate(date: Date) {
         _uiState.value = _uiState.value.copy(selectedDate = date)
     }
 
-    fun updateDebtorNote(note: String) {
+    override fun updateDebtorNote(note: String) {
         _uiState.value = _uiState.value.copy(debtorNote = note)
     }
 
-    fun updateAwaitingReimbursement(awaiting: Boolean) {
+    override fun updateAwaitingReimbursement(awaiting: Boolean) {
         _uiState.value = _uiState.value.copy(
             awaitingReimbursement = awaiting,
             debtType = if (awaiting) "LENT" else null,
@@ -585,19 +597,22 @@ class AddEditTransactionViewModel @Inject constructor(
         )
     }
 
-    fun updateIncomeDebtType(isBorrowed: Boolean) {
+    override fun updateIncomeDebtType(isBorrowed: Boolean) {
         _uiState.value = _uiState.value.copy(
             isIncomeBorrowedDebt = isBorrowed,
             debtType = if (isBorrowed) "BORROWED" else "REPAYMENT",
             linkedExpenseId = if (isBorrowed) null else _uiState.value.linkedExpenseId
         )
+        val state = _uiState.value
+        val account = DebtDefaults.accountFor(state.selectedCategory.isDept(), state.transactionType, isBorrowed, state.accountType)
+        if (account != state.accountType) updateAccountType(account)
     }
 
-    fun updateLinkedExpenseId(expenseId: Long?) {
+    override fun updateLinkedExpenseId(expenseId: Long?) {
         _uiState.value = _uiState.value.copy(linkedExpenseId = expenseId)
     }
 
-    fun updateCurrency(newCurrency: String) {
+    override fun updateCurrency(newCurrency: String) {
         val oldCurrency = _uiState.value.currency
         val rate = CurrencyRates.getDefaultRate(newCurrency, "JOD")
         _uiState.value = _uiState.value.copy(
@@ -614,7 +629,7 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun updateOriginalAmount(amountStr: String) {
+    override fun updateOriginalAmount(amountStr: String) {
         _uiState.value = _uiState.value.copy(originalAmount = amountStr)
         val foreign = amountStr.toDoubleOrNull()
         val curr = _uiState.value.currency
@@ -628,7 +643,7 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun updateTripId(tripId: Long?) {
+    override fun updateTripId(tripId: Long?) {
         _uiState.value = _uiState.value.copy(tripId = tripId)
         val matchedTrip = _uiState.value.availableTrips.find { it.id == tripId }
         if (matchedTrip != null && _uiState.value.currency == "JOD") {
@@ -653,6 +668,86 @@ class AddEditTransactionViewModel @Inject constructor(
         return true
     }
 
+    /** [categories] in the order the user usually picks them at this hour and weekday (A2, A4). */
+    fun rankCategories(categories: List<Category>, now: Date = Date()): List<Category> {
+        val calendar = java.util.Calendar.getInstance().apply { time = now }
+        val order = com.mousa.mizani.domain.calculator.EntryRanker.rankCategories(
+            entryContext.value.history,
+            categories.map { it.id },
+            hour = calendar.get(java.util.Calendar.HOUR_OF_DAY),
+            weekday = calendar.get(java.util.Calendar.DAY_OF_WEEK)
+        )
+        val byId = categories.associateBy { it.id }
+        return order.mapNotNull { byId[it] }
+    }
+
+    /** Saved subcategories of [categoryId], most used first. */
+    fun rankSubcategories(categoryId: Long, subCategories: List<SubCategory>): List<SubCategory> {
+        val order = com.mousa.mizani.domain.calculator.EntryRanker.rankSubcategories(
+            entryContext.value.history, categoryId, subCategories.map { it.name }
+        )
+        val byName = subCategories.associateBy { it.name }
+        return order.mapNotNull { byName[it] }
+    }
+
+    /** The form as a [Transaction], or null without an amount or category. */
+    fun buildTransaction(): Transaction? {
+        val state = _uiState.value
+        val amount = TransactionFormMapper.resolveAmount(state) ?: return null
+        return TransactionFormMapper.toTransaction(state, amount, state.selectedCategory.isDept(), Date())
+    }
+
+    /**
+     * Where the category of a new month expense stands once [transaction] is saved (A7).
+     * Null for edits, income, money kept out of the month, or a category with no plan or budget.
+     */
+    suspend fun feedbackFor(transaction: Transaction): com.mousa.mizani.domain.calculator.SaveNote? {
+        val categoryId = transaction.categoryId ?: return null
+        val isNewMonthExpense = transaction.id == 0L &&
+            transaction.type == TransactionType.EXPENSE &&
+            !transaction.excludeFromMonthExpenses
+        if (!isNewMonthExpense) return null
+        val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, transaction.date, monthMode.first())
+        val budget = budgetProgressCalculator.getProgressForCategory(categoryId, bounds.start, bounds.end)
+        val standing = com.mousa.mizani.domain.calculator.SaveFeedback.forCategory(
+            categoryId,
+            entryContext.value.planRows,
+            budget?.let { it.limit to it.spent },
+            extraSpent = transaction.amount
+        )
+        val price = priceChangeFor(transaction, categoryId)
+        return com.mousa.mizani.domain.calculator.SaveNote(standing, price).takeUnless { it.isEmpty }
+    }
+
+    /** Split items against their last recorded price; a single entry against its last expense (C6). */
+    private suspend fun priceChangeFor(transaction: Transaction, categoryId: Long): com.mousa.mizani.domain.calculator.PriceChange? {
+        val memory = com.mousa.mizani.domain.calculator.PriceMemory
+        if (!_uiState.value.isSplitMode) {
+            return memory.compare(transaction, transactionRepository.getTransactionsByCategory(categoryId).first())
+        }
+        val changes = _uiState.value.splits.mapNotNull { item ->
+            val name = item.note.takeIf { it.isNotBlank() } ?: item.subCategoryName
+            val amount = item.amount.toDoubleOrNull()
+            if (name.isNullOrBlank() || amount == null) return@mapNotNull null
+            val last = itemPriceRepository.getLatestPriceForItem(name) ?: return@mapNotNull null
+            if (last.currency != transaction.currency) return@mapNotNull null
+            memory.change(amount, last.unitPrice, name)
+        }
+        return memory.biggest(changes)
+    }
+
+    /** After "Save and add another": a fresh form that keeps the type, account and date (A8). */
+    fun prepareNextEntry() {
+        val kept = _uiState.value
+        resetForm()
+        _uiState.value = _uiState.value.copy(
+            transactionType = kept.transactionType,
+            accountType = kept.accountType,
+            selectedDate = kept.selectedDate,
+            excludeFromMonthExpenses = kept.accountType == AccountType.WALLET || kept.accountType == AccountType.DEPOSIT
+        )
+    }
+
     fun resetForm() {
         val trips = _uiState.value.availableTrips
         val active = _uiState.value.activeTrip
@@ -665,71 +760,13 @@ class AddEditTransactionViewModel @Inject constructor(
         )
     }
 
+    /** Moves the last salary's leftover to the vault or the Wallet (C4). */
+    suspend fun recordLeftoverMove(move: Transaction) {
+        transactionRepository.insertTransaction(move)
+    }
+
     suspend fun emitNavigateHistory() {
         _events.emit(AddEditUiEvent.NavigateHistory)
     }
 }
 
-data class TransactionSplitItem(
-    val id: Long = 0,
-    val subCategoryId: Long? = null,
-    val subCategoryName: String? = null,
-    val amount: String = "",
-    val note: String = "",
-    val isDebt: Boolean = false,
-    val debtPersonName: String = "",
-    val isDebtSettled: Boolean = false
-)
-
-data class AddEditTransactionUiState(
-    val editingTransactionId: Long? = null,
-    val amount: String = "",
-    val description: String = "",
-    val subDescription: String = "",
-    val selectedCategory: Category? = null,
-    val transactionType: TransactionType = TransactionType.EXPENSE,
-    val accountType: AccountType = AccountType.BANK,
-    val selectedDate: Date = Date(),
-    val debtorNote: String = "",
-    val linkedExpenseId: Long? = null,
-    val awaitingReimbursement: Boolean = false,
-    val debtType: String? = null,
-    val isIncomeBorrowedDebt: Boolean = false,
-    val isDebtSettled: Boolean = false,
-    val startsNewPeriod: Boolean = false,
-    val carriedForwardBalance: Double? = null,
-    val allowNegativeBalance: Boolean = false,
-    val createdAt: Date? = null,
-    val pendingRecurringId: Long? = null,
-    /** The due date the form was filled for; saving is refused once the item has moved past it. */
-    val pendingRecurringDueMillis: Long? = null,
-    val receiptImagePath: String? = null,
-    val isSplitMode: Boolean = false,
-    val splits: List<TransactionSplitItem> = emptyList(),
-    val excludeFromMonthExpenses: Boolean = false,
-    val currency: String = "JOD",
-    val originalAmount: String = "",
-    val exchangeRateUsed: Double? = null,
-    val tripId: Long? = null,
-    val availableTrips: List<Trip> = emptyList(),
-    val activeTrip: Trip? = null
-)
-
-sealed interface AddEditUiEvent {
-    data object NavigateHistory : AddEditUiEvent
-    data object RecurringAlreadyHandled : AddEditUiEvent
-    data object RecurringSaveFailed : AddEditUiEvent
-}
-
-sealed interface SaveTransactionResult {
-    data class Saved(val id: Long) : SaveTransactionResult
-
-    /** This form's recurring period is already being saved or was saved; do nothing. */
-    data object Ignored : SaveTransactionResult
-
-    /** The recurring period was recorded or skipped elsewhere, so nothing was written. */
-    data object AlreadyHandled : SaveTransactionResult
-
-    /** Saving a recurring period failed; nothing was written and Save works again. */
-    data object Failed : SaveTransactionResult
-}

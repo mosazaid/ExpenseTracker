@@ -89,7 +89,8 @@ class RecurringFormSaveTest {
         return AddEditTransactionViewModel(
             transactions, stub(), repository, stub(), trips, stub(), preferences, stub(), stub(),
             stub(), stub(), stub(), stub(), stub(), stub(),
-            RecordRecurringOccurrenceUseCase(repository, RecurringScheduleLock(), runner)
+            RecordRecurringOccurrenceUseCase(repository, RecurringScheduleLock(), runner),
+            stub()
         )
     }
 

@@ -13,9 +13,6 @@
     <string name="addtx_title_edit_income">تعديل الدخل</string>
     <string name="addtx_mode_single">مفردة</string>
     <string name="addtx_mode_split">تقسيم البنود</string>
-    <string name="addtx_suggest_morning">⚡ الصباح:</string>
-    <string name="addtx_suggest_lunch">⚡ الغداء:</string>
-    <string name="addtx_suggest_evening">⚡ المساء:</string>
     <string name="addtx_currency_label">العملة:</string>
     <string name="addtx_trip_chip">✈️ %1$s</string>
     <string name="addtx_tag_trip">✈️ ربط برحلة</string>
@@ -122,4 +119,23 @@
         <item quantity="many">تفاصيل التقسيم (%1$d بندًا)</item>
         <item quantity="other">تفاصيل التقسيم (%1$d بند)</item>
     </plurals>
+    <string name="addtx_paste_sms_short">لصق رسالة</string>
+    <string name="addtx_more_details">تفاصيل أكثر</string>
+    <string name="addtx_more_details_summary">%1$s · %2$s · %3$s · ملاحظة، إيصال، تكرار</string>
+    <string name="addtx_more_categories">المزيد</string>
+    <string name="addtx_all_categories">كل الفئات</string>
+    <string name="addtx_save_add_another">حفظ وإضافة أخرى</string>
+    <string name="addtx_saved">تم الحفظ</string>
+    <string name="addtx_feedback_plan_left">تم الحفظ · %1$s: باقٍ %2$s في الخطة</string>
+    <string name="addtx_feedback_plan_over">تم الحفظ · %1$s: تجاوز الخطة بـ %2$s</string>
+    <string name="addtx_feedback_budget_left">تم الحفظ · %1$s: باقٍ %2$s في الميزانية</string>
+    <string name="addtx_feedback_budget_over">تم الحفظ · %1$s: تجاوز الميزانية بـ %2$s</string>
+    <string name="more_item_badges">الأوسمة</string>
+    <string name="leftover_question">تبقّى %1$s من الراتب الماضي. ماذا تريد أن تفعل به؟</string>
+    <string name="leftover_carry">أبقِه في الراتب الجديد</string>
+    <string name="leftover_vault">انقله إلى الخزنة</string>
+    <string name="leftover_wallet">انقله إلى المحفظة</string>
+    <string name="leftover_none">اتركه ولا تنقله</string>
+    <string name="addtx_price_dearer">أغلى بنسبة %1$d%% من آخر مرة (%2$s)</string>
+    <string name="addtx_price_cheaper">أرخص بنسبة %1$d%% من آخر مرة (%2$s)</string>
 </resources>

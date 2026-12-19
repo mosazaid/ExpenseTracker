@@ -13,9 +13,6 @@
     <string name="addtx_title_edit_income">Edit Income</string>
     <string name="addtx_mode_single">Single</string>
     <string name="addtx_mode_split">Split Items</string>
-    <string name="addtx_suggest_morning">⚡ Morning:</string>
-    <string name="addtx_suggest_lunch">⚡ Lunch:</string>
-    <string name="addtx_suggest_evening">⚡ Evening:</string>
     <string name="addtx_currency_label">Currency:</string>
     <string name="addtx_trip_chip">✈️ %1$s</string>
     <string name="addtx_tag_trip">✈️ Tag Trip</string>
@@ -118,4 +115,23 @@
         <item quantity="one">Split Breakdown (%1$d item)</item>
         <item quantity="other">Split Breakdown (%1$d items)</item>
     </plurals>
+    <string name="addtx_paste_sms_short">Paste SMS</string>
+    <string name="addtx_more_details">More details</string>
+    <string name="addtx_more_details_summary">%1$s · %2$s · %3$s · note, receipt, repeat</string>
+    <string name="addtx_more_categories">More</string>
+    <string name="addtx_all_categories">All categories</string>
+    <string name="addtx_save_add_another">Save + add another</string>
+    <string name="addtx_saved">Saved</string>
+    <string name="addtx_feedback_plan_left">Saved · %1$s: %2$s left in the plan</string>
+    <string name="addtx_feedback_plan_over">Saved · %1$s: %2$s over the plan</string>
+    <string name="addtx_feedback_budget_left">Saved · %1$s: %2$s left in the budget</string>
+    <string name="addtx_feedback_budget_over">Saved · %1$s: %2$s over the budget</string>
+    <string name="more_item_badges">Badges</string>
+    <string name="leftover_question">%1$s is left from the last salary. What should happen to it?</string>
+    <string name="leftover_carry">Keep it in the new salary</string>
+    <string name="leftover_vault">Move it to the vault</string>
+    <string name="leftover_wallet">Move it to the Wallet</string>
+    <string name="leftover_none">Leave it, don’t carry it</string>
+    <string name="addtx_price_dearer">%1$d%% dearer than last time (%2$s)</string>
+    <string name="addtx_price_cheaper">%1$d%% cheaper than last time (%2$s)</string>
 </resources>
