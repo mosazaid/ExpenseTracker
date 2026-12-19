@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -124,6 +125,7 @@ fun SettingsScreen(
                 icon = Icons.Outlined.CalendarMonth,
                 onClick = { navController.navigate(MonthCalculationSettings) }
             )
+            com.mousa.mizani.presentation.feature.settings.components.BankNotificationsRow()
 
             HorizontalDivider()
             SettingsGroupHeader(stringResource(R.string.settings_group_alerts))
@@ -132,6 +134,13 @@ fun SettingsScreen(
                 summary = null,
                 icon = Icons.Outlined.Notifications,
                 onClick = { navController.navigate(NotificationSettings) }
+            )
+
+            SettingsNavRow(
+                title = stringResource(R.string.game_settings_title),
+                summary = stringResource(R.string.game_settings_summary),
+                icon = Icons.Outlined.EmojiEvents,
+                onClick = { navController.navigate(com.mousa.mizani.presentation.navigation.MotivationSettings) }
             )
 
             HorizontalDivider()

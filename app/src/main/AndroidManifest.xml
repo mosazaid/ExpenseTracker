@@ -72,6 +72,30 @@
             </intent-filter>
         </receiver>
 
+        <!-- Reads bank notifications only after the user grants notification access (C1) -->
+        <service
+            android:name=".data.notification.BankNotificationListener"
+            android:exported="true"
+            android:label="@string/bank_notif_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Salary Plan Glance Widget (2x1) -->
+        <receiver
+            android:name=".glance.SalaryPlanWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_plan_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/salary_plan_widget_info" />
+        </receiver>
+
         <!-- Payday Pacing Glance Widget (4x2) -->
         <receiver
             android:name=".glance.PaydayPacingWidgetReceiver"

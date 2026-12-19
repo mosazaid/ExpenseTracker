@@ -168,15 +168,18 @@ class OverviewViewModel @Inject constructor(
 
     fun confirmAndSavePendingSms(item: com.mousa.mizani.data.database.entities.PendingSmsTransaction) {
         viewModelScope.launch {
+            // The row keeps only the text, so the type (salary, deposit or purchase) is read from it again.
+            val type = com.mousa.mizani.domain.sms.BankSmsParser.parse(item.rawBody, item.sender)?.transactionType
+                ?: com.mousa.mizani.data.database.entities.TransactionType.EXPENSE
             val allCats = categoryRepository.getAllCategoriesSnapshot()
-            val matchedCat = allCats.firstOrNull { it.name.equals(item.suggestedCategory, ignoreCase = true) }
-                ?: allCats.firstOrNull { it.type == com.mousa.mizani.data.database.entities.TransactionType.EXPENSE }
+            val matchedCat = allCats.firstOrNull { it.name.equals(item.suggestedCategory, ignoreCase = true) && it.type == type }
+                ?: allCats.firstOrNull { it.type == type }
 
             val transaction = Transaction(
                 amount = item.amount,
                 description = item.merchant.ifBlank { "Card Purchase" },
                 date = Date(item.timestamp),
-                type = com.mousa.mizani.data.database.entities.TransactionType.EXPENSE,
+                type = type,
                 categoryId = matchedCat?.id,
                 accountType = com.mousa.mizani.data.database.entities.AccountType.BANK,
                 currency = item.currency
