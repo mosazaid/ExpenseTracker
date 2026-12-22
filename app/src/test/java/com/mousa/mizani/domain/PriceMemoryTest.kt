@@ -38,16 +38,6 @@ class PriceMemoryTest {
     }
 
     @Test
-    fun `split items report the biggest change with the item name`() {
-        val changes = listOfNotNull(
-            PriceMemory.change(1.10, 1.00, "Bread"),
-            PriceMemory.change(3.00, 2.00, "Cheese"),
-            PriceMemory.change(1.02, 1.00, "Water")
-        )
-        assertEquals(PriceChange(2.00, 50, "Cheese"), PriceMemory.biggest(changes))
-    }
-
-    @Test
     fun `later entries and the entry itself are ignored`() {
         assertNull(PriceMemory.compare(tx(3.00, day = 5, id = 0), listOf(tx(2.00, day = 8))))
     }

@@ -30,6 +30,9 @@ import kotlinx.serialization.Serializable
 @Serializable object CurrencyExchangeTracker
 @Serializable object TravelModeTrips
 @Serializable object PriceHistoryTracker
+
+/** Item prices from a receipt: an expense's photo, or -1 to choose one. */
+@Serializable data class ReceiptPrices(val transactionId: Long = -1L)
 @Serializable object SadaqahJar
 @Serializable object FinancialRunway
 @Serializable object MurabahaSimulator

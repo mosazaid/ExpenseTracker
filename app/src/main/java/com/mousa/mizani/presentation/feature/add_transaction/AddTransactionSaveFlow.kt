@@ -179,6 +179,7 @@ internal class AddTransactionSaveFlow(
     private suspend fun saveAndFinish(transaction: Transaction, addAnother: Boolean) {
         // Measured before saving: the plan and budget then still exclude this expense.
         val feedback = viewModel.feedbackFor(transaction)
+        val readsReceipt = local.readReceiptPrices && viewModel.uiState.value.receiptImagePath != null
         val result = viewModel.saveTransaction(transaction)
         // Ignored: another tap is handling the form. Failed: nothing saved, the form stays.
         if (result == SaveTransactionResult.Ignored || result == SaveTransactionResult.Failed) return
@@ -187,7 +188,8 @@ internal class AddTransactionSaveFlow(
             createRecurringTemplate(transaction)
         }
         val keepsForm = addAnother && result is SaveTransactionResult.Saved && !wasRecurringForm
-        finish(feedback.takeIf { result is SaveTransactionResult.Saved }, keepsForm, categoryName(transaction))
+        val receiptOf = (result as? SaveTransactionResult.Saved)?.id?.takeIf { readsReceipt }
+        finish(feedback.takeIf { result is SaveTransactionResult.Saved }, keepsForm, categoryName(transaction), receiptOf)
     }
 
     private suspend fun createRecurringTemplate(transaction: Transaction) {
@@ -204,15 +206,15 @@ internal class AddTransactionSaveFlow(
         )
     }
 
-    private suspend fun finish(feedback: SaveNote?, addAnother: Boolean, categoryName: String?) {
+    private suspend fun finish(feedback: SaveNote?, addAnother: Boolean, categoryName: String?, receiptOf: Long? = null) {
         onSaved(feedback, addAnother, categoryName)
         local.saveSubcategoryAsNew = false
         local.makeRecurring = false
-        if (addAnother) {
-            viewModel.prepareNextEntry()
-        } else {
-            viewModel.resetForm()
-            viewModel.emitNavigateHistory()
+        local.readReceiptPrices = false
+        if (addAnother) viewModel.prepareNextEntry() else viewModel.resetForm()
+        when {
+            receiptOf != null -> viewModel.emitReadReceipt(receiptOf, leavesForm = !addAnother)
+            !addAnother -> viewModel.emitNavigateHistory()
         }
     }
 

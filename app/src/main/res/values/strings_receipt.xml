@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Item prices from a receipt photo (ADR-011) -->
+    <string name="receipt_title">Prices from receipt</string>
+    <string name="receipt_scan">Read a receipt</string>
+    <string name="receipt_read_prices">Read prices from this receipt</string>
+    <string name="receipt_read_after_save">Read prices after saving</string>
+    <string name="receipt_read_after_save_desc">You choose which items go into Price memory</string>
+    <string name="receipt_choose_intro">Take or choose a photo of a receipt that lists prices. It is read on this phone and not sent anywhere.</string>
+    <string name="receipt_unreadable">No item prices found in this photo. Try a flat, well-lit photo, or enter the items by hand.</string>
+    <string name="receipt_by_hand">Enter items by hand</string>
+    <string name="receipt_reading">Reading the receipt…</string>
+    <string name="receipt_review_intro">Tick the items to keep in Price memory. Name each item once; it is filled in next time.</string>
+    <string name="receipt_add_item">Add an item</string>
+    <string name="receipt_strip">This item on the receipt</string>
+    <string name="receipt_keep">Keep the price of %1$s</string>
+    <string name="receipt_keep_unnamed">Keep this price</string>
+    <string name="receipt_unit_price">Price per unit or kilo (%1$s)</string>
+    <string name="receipt_line_sum">Quantity %1$s, total %2$s</string>
+    <string name="receipt_check_price">Not sure about this one. Check it against the photo.</string>
+    <string name="receipt_incomplete">Each ticked item needs a name and a price.</string>
+    <string name="receipt_tick_first">Tick the items to save</string>
+    <string name="receipt_save_failed">Prices could not be saved. Try again.</string>
+    <plurals name="receipt_save">
+        <item quantity="one">Save %1$d price</item>
+        <item quantity="other">Save %1$d prices</item>
+    </plurals>
+    <plurals name="receipt_saved">
+        <item quantity="one">%1$d price saved</item>
+        <item quantity="other">%1$d prices saved</item>
+    </plurals>
+</resources>

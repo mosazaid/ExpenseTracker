@@ -4,8 +4,8 @@ import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import kotlinx.coroutines.flow.Flow
 import java.util.Date
 
-/** One item's price as bought in an expense. */
-data class ItemPrice(val name: String, val unitPrice: Double, val subCategoryId: Long? = null)
+/** The price of one unit or kilo of an item. */
+data class ItemPrice(val name: String, val unitPrice: Double)
 
 interface IItemPriceRepository {
     fun getAllPriceRecords(): Flow<List<ItemPriceRecord>>
@@ -13,21 +13,25 @@ interface IItemPriceRepository {
     suspend fun getLatestPriceForItem(itemName: String): ItemPriceRecord?
     fun searchItemNames(query: String): Flow<List<String>>
     fun getLatestTrackedItems(): Flow<List<ItemPriceRecord>>
+    /** Records one price for today. */
     suspend fun recordItemPrice(
         itemName: String,
         unitPrice: Double,
         currency: String = "JOD",
-        subCategoryId: Long? = null,
-        transactionId: Long? = null,
         storeOrVendor: String? = null,
         notes: String? = null
-    ): Long
-    /** Makes [prices] the only prices held for this expense, so saving it again adds no copies. */
-    suspend fun replacePricesForTransaction(
-        transactionId: Long,
+    )
+
+    /**
+     * Saves the prices of one shopping trip. An item has one price per shop and day, and one per
+     * expense, so saving the same receipt again corrects its prices instead of adding copies.
+     */
+    suspend fun savePrices(
+        prices: List<ItemPrice>,
         date: Date,
         currency: String,
-        prices: List<ItemPrice>
+        storeOrVendor: String?,
+        transactionId: Long?
     )
     suspend fun deleteRecord(id: Long)
 }

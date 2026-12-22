@@ -5,7 +5,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** How the price of an item moved since it was last bought (C6). */
-data class PriceChange(val previous: Double, val percent: Int, val item: String? = null)
+data class PriceChange(val previous: Double, val percent: Int)
 
 object PriceMemory {
     /** Changes smaller than this are normal noise and stay quiet. */
@@ -27,14 +27,11 @@ object PriceMemory {
     }
 
     /** The move from [previous] to [current], when it is big enough to mention. */
-    fun change(current: Double, previous: Double, item: String? = null): PriceChange? {
+    private fun change(current: Double, previous: Double): PriceChange? {
         if (previous <= 0.0 || current <= 0.0) return null
         val percent = ((current - previous) / previous * FULL).roundToInt()
-        return PriceChange(previous, percent, item).takeIf { abs(percent) >= MIN_PERCENT }
+        return PriceChange(previous, percent).takeIf { abs(percent) >= MIN_PERCENT }
     }
-
-    /** The biggest of several changes, so one note is shown. */
-    fun biggest(changes: List<PriceChange>): PriceChange? = changes.maxByOrNull { abs(it.percent) }
 
     private fun itemKey(transaction: Transaction): Pair<Long, String>? {
         val categoryId = transaction.categoryId ?: return null

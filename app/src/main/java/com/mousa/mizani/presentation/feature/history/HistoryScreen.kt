@@ -354,6 +354,10 @@ fun HistoryScreen(
             transaction = target,
             category = categoryMap[target.categoryId],
             splits = splitsForDetail,
+            onReadPrices = { transaction ->
+                detailTarget = null
+                navController.navigate(com.mousa.mizani.presentation.navigation.ReceiptPrices(transaction.id))
+            },
             onDismissRequest = { detailTarget = null },
             onEdit = { transaction ->
                 coroutineScope.launch {

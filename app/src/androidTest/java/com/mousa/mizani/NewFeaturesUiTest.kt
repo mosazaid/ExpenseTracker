@@ -192,6 +192,7 @@ class NewFeaturesUiTest {
         composeTestRule.setContent {
             MizaniTheme {
                 TransactionDetailBottomSheet(
+                    onReadPrices = {},
                     transaction = transaction,
                     category = category,
                     splits = emptyList(),

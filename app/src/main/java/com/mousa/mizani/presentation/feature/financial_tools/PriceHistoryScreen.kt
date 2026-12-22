@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PriceChange
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Store
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.*
@@ -33,6 +34,7 @@ import androidx.navigation.NavController
 import com.mousa.mizani.R
 import com.mousa.mizani.domain.currency.CurrencyRates
 import com.mousa.mizani.presentation.common.AppTopBar
+import com.mousa.mizani.presentation.navigation.ReceiptPrices
 import com.mousa.mizani.presentation.feature.financial_tools.PriceHistoryViewModel
 import com.mousa.mizani.presentation.feature.financial_tools.TrackedItemComparison
 import java.text.SimpleDateFormat
@@ -123,6 +125,7 @@ fun PriceHistoryScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.tools_price_add_first))
                     }
+                    ReadReceiptButton { navController.navigate(ReceiptPrices()) }
                 }
             }
         } else {
@@ -152,6 +155,8 @@ fun PriceHistoryScreen(
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
+
+                item { ReadReceiptButton(Modifier.fillMaxWidth()) { navController.navigate(ReceiptPrices()) } }
 
                 // Header info
                 item {
@@ -287,6 +292,15 @@ fun PriceHistoryScreen(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun ReadReceiptButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, shape = RoundedCornerShape(12.dp), modifier = modifier) {
+        Icon(Icons.Outlined.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.receipt_scan))
     }
 }
 

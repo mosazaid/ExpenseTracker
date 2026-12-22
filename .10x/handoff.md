@@ -9,7 +9,10 @@
 - Checks: 553 unit tests pass; `assembleDebug` succeeds.
 - Installed 2026-12-19 with `adb install -r -t`; Overview, History, More, Goals and Payday calendar checked by screenshots.
 - Show and hide features (ADR-010), built 2026-12-19: setup screen once after the guide or update (`MainActivity`), Settings > "Show and hide features" (replaces Motivation), Overview cards and More tool groups hidden by choice, hawl and prayer notifications silent while Islamic tools are hidden. Code: `domain/features/FeatureChoices.kt`, `data/preferences/FeaturePreferences.kt`, `presentation/feature/features/`.
-- 2026-12-22 fixes: `entryNumber` in the Add form state reloads balances and plan after "Save + add another"; `replacePricesForTransaction` replaces an expense's prices on every save, dated on the purchase day. Duplicates stored before the fix stay until that expense is saved again. Open: price memory stores the line total as the unit price (no quantity); redesign and receipt scan proposed, not approved.
+- 2026-12-22 fixes: `entryNumber` in the Add form state reloads balances and plan after "Save + add another"; split items no longer write prices at all (next point).
+- Prices from receipts (ADR-011), built 2026-12-22. Flow: `ReceiptReader` (ML Kit, offline) -> `ReceiptParser` (pure rules, tested with a real reading) -> `ReceiptPricesScreen` (tick, name, save) -> `IItemPriceRepository.savePrices` (one price per item, shop and day). Names by item code: `ReceiptMemory`. Opened from the Add form tick box, an expense's details and Price memory.
+  - Tried on the emulator: all three entry points, saving, scanning twice (no copy), Arabic with dark mode and large text. Not tried: the camera, other shops' receipts, a release build on a device.
+  - Records saved from splits before this stay until the user deletes them with the bin.
 - Next:
   - Check by screenshots: Overview challenge card, More → Goals and Payday calendar, Settings → Motivation and "Read bank notifications", the widget, and the Arabic layout.
 

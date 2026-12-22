@@ -5,6 +5,8 @@ import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import com.mousa.mizani.domain.repository.IItemPriceRepository
 import com.mousa.mizani.domain.repository.ItemPrice
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -38,47 +40,52 @@ class ItemPriceRepositoryImpl @Inject constructor(
         itemName: String,
         unitPrice: Double,
         currency: String,
-        subCategoryId: Long?,
-        transactionId: Long?,
         storeOrVendor: String?,
         notes: String?
-    ): Long {
-        val trimmed = itemName.trim()
-        val normalized = trimmed.lowercase(Locale.ROOT)
-        val record = ItemPriceRecord(
-            itemName = trimmed,
-            normalizedItemName = normalized,
-            unitPrice = unitPrice,
-            currency = currency,
-            subCategoryId = subCategoryId,
-            transactionId = transactionId,
-            storeOrVendor = storeOrVendor?.trim().takeIf { !it.isNullOrBlank() },
-            notes = notes?.trim().takeIf { !it.isNullOrBlank() },
-            date = Date()
-        )
-        return dao.insertRecord(record)
-    }
+    ) = save(listOf(record(ItemPrice(itemName, unitPrice), Date(), currency, storeOrVendor, notes = notes)))
 
-    override suspend fun replacePricesForTransaction(
-        transactionId: Long,
+    override suspend fun savePrices(
+        prices: List<ItemPrice>,
         date: Date,
         currency: String,
-        prices: List<ItemPrice>
-    ) {
-        val records = prices.map { price ->
-            val name = price.name.trim()
-            ItemPriceRecord(
-                itemName = name,
-                normalizedItemName = name.lowercase(Locale.ROOT),
-                unitPrice = price.unitPrice,
-                currency = currency,
-                subCategoryId = price.subCategoryId,
-                transactionId = transactionId,
-                date = date
-            )
-        }
-        dao.replaceForTransaction(transactionId, records)
+        storeOrVendor: String?,
+        transactionId: Long?
+    ) = save(prices.map { record(it, date, currency, storeOrVendor, transactionId) })
+
+    private fun record(
+        price: ItemPrice,
+        date: Date,
+        currency: String,
+        shop: String?,
+        transactionId: Long? = null,
+        notes: String? = null
+    ) = ItemPriceRecord(
+        itemName = price.name.trim(),
+        normalizedItemName = normalize(price.name),
+        unitPrice = price.unitPrice,
+        currency = currency,
+        transactionId = transactionId,
+        storeOrVendor = shop?.trim().takeIf { !it.isNullOrBlank() },
+        date = date,
+        notes = notes?.trim().takeIf { !it.isNullOrBlank() }
+    )
+
+    private suspend fun save(records: List<ItemPriceRecord>) {
+        val unique = records.distinctBy { it.normalizedItemName }
+        val replaced = dao.getAllPriceRecordsSnapshot().filter { old -> unique.any { it.replaces(old) } }
+        dao.replaceRecords(replaced.map { it.id }, unique)
     }
+
+    private fun ItemPriceRecord.replaces(old: ItemPriceRecord): Boolean {
+        if (normalizedItemName != old.normalizedItemName) return false
+        val isSameExpense = transactionId != null && transactionId == old.transactionId
+        val isSameTrip = date.day() == old.date.day() && normalize(storeOrVendor) == normalize(old.storeOrVendor)
+        return isSameExpense || isSameTrip
+    }
+
+    private fun normalize(text: String?): String = text.orEmpty().trim().lowercase(Locale.ROOT)
+
+    private fun Date.day(): LocalDate = toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
 
     override suspend fun deleteRecord(id: Long) = dao.deleteById(id)
 }

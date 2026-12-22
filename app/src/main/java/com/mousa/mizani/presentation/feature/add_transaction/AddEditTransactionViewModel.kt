@@ -53,7 +53,6 @@ class AddEditTransactionViewModel @Inject constructor(
     private val recurringRepository: IRecurringRepository,
     private val budgetAlert: com.mousa.mizani.domain.usecase.BudgetAlertUseCase,
     private val tripRepository: ITripRepository,
-    private val itemPriceRepository: com.mousa.mizani.domain.repository.IItemPriceRepository,
     private val userPreferences: UserPreferences,
     private val periodCalculator: PeriodCalculator,
     private val balanceCalculator: BalanceCalculator,
@@ -354,8 +353,6 @@ class AddEditTransactionViewModel @Inject constructor(
         // Trigger home screen widget updates in real time
         com.mousa.mizani.glance.WidgetUpdateHelper.updateAllWidgets(context)
 
-        rememberPrices(savedId, txn)
-
         // Optional micro-charity Sadaqah Round-Up (new expenses only, so edits don't add it again)
         if (transaction.type == TransactionType.EXPENSE && transaction.id == 0L) {
             val isRoundUpEnabled = userPreferences.sadaqahRoundUpEnabled.first()
@@ -378,20 +375,6 @@ class AddEditTransactionViewModel @Inject constructor(
         }
 
         return SaveTransactionResult.Saved(savedId)
-    }
-
-    /** The expense is already saved, so a price memory failure is only logged. */
-    private suspend fun rememberPrices(savedId: Long, saved: Transaction) {
-        val prices = TransactionFormMapper.itemPrices(_uiState.value)
-        val isNew = saved.id == 0L
-        if (isNew && prices.isEmpty()) return
-        try {
-            itemPriceRepository.replacePricesForTransaction(savedId, saved.date, saved.currency, prices)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w("AddEditTransaction", "Item prices not saved", e)
-        }
     }
 
     private suspend fun writeTransaction(
@@ -716,18 +699,11 @@ class AddEditTransactionViewModel @Inject constructor(
         return com.mousa.mizani.domain.calculator.SaveNote(standing, price).takeUnless { it.isEmpty }
     }
 
-    /** Split items against their last recorded price; a single entry against its last expense (C6). */
+    /** A single entry against the last expense of the same thing (C6). A split holds several, so it says nothing. */
     private suspend fun priceChangeFor(transaction: Transaction, categoryId: Long): com.mousa.mizani.domain.calculator.PriceChange? {
-        val memory = com.mousa.mizani.domain.calculator.PriceMemory
-        if (!_uiState.value.isSplitMode) {
-            return memory.compare(transaction, transactionRepository.getTransactionsByCategory(categoryId).first())
-        }
-        val changes = TransactionFormMapper.itemPrices(_uiState.value).mapNotNull { item ->
-            val last = itemPriceRepository.getLatestPriceForItem(item.name) ?: return@mapNotNull null
-            if (last.currency != transaction.currency) return@mapNotNull null
-            memory.change(item.unitPrice, last.unitPrice, item.name)
-        }
-        return memory.biggest(changes)
+        if (_uiState.value.isSplitMode) return null
+        val history = transactionRepository.getTransactionsByCategory(categoryId).first()
+        return com.mousa.mizani.domain.calculator.PriceMemory.compare(transaction, history)
     }
 
     /** After "Save and add another": a fresh form that keeps the type, account and date (A8). */
@@ -760,6 +736,11 @@ class AddEditTransactionViewModel @Inject constructor(
     /** Moves the last salary's leftover to the vault or the Wallet (C4). */
     suspend fun recordLeftoverMove(move: Transaction) {
         transactionRepository.insertTransaction(move)
+    }
+
+    /** Opens the receipt's prices, leaving the form first unless it stays for another entry. */
+    suspend fun emitReadReceipt(transactionId: Long, leavesForm: Boolean) {
+        _events.emit(AddEditUiEvent.ReadReceipt(transactionId, leavesForm))
     }
 
     suspend fun emitNavigateHistory() {

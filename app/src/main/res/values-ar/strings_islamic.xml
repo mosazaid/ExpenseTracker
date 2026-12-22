@@ -122,7 +122,7 @@
     <string name="tools_price_title">ذاكرة الأسعار والتضخم</string>
     <string name="tools_price_track">تتبّع سعر سلعة</string>
     <string name="tools_price_empty_title">لا توجد أسعار متتبَّعة</string>
-    <string name="tools_price_empty_desc">يتعلم التطبيق تلقائيًا أسعار وحدات البقالة والتجزئة من بنود معاملاتك المقسمة (مثل الدجاج وزيت الزيتون والقهوة) وينبهك إلى التضخم.</string>
+    <string name="tools_price_empty_desc">اقرأ صورة فاتورة وضع علامة على الأصناف التي تريد حفظها، أو أضف سعرًا يدويًا. وفي المرة القادمة ترى ما الذي تغيّر.</string>
     <string name="tools_price_add_first">إضافة أول سعر سلعة</string>
     <string name="tools_price_search_hint">ابحث في السلع المتتبَّعة (مثال: دجاج، حليب)...</string>
     <string name="tools_price_tracked_count">السلع المتتبَّعة (%1$d)</string>

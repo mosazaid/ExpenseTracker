@@ -97,6 +97,9 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
 
+    // Receipt reading, bundled model, offline
+    implementation(libs.mlkit.text.recognition)
+
     // Testing
     testImplementation(libs.kotlin.coroutines.test)
     testImplementation(libs.junit)

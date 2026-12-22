@@ -39,6 +39,7 @@ import com.mousa.mizani.presentation.common.AppTopBar
 import com.mousa.mizani.presentation.common.CategoryNames
 import com.mousa.mizani.presentation.feature.add_transaction.components.PasteSmsDialog
 import com.mousa.mizani.presentation.navigation.Overview
+import com.mousa.mizani.presentation.navigation.ReceiptPrices
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
@@ -139,6 +140,10 @@ private fun LoadFormEffects(
         viewModel.events.collect { event ->
             when (event) {
                 AddEditUiEvent.NavigateHistory -> navController.leaveAddScreen()
+                is AddEditUiEvent.ReadReceipt -> {
+                    if (event.leavesForm) navController.leaveAddScreen()
+                    navController.navigate(ReceiptPrices(event.transactionId))
+                }
                 AddEditUiEvent.RecurringAlreadyHandled ->
                     Toast.makeText(context, R.string.recurring_form_already_handled, Toast.LENGTH_LONG).show()
                 AddEditUiEvent.RecurringSaveFailed ->
@@ -240,10 +245,9 @@ private fun standingText(context: Context, feedback: SaveFeedback?, name: String
 
 private fun priceText(context: Context, change: PriceChange): String {
     val previous = CurrencyUtils.formatCurrency(change.previous)
-    val line = if (change.percent > 0) {
+    return if (change.percent > 0) {
         context.getString(R.string.addtx_price_dearer, change.percent, previous)
     } else {
         context.getString(R.string.addtx_price_cheaper, -change.percent, previous)
     }
-    return change.item?.let { "$it: $line" } ?: line
 }

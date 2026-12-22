@@ -50,12 +50,12 @@ interface ItemPriceHistoryDao {
     @Query("DELETE FROM item_price_history WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("DELETE FROM item_price_history WHERE transactionId = :transactionId")
-    suspend fun deleteByTransactionId(transactionId: Long)
+    @Query("DELETE FROM item_price_history WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 
     @Transaction
-    suspend fun replaceForTransaction(transactionId: Long, records: List<ItemPriceRecord>) {
-        deleteByTransactionId(transactionId)
+    suspend fun replaceRecords(replacedIds: List<Long>, records: List<ItemPriceRecord>) {
+        deleteByIds(replacedIds)
         insertRecords(records)
     }
 

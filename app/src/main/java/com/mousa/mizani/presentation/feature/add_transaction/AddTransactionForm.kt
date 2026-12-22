@@ -41,6 +41,7 @@ import com.mousa.mizani.presentation.feature.add_transaction.components.DateTime
 import com.mousa.mizani.presentation.feature.add_transaction.components.DeptCategoryOptions
 import com.mousa.mizani.presentation.feature.add_transaction.components.MoreDetailsSection
 import com.mousa.mizani.presentation.feature.add_transaction.components.ReceiptAttachmentSection
+import com.mousa.mizani.presentation.feature.add_transaction.components.ReadReceiptOption
 import com.mousa.mizani.presentation.feature.add_transaction.components.RecurringOption
 import com.mousa.mizani.presentation.feature.add_transaction.components.SomeoneOwesOption
 import com.mousa.mizani.presentation.feature.add_transaction.components.SplitModeToggle
@@ -59,6 +60,7 @@ internal class AddFormLocalState {
     var recurrence by mutableStateOf(RecurrenceFrequency.MONTHLY)
     var moreDetailsExpanded by mutableStateOf(false)
     var showPasteSms by mutableStateOf(false)
+    var readReceiptPrices by mutableStateOf(false)
 }
 
 /** What the form shows besides [AddEditTransactionUiState]: balances and ordered choices. */
@@ -200,6 +202,9 @@ private fun MoreDetails(
                 actions.setReceiptImagePath(null)
             }
         )
+        if (state.transactionType == TransactionType.EXPENSE && state.receiptImagePath != null) {
+            ReadReceiptOption(local.readReceiptPrices) { local.readReceiptPrices = it }
+        }
         if (state.transactionType == TransactionType.EXPENSE && !data.isDeptCategory) {
             SomeoneOwesOption(state.awaitingReimbursement, state.debtorNote, actions::updateAwaitingReimbursement, actions::updateDebtorNote)
         }

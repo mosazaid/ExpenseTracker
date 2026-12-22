@@ -61,6 +61,7 @@ fun TransactionDetailBottomSheet(
     onDismissRequest: () -> Unit,
     onEdit: (Transaction) -> Unit,
     onDelete: (Transaction) -> Unit,
+    onReadPrices: (Transaction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val amountColor = when (transaction.type) {
@@ -342,6 +343,11 @@ fun TransactionDetailBottomSheet(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
+                        }
+                        if (transaction.type == TransactionType.EXPENSE) {
+                            TextButton(onClick = { onReadPrices(transaction) }) {
+                                Text(stringResource(R.string.receipt_read_prices))
+                            }
                         }
                     }
                 }

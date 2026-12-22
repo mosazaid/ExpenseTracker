@@ -114,7 +114,7 @@
     <string name="tools_price_title">Price Memory &amp; Inflation</string>
     <string name="tools_price_track">Track Item Price</string>
     <string name="tools_price_empty_title">No Tracked Item Prices</string>
-    <string name="tools_price_empty_desc">The app automatically learns grocery and retail unit prices from your split items (e.g. Chicken, Olive Oil, Coffee) and warns you about inflation.</string>
+    <string name="tools_price_empty_desc">Read a receipt photo and tick the items to keep, or add a price by hand. Next time you see what changed.</string>
     <string name="tools_price_add_first">Add First Item Price</string>
     <string name="tools_price_search_hint">Search tracked items (e.g. Chicken, Milk)...</string>
     <string name="tools_price_tracked_count">Tracked Goods (%1$d)</string>

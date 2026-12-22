@@ -9,6 +9,7 @@ import com.mousa.mizani.presentation.feature.debug.DatabaseBrowserScreen
 import com.mousa.mizani.presentation.feature.deposit.DepositScreen
 import com.mousa.mizani.presentation.feature.financial_tools.FinancialRunwayScreen
 import com.mousa.mizani.presentation.feature.financial_tools.PriceHistoryScreen
+import com.mousa.mizani.presentation.feature.receipt.ReceiptPricesScreen
 import com.mousa.mizani.presentation.feature.history.HistoryScreen
 import com.mousa.mizani.presentation.feature.islamic.MurabahaSimulatorScreen
 import com.mousa.mizani.presentation.feature.islamic.PrayerQiblahScreen
@@ -103,6 +104,7 @@ import com.mousa.mizani.presentation.navigation.DepositVault
 import com.mousa.mizani.presentation.navigation.CurrencyExchangeTracker
 import com.mousa.mizani.presentation.navigation.TravelModeTrips
 import com.mousa.mizani.presentation.navigation.PriceHistoryTracker
+import com.mousa.mizani.presentation.navigation.ReceiptPrices
 import com.mousa.mizani.presentation.navigation.SadaqahJar
 import com.mousa.mizani.presentation.navigation.FinancialRunway
 import com.mousa.mizani.presentation.navigation.MurabahaSimulator
@@ -392,6 +394,9 @@ fun MainScreen(
             composable<CurrencyExchangeTracker> { CurrencyExchangeScreen(navController) }
             composable<TravelModeTrips> { TravelModeScreen(navController) }
             composable<PriceHistoryTracker> { PriceHistoryScreen(navController) }
+            composable<ReceiptPrices> { entry ->
+                ReceiptPricesScreen(navController, entry.toRoute<ReceiptPrices>().transactionId.takeIf { it > 0 })
+            }
             composable<SadaqahJar> { SadaqahJarScreen(navController) }
             composable<FinancialRunway> { FinancialRunwayScreen(navController) }
             composable<MurabahaSimulator> { MurabahaSimulatorScreen(navController) }

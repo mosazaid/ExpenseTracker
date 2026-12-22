@@ -87,7 +87,7 @@ class RecurringFormSaveTest {
         `when`(trips.getAllTrips()).thenReturn(flowOf(emptyList()))
         `when`(trips.getActiveTrip()).thenReturn(flowOf(null))
         return AddEditTransactionViewModel(
-            transactions, stub(), repository, stub(), trips, stub(), preferences, stub(), stub(),
+            transactions, stub(), repository, stub(), trips, preferences, stub(), stub(),
             stub(), stub(), stub(), stub(), stub(), stub(),
             RecordRecurringOccurrenceUseCase(repository, RecurringScheduleLock(), runner),
             stub()

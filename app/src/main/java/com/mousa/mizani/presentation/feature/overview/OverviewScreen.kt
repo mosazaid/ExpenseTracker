@@ -361,6 +361,10 @@ fun OverviewScreen(
                 transaction = txn,
                 category = categoryMap[txn.categoryId],
                 splits = splitsForDetail,
+                onReadPrices = { targetTxn ->
+                    detailTarget = null
+                    navController.navigate(com.mousa.mizani.presentation.navigation.ReceiptPrices(targetTxn.id))
+                },
                 onDismissRequest = { detailTarget = null },
                 onEdit = { targetTxn ->
                     detailTarget = null

@@ -64,6 +64,7 @@ data class AddEditTransactionUiState(
 
 sealed interface AddEditUiEvent {
     data object NavigateHistory : AddEditUiEvent
+    data class ReadReceipt(val transactionId: Long, val leavesForm: Boolean) : AddEditUiEvent
     data object RecurringAlreadyHandled : AddEditUiEvent
     data object RecurringSaveFailed : AddEditUiEvent
 }
