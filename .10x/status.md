@@ -13,10 +13,11 @@
 | guide (onboarding) rewrite | Built | Not committed; on the phone; 9 pages |
 | app review plan | Built | User decisions 2026-12-18 all built (see below); committed 2026-12-19 in feature commits; on the phone, screenshots only |
 | show-and-hide features (ADR-010) | Built | Committed 2026-12-19; on the phone, setup screen checked by screenshots (all switches on; nothing tapped) |
+| save + add another figures; duplicate item prices | Fixed | 2026-12-22; on the phone, app and Price memory opened (screenshots only). Saving entries was not tried on the phone |
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-18): `testDebugUnitTest` 564 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-22): `testDebugUnitTest` 569 tests, 0 failures; `assembleDebug` succeeds. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
 
 ## App review build (2026-12-18, not committed)
 - Add screen split (ADR-008); gamification with a switch per feature in Settings, Motivation; savings goals (More, Goals) with Car, Travel, Umrah and Home suggestions; end-of-salary choice (carry, vault, wallet or none); debt repayments default to the vault.

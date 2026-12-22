@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,15 @@ interface ItemPriceHistoryDao {
 
     @Query("DELETE FROM item_price_history WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM item_price_history WHERE transactionId = :transactionId")
+    suspend fun deleteByTransactionId(transactionId: Long)
+
+    @Transaction
+    suspend fun replaceForTransaction(transactionId: Long, records: List<ItemPriceRecord>) {
+        deleteByTransactionId(transactionId)
+        insertRecords(records)
+    }
 
     // ---- Full backup support ----
     @Query("SELECT * FROM item_price_history")

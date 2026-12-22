@@ -186,7 +186,7 @@ private fun rememberFormData(viewModel: AddEditTransactionViewModel, state: AddE
         onPauseOrDispose { }
     }
     var balances by remember { mutableStateOf<Map<AccountType, Double>>(emptyMap()) }
-    LaunchedEffect(refreshKey, state.accountType, state.transactionType, state.editingTransactionId) {
+    LaunchedEffect(refreshKey, state.entryNumber, state.accountType, state.transactionType, state.editingTransactionId) {
         balances = AccountType.entries.associateWith { viewModel.getAvailableBalanceForAccount(it, state.editingTransactionId) }
     }
     var isDept by remember { mutableStateOf(false) }

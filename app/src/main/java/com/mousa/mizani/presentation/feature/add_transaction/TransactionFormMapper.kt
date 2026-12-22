@@ -4,6 +4,7 @@ import com.mousa.mizani.core.math.ArithmeticEvaluator
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
+import com.mousa.mizani.domain.repository.ItemPrice
 import java.util.Date
 
 /** Turns the Add/Edit form into the [Transaction] to save. Pure, so it is unit tested. */
@@ -25,6 +26,16 @@ object TransactionFormMapper {
 
     fun splitsTotal(state: AddEditTransactionUiState): Double =
         state.splits.sumOf { it.amount.toDoubleOrNull() ?: 0.0 }
+
+    /** The priced split items, named by their note or else their subcategory. */
+    fun itemPrices(state: AddEditTransactionUiState): List<ItemPrice> {
+        if (!state.isSplitMode) return emptyList()
+        return state.splits.mapNotNull { item ->
+            val amount = item.amount.toDoubleOrNull()?.takeIf { it > 0.0 } ?: return@mapNotNull null
+            val name = item.note.ifBlank { item.subCategoryName.orEmpty() }
+            if (name.isBlank()) null else ItemPrice(name, amount, item.subCategoryId)
+        }
+    }
 
     /** Null when no category is chosen. */
     fun toTransaction(

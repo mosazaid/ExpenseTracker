@@ -3,6 +3,7 @@
 import com.mousa.mizani.data.database.dao.ItemPriceHistoryDao
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import com.mousa.mizani.domain.repository.IItemPriceRepository
+import com.mousa.mizani.domain.repository.ItemPrice
 import kotlinx.coroutines.flow.Flow
 import java.util.Date
 import java.util.Locale
@@ -56,6 +57,27 @@ class ItemPriceRepositoryImpl @Inject constructor(
             date = Date()
         )
         return dao.insertRecord(record)
+    }
+
+    override suspend fun replacePricesForTransaction(
+        transactionId: Long,
+        date: Date,
+        currency: String,
+        prices: List<ItemPrice>
+    ) {
+        val records = prices.map { price ->
+            val name = price.name.trim()
+            ItemPriceRecord(
+                itemName = name,
+                normalizedItemName = name.lowercase(Locale.ROOT),
+                unitPrice = price.unitPrice,
+                currency = currency,
+                subCategoryId = price.subCategoryId,
+                transactionId = transactionId,
+                date = date
+            )
+        }
+        dao.replaceForTransaction(transactionId, records)
     }
 
     override suspend fun deleteRecord(id: Long) = dao.deleteById(id)

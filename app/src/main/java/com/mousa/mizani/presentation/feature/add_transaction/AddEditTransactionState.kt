@@ -27,6 +27,8 @@ data class TransactionSplitItem(
 )
 
 data class AddEditTransactionUiState(
+    /** Goes up with each "Save + add another", so balances are read again for the new entry. */
+    val entryNumber: Int = 0,
     val editingTransactionId: Long? = null,
     val amount: String = "",
     val description: String = "",

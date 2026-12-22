@@ -354,24 +354,7 @@ class AddEditTransactionViewModel @Inject constructor(
         // Trigger home screen widget updates in real time
         com.mousa.mizani.glance.WidgetUpdateHelper.updateAllWidgets(context)
 
-        // Auto-record item prices from split items into price memory
-        if (_uiState.value.isSplitMode) {
-            _uiState.value.splits.forEach { item ->
-                val amt = item.amount.toDoubleOrNull() ?: 0.0
-                val name = item.note.takeIf { it.isNotBlank() } ?: item.subCategoryName
-                if (amt > 0 && !name.isNullOrBlank()) {
-                    runCatching {
-                        itemPriceRepository.recordItemPrice(
-                            itemName = name,
-                            unitPrice = amt,
-                            currency = txn.currency,
-                            subCategoryId = item.subCategoryId,
-                            transactionId = savedId
-                        )
-                    }
-                }
-            }
-        }
+        rememberPrices(savedId, txn)
 
         // Optional micro-charity Sadaqah Round-Up (new expenses only, so edits don't add it again)
         if (transaction.type == TransactionType.EXPENSE && transaction.id == 0L) {
@@ -395,6 +378,20 @@ class AddEditTransactionViewModel @Inject constructor(
         }
 
         return SaveTransactionResult.Saved(savedId)
+    }
+
+    /** The expense is already saved, so a price memory failure is only logged. */
+    private suspend fun rememberPrices(savedId: Long, saved: Transaction) {
+        val prices = TransactionFormMapper.itemPrices(_uiState.value)
+        val isNew = saved.id == 0L
+        if (isNew && prices.isEmpty()) return
+        try {
+            itemPriceRepository.replacePricesForTransaction(savedId, saved.date, saved.currency, prices)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("AddEditTransaction", "Item prices not saved", e)
+        }
     }
 
     private suspend fun writeTransaction(
@@ -725,13 +722,10 @@ class AddEditTransactionViewModel @Inject constructor(
         if (!_uiState.value.isSplitMode) {
             return memory.compare(transaction, transactionRepository.getTransactionsByCategory(categoryId).first())
         }
-        val changes = _uiState.value.splits.mapNotNull { item ->
-            val name = item.note.takeIf { it.isNotBlank() } ?: item.subCategoryName
-            val amount = item.amount.toDoubleOrNull()
-            if (name.isNullOrBlank() || amount == null) return@mapNotNull null
-            val last = itemPriceRepository.getLatestPriceForItem(name) ?: return@mapNotNull null
+        val changes = TransactionFormMapper.itemPrices(_uiState.value).mapNotNull { item ->
+            val last = itemPriceRepository.getLatestPriceForItem(item.name) ?: return@mapNotNull null
             if (last.currency != transaction.currency) return@mapNotNull null
-            memory.change(amount, last.unitPrice, name)
+            memory.change(item.unitPrice, last.unitPrice, item.name)
         }
         return memory.biggest(changes)
     }
@@ -741,11 +735,14 @@ class AddEditTransactionViewModel @Inject constructor(
         val kept = _uiState.value
         resetForm()
         _uiState.value = _uiState.value.copy(
+            entryNumber = kept.entryNumber + 1,
             transactionType = kept.transactionType,
             accountType = kept.accountType,
             selectedDate = kept.selectedDate,
             excludeFromMonthExpenses = kept.accountType == AccountType.WALLET || kept.accountType == AccountType.DEPOSIT
         )
+        // The entry just saved counts in the plan and the ordering of the next one.
+        viewModelScope.launch { loadEntryContextSafely() }
     }
 
     fun resetForm() {
