@@ -2,9 +2,11 @@
 
 import com.mousa.mizani.data.database.dao.ItemPriceHistoryDao
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
+import com.mousa.mizani.domain.receipt.ItemNameKey
 import com.mousa.mizani.domain.repository.IItemPriceRepository
 import com.mousa.mizani.domain.repository.ItemPrice
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
@@ -20,8 +22,8 @@ class ItemPriceRepositoryImpl @Inject constructor(
     override fun getAllPriceRecords(): Flow<List<ItemPriceRecord>> = dao.getAllPriceRecords()
 
     override fun getHistoryForItem(itemName: String): Flow<List<ItemPriceRecord>> {
-        val normalized = itemName.trim().lowercase(Locale.ROOT)
-        return dao.getHistoryForItem(normalized)
+        val key = ItemNameKey.of(itemName)
+        return dao.getAllPriceRecords().map { records -> records.filter { ItemNameKey.of(it.itemName) == key } }
     }
 
     override suspend fun getLatestPriceForItem(itemName: String): ItemPriceRecord? {
@@ -71,16 +73,27 @@ class ItemPriceRepositoryImpl @Inject constructor(
     )
 
     private suspend fun save(records: List<ItemPriceRecord>) {
-        val unique = records.distinctBy { it.normalizedItemName }
-        val replaced = dao.getAllPriceRecordsSnapshot().filter { old -> unique.any { it.replaces(old) } }
-        dao.replaceRecords(replaced.map { it.id }, unique)
+        val saved = dao.getAllPriceRecordsSnapshot()
+        val replacements = records.distinctBy { ItemNameKey.of(it.itemName) }.map { it to replacedBy(it, saved) }
+        dao.replaceRecords(
+            replacedIds = replacements.flatMap { (_, old) -> old.map { it.id } },
+            records = replacements.map { (new, old) ->
+                new.copy(storeOrVendor = new.storeOrVendor ?: old.firstNotNullOfOrNull { it.storeOrVendor })
+            }
+        )
     }
 
-    private fun ItemPriceRecord.replaces(old: ItemPriceRecord): Boolean {
-        if (normalizedItemName != old.normalizedItemName) return false
-        val isSameExpense = transactionId != null && transactionId == old.transactionId
-        val isSameTrip = date.day() == old.date.day() && normalize(storeOrVendor) == normalize(old.storeOrVendor)
-        return isSameExpense || isSameTrip
+    /** The same item from the same expense, or from the same day and shop. A missing shop fits any shop. */
+    private fun replacedBy(new: ItemPriceRecord, saved: List<ItemPriceRecord>): List<ItemPriceRecord> {
+        val sameItem = saved.filter { ItemNameKey.of(it.itemName) == ItemNameKey.of(new.itemName) }
+        val sameExpense = sameItem.filter { new.transactionId != null && it.transactionId == new.transactionId }
+        val sameDay = sameItem.filter { it.date.day() == new.date.day() }
+        val sameTrip = if (new.storeOrVendor == null) {
+            listOfNotNull(sameDay.maxByOrNull { it.id })
+        } else {
+            sameDay.filter { it.storeOrVendor == null || normalize(it.storeOrVendor) == normalize(new.storeOrVendor) }
+        }
+        return (sameExpense + sameTrip).distinctBy { it.id }
     }
 
     private fun normalize(text: String?): String = text.orEmpty().trim().lowercase(Locale.ROOT)
@@ -88,5 +101,7 @@ class ItemPriceRepositoryImpl @Inject constructor(
     private fun Date.day(): LocalDate = toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
 
     override suspend fun deleteRecord(id: Long) = dao.deleteById(id)
+
+    override suspend fun deleteAllRecords() = dao.deleteAllRecords()
 }
 

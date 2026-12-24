@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.mousa.mizani.data.preferences.ReceiptMemory
 import com.mousa.mizani.data.receipt.ReceiptReader
 import com.mousa.mizani.data.receipt.ScannedReceipt
+import com.mousa.mizani.domain.receipt.ItemNameKey
 import com.mousa.mizani.domain.repository.IItemPriceRepository
 import com.mousa.mizani.domain.repository.ITransactionRepository
 import com.mousa.mizani.domain.repository.ItemPrice
@@ -101,7 +102,7 @@ class ReceiptPricesViewModel @Inject constructor(
         if (isStarted) return
         isStarted = true
         viewModelScope.launch {
-            val names = itemPrices.getAllPriceRecords().first().map { it.itemName }.distinct()
+            val names = itemPrices.getAllPriceRecords().first().map { it.itemName }.distinctBy(ItemNameKey::of)
             _state.update { it.copy(knownNames = names) }
             val expense = transactionId?.let { transactions.getTransactionById(it) } ?: return@launch
             _state.update { it.copy(transactionId = expense.id, date = expense.date, currency = expense.currency) }

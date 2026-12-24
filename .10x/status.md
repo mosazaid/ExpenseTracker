@@ -15,10 +15,12 @@
 | show-and-hide features (ADR-010) | Built | Committed 2026-12-19; on the phone, setup screen checked by screenshots (all switches on; nothing tapped) |
 | save + add another figures; duplicate item prices | Fixed | 2026-12-22; balances after "Save + add another" confirmed on the emulator |
 | prices from receipts (ADR-011) | Built | 2026-12-22; splits no longer feed price memory. Tried on the emulator with a real two-receipt photo: 9 of 9 items read |
+| price memory: one item per name, delete all | Built | 2026-12-22; not committed (waiting for the user). Tried on the emulator with made-up data |
+| Arabic item names read from receipts (ADR-011) | Built | 2026-12-22; not committed. Real receipt on the emulator: all 9 names filled in, most right, numbers inside names wrong |
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-22): `testDebugUnitTest` 587 tests, 0 failures; `assembleDebug` and `assembleRelease` succeed. The release build was not run on a device. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-22): `testDebugUnitTest` 598 tests, 0 failures; `assembleDebug` and `assembleRelease` succeed, without the INTERNET permission. The release build crashed at start (the unused `SubscriptionPlan` route lost its serializer in R8); fixed with a keep rule in `proguard-rules.pro`, then opened and scanned a receipt on the emulator. It has not been run on a phone. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
 
 ## App review build (2026-12-18, not committed)
 - Add screen split (ADR-008); gamification with a switch per feature in Settings, Motivation; savings goals (More, Goals) with Car, Travel, Umrah and Home suggestions; end-of-salary choice (carry, vault, wallet or none); debt repayments default to the vault.

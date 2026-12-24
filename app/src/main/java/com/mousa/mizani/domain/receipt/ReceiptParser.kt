@@ -13,7 +13,7 @@ data class ReceiptWord(val text: String, val left: Int, val top: Int, val right:
 /** The part of the photo that shows one item. */
 data class ReceiptArea(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
-/** One item line. [isVerified] means price x quantity gave the printed total. */
+/** One item line. [isVerified] means price x quantity gave the printed total; [nameArea] shows its name alone. */
 data class ReceiptItem(
     val code: String?,
     val name: String,
@@ -21,7 +21,8 @@ data class ReceiptItem(
     val quantity: Double,
     val total: Double,
     val isVerified: Boolean,
-    val area: ReceiptArea
+    val area: ReceiptArea,
+    val nameArea: ReceiptArea
 )
 
 data class ReceiptReading(val items: List<ReceiptItem> = emptyList(), val taxNumber: String? = null)
@@ -35,6 +36,7 @@ object ReceiptParser {
     private const val ROW_REACH = 0.6
     private const val CODE_REACH = 2.6
     private const val COLUMN_REACH = 2.5
+    private const val NAME_REACH = 0.8
     private const val MIN_MONEY_DECIMALS = 2
     private const val MIN_TAX_DIGITS = 6
     private const val MAX_QUANTITY_DIGITS = 3
@@ -59,7 +61,19 @@ object ReceiptParser {
         val isMoney: Boolean get() = decimals >= MIN_MONEY_DECIMALS && value > 0.0
     }
 
-    private data class Line(val price: Number, val quantity: Double, val total: Number, val isVerified: Boolean)
+    private data class Line(
+        val price: Number,
+        val quantity: Double,
+        val total: Number,
+        val isVerified: Boolean,
+        val numbers: List<Number> = listOf(price, total)
+    ) {
+        val left: Int get() = numbers.minOf { it.box.left }
+        val right: Int get() = numbers.maxOf { it.box.right }
+
+        /** Arabic layouts print the name on the right and the total on the left. */
+        val isMirrored: Boolean get() = total.box.left < price.box.left
+    }
 
     fun read(readWords: List<ReceiptWord>): ReceiptReading {
         val words = joinSplitDigits(readWords)
@@ -127,12 +141,12 @@ object ReceiptParser {
 
     // ---- Item lines ----
 
-    private fun verifiedLines(row: List<Number>, isQuantityFirst: Boolean): List<Line> {
+    private fun verifiedLines(row: List<Number>, isQuantityFirst: Boolean?): List<Line> {
         val lines = mutableListOf<Line>()
         var index = 0
         while (index + 2 < row.size) {
             val (a, b, c) = row.subList(index, index + 3)
-            val line = verify(a, b, c, isQuantityFirst) ?: verify(b, c, a, isQuantityFirst)
+            val line = verify(a, b, c, isQuantityFirst ?: false) ?: verify(b, c, a, isQuantityFirst ?: true)
             if (line != null) lines += line
             index += if (line != null) 3 else 1
         }
@@ -148,7 +162,7 @@ object ReceiptParser {
         val (price, quantity) = if (firstIsPrice) first to second else second to first
         if (!price.isMoney || quantity.value <= 0.0) return null
         val isRight = abs(price.value * quantity.value - total.value) <= tolerance(price, quantity, total)
-        return if (isRight) Line(price, quantity.value, total, isVerified = true) else null
+        return if (isRight) Line(price, quantity.value, total, isVerified = true, numbers = listOf(price, quantity, total)) else null
     }
 
     /** Scales print fewer decimals than they weigh, so a weight may be off by its last digit. */
@@ -187,9 +201,10 @@ object ReceiptParser {
 
     private fun ReceiptWord.key(): String = text.lowercase().filter { it.isLetter() }
 
-    private fun isQuantityFirst(words: List<ReceiptWord>): Boolean {
-        val price = words.firstOrNull { it.key() in PRICE_WORDS } ?: return false
-        val quantity = words.filter { it.key() in QUANTITY_WORDS }.minByOrNull { abs(it.centerY - price.centerY) } ?: return false
+    /** The header's column order, or null when there is no header to read. */
+    private fun isQuantityFirst(words: List<ReceiptWord>): Boolean? {
+        val price = words.firstOrNull { it.key() in PRICE_WORDS } ?: return null
+        val quantity = words.filter { it.key() in QUANTITY_WORDS }.minByOrNull { abs(it.centerY - price.centerY) } ?: return null
         return quantity.left < price.left
     }
 
@@ -203,21 +218,29 @@ object ReceiptParser {
 
     // ---- Items ----
 
-    /** Where the line's receipt begins: the end of the totals column of a receipt to its left, or 0. */
+    /** Where the line's receipt begins: the end of the numbers of a receipt to its left, or 0. */
     private fun startOf(line: Line, lines: List<Line>): Int =
-        lines.map { it.total.box.right }.filter { it < line.price.box.left }.maxOrNull() ?: 0
+        lines.map { it.right }.filter { it < line.left }.maxOrNull() ?: 0
+
+    /** Where the line's name and code stand: before its numbers, or after them when it is mirrored. */
+    private fun textSpan(line: Line, lines: List<Line>, words: List<ReceiptWord>): IntRange {
+        if (!line.isMirrored) return startOf(line, lines)..line.left
+        val end = lines.map { it.left }.filter { it > line.right }.minOrNull() ?: words.maxOf { it.right }
+        return line.right..end
+    }
 
     private fun inReadingOrder(lines: List<Line>): List<Line> =
         lines.sortedWith(compareBy({ startOf(it, lines) }, { it.price.box.centerY }))
 
     private fun toItems(lines: List<Line>, codes: List<ReceiptWord>, words: List<ReceiptWord>): List<ReceiptItem> {
-        val starts = lines.map { startOf(it, lines) }
-        val names = readableNames(lines.mapIndexed { index, line -> nameOf(line, starts[index], words) })
-        val byLine = codesFor(lines, starts, codes)
+        val spans = lines.map { textSpan(it, lines, words) }
+        val names = readableNames(lines.mapIndexed { index, line -> nameOf(line, spans[index], words) })
+        val byLine = codesFor(lines, spans, codes)
         return lines.mapIndexed { index, line ->
             val price = line.price.box
-            val columnLeft = lines.indices.filter { starts[it] == starts[index] }.mapNotNull { byLine[it]?.left }.minOrNull()
+            val columnLeft = lines.indices.filter { !line.isMirrored && spans[it].first == spans[index].first }.mapNotNull { byLine[it]?.left }.minOrNull()
             val code = byLine[index]
+            val left = columnLeft?.let { it - price.height } ?: minOf(spans[index].first, line.left)
             ReceiptItem(
                 code = code?.text,
                 name = names[index],
@@ -226,20 +249,38 @@ object ReceiptParser {
                 total = line.total.value,
                 isVerified = line.isVerified,
                 area = ReceiptArea(
-                    left = columnLeft?.let { it - price.height } ?: starts[index],
+                    left = left,
                     top = minOf(price.top, code?.top ?: price.top) - price.height / 2,
-                    right = maxOf(price.right, line.total.box.right) + price.height,
+                    right = maxOf(line.right, spans[index].last) + price.height,
                     bottom = maxOf(price.bottom, code?.bottom ?: price.bottom) + price.height / 2
-                )
+                ),
+                nameArea = nameArea(line, if (line.isMirrored) spans[index] else left..line.left, code)
             )
         }
     }
 
+    /** The name's strip, without the code. It follows the slope of the line's numbers, as photos are tilted. */
+    private fun nameArea(line: Line, span: IntRange, code: ReceiptWord?): ReceiptArea {
+        val price = line.price.box
+        val total = line.total.box
+        val run = total.centerX - price.centerX
+        val slope = if (run == 0) 0.0 else (total.centerY - price.centerY).toDouble() / run
+        val center = (price.centerY + slope * ((span.first + span.last) / 2 - price.centerX)).toInt()
+        val reach = (NAME_REACH * price.height).toInt()
+        val area = ReceiptArea(span.first, center - reach, span.last, center + reach)
+        return when {
+            code == null -> area
+            isLevel(code, price) -> if (line.isMirrored) area.copy(right = code.left) else area.copy(left = code.right)
+            code.centerY > center -> area.copy(bottom = minOf(area.bottom, code.top))
+            else -> area.copy(top = maxOf(area.top, code.bottom))
+        }
+    }
+
     /** Codes stand on the item's line, below it or above it; one receipt does the same throughout. */
-    private fun codesFor(lines: List<Line>, starts: List<Int>, codes: List<ReceiptWord>): List<ReceiptWord?> {
+    private fun codesFor(lines: List<Line>, spans: List<IntRange>, codes: List<ReceiptWord>): List<ReceiptWord?> {
         fun matches(isAt: (offset: Double) -> Boolean): List<ReceiptWord?> = lines.mapIndexed { index, line ->
             val price = line.price.box
-            codes.filter { it.centerX in starts[index]..price.left }
+            codes.filter { it.centerX in spans[index] }
                 .filter { isAt((it.centerY - price.centerY).toDouble() / price.height) }
                 .minByOrNull { abs(it.centerY - price.centerY) }
         }
@@ -257,8 +298,8 @@ object ReceiptParser {
         return if (readable * 2 > names.size) names else names.map { "" }
     }
 
-    private fun nameOf(line: Line, start: Int, words: List<ReceiptWord>): String = words
-        .filter { isLevel(it, line.price.box) && it.left >= start && it.right <= line.price.box.left }
+    private fun nameOf(line: Line, span: IntRange, words: List<ReceiptWord>): String = words
+        .filter { isLevel(it, line.price.box) && it.left >= span.first && it.right <= span.last }
         .filter { word -> word.text.any { it.isLetter() } }
         .sortedBy { it.left }
         .joinToString(" ") { it.text }

@@ -16,9 +16,6 @@ interface ItemPriceHistoryDao {
     @Query("SELECT * FROM item_price_history ORDER BY date DESC")
     fun getAllPriceRecords(): Flow<List<ItemPriceRecord>>
 
-    @Query("SELECT * FROM item_price_history WHERE normalizedItemName = :normalizedName ORDER BY date DESC")
-    fun getHistoryForItem(normalizedName: String): Flow<List<ItemPriceRecord>>
-
     @Query("SELECT * FROM item_price_history WHERE normalizedItemName = :normalizedName ORDER BY date DESC LIMIT 1")
     suspend fun getLatestPriceForItem(normalizedName: String): ItemPriceRecord?
 

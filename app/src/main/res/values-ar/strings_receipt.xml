@@ -10,7 +10,7 @@
     <string name="receipt_unreadable">لم نجد أسعار أصناف في هذه الصورة. جرّب صورة مستوية وواضحة الإضاءة، أو أدخل الأصناف يدويًا.</string>
     <string name="receipt_by_hand">إدخال الأصناف يدويًا</string>
     <string name="receipt_reading">جارٍ قراءة الفاتورة…</string>
-    <string name="receipt_review_intro">ضع علامة على الأصناف التي تريد حفظها في ذاكرة الأسعار. سمِّ كل صنف مرة واحدة، ويُملأ تلقائيًا في المرة القادمة.</string>
+    <string name="receipt_review_intro">راجع الأسماء مع الصورة وضع علامة على الأصناف التي تريد حفظها. نتذكّر تصحيحاتك في المرة القادمة.</string>
     <string name="receipt_add_item">إضافة صنف</string>
     <string name="receipt_strip">هذا الصنف في الفاتورة</string>
     <string name="receipt_keep">حفظ سعر %1$s</string>
@@ -21,6 +21,9 @@
     <string name="receipt_incomplete">كل صنف عليه علامة يحتاج إلى اسم وسعر.</string>
     <string name="receipt_tick_first">ضع علامة على الأصناف لحفظها</string>
     <string name="receipt_save_failed">تعذّر حفظ الأسعار. حاول مرة أخرى.</string>
+    <string name="price_delete_all">حذف كل الأسعار</string>
+    <string name="price_delete_all_title">حذف كل الأسعار المحفوظة؟</string>
+    <string name="price_delete_all_message">عدد الأسعار المحفوظة: %1$d. ستُحذف نهائيًا، وتبقى مصاريفك وفواتيرك كما هي.</string>
     <plurals name="receipt_save">
         <item quantity="zero">حفظ %1$d سعر</item>
         <item quantity="one">حفظ سعر واحد (%1$d)</item>

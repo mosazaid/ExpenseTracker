@@ -1,8 +1,10 @@
 package com.mousa.mizani.data.receipt
 
+import ai.onnxruntime.OrtException
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.Log
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
@@ -16,6 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -26,13 +29,29 @@ data class ScannedItem(val item: ReceiptItem, val strip: Bitmap?)
 data class ScannedReceipt(val items: List<ScannedItem>, val taxNumber: String?)
 
 /** Reads receipt photos on the device; nothing is sent anywhere (ADR-011). */
-class ReceiptReader @Inject constructor(@ApplicationContext private val context: Context) {
+class ReceiptReader @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val arabicNames: ArabicNameReader
+) {
 
     /** Null when the photo cannot be opened. */
     suspend fun read(path: String): ScannedReceipt? = withContext(Dispatchers.Default) {
         val photo = ReceiptStorageHelper.loadReceiptBitmap(path) ?: return@withContext null
         val reading = ReceiptParser.read(words(recognize(photo)))
-        ScannedReceipt(reading.items.map { ScannedItem(it, strip(photo, it.area)) }, reading.taxNumber)
+        val items = withArabicNames(reading.items, photo)
+        ScannedReceipt(items.map { ScannedItem(it, strip(photo, it.area)) }, reading.taxNumber)
+    }
+
+    /** Fills in the names that are not Latin. Without them the receipt is still useful, so a failure is only logged. */
+    private fun withArabicNames(items: List<ReceiptItem>, photo: Bitmap): List<ReceiptItem> = try {
+        val names = arabicNames.read(items.map { item -> if (item.name.isBlank()) strip(photo, item.nameArea) else null })
+        items.zip(names) { item, name -> if (item.name.isBlank()) item.copy(name = name) else item }
+    } catch (e: OrtException) {
+        Log.w("ReceiptReader", "Arabic names not read", e)
+        items
+    } catch (e: IOException) {
+        Log.w("ReceiptReader", "Arabic model not opened", e)
+        items
     }
 
     /** Reads a photo that belongs to no expense, without keeping a copy of it. */

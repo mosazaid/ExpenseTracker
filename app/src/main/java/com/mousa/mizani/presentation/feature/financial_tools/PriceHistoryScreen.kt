@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.PriceChange
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -52,6 +53,7 @@ fun PriceHistoryScreen(
     val itemHistory by viewModel.selectedItemHistory.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var showDeleteAll by remember { mutableStateOf(false) }
 
     val filteredItems = remember(items, searchQuery) {
         if (searchQuery.isBlank()) items
@@ -63,7 +65,14 @@ fun PriceHistoryScreen(
             AppTopBar(
                 title = stringResource(R.string.tools_price_title),
                 navController = navController,
-                canNavigateBack = true
+                canNavigateBack = true,
+                actions = {
+                    if (items.isNotEmpty()) {
+                        IconButton(onClick = { showDeleteAll = true }) {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = stringResource(R.string.price_delete_all))
+                        }
+                    }
+                }
             )
         },
         floatingActionButton = {
@@ -283,6 +292,17 @@ fun PriceHistoryScreen(
             }
         }
 
+        if (showDeleteAll) {
+            DeleteAllPricesDialog(
+                priceCount = items.sumOf { it.historyCount },
+                onDismiss = { showDeleteAll = false },
+                onDelete = {
+                    viewModel.deleteAllPrices()
+                    showDeleteAll = false
+                }
+            )
+        }
+
         if (showAddDialog) {
             AddTrackedItemDialog(
                 onDismiss = { showAddDialog = false },
@@ -293,6 +313,19 @@ fun PriceHistoryScreen(
             )
         }
     }
+}
+
+@Composable
+private fun DeleteAllPricesDialog(priceCount: Int, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.price_delete_all_title)) },
+        text = { Text(stringResource(R.string.price_delete_all_message, priceCount)) },
+        confirmButton = {
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }
 
 @Composable

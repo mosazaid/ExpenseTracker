@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Called from native code by name (Arabic receipt names)
+-keep class ai.onnxruntime.** { *; }
+
+# A screen that nothing opens yet would lose its serializer, and the navigation graph crashes at start without it
+-keepclassmembers @kotlinx.serialization.Serializable class com.mousa.mizani.presentation.navigation.** {
+    public static ** INSTANCE;
+    kotlinx.serialization.KSerializer serializer(...);
+}

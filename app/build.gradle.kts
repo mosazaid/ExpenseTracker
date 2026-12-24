@@ -99,6 +99,7 @@ dependencies {
 
     // Receipt reading, bundled model, offline
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.onnxruntime.android)
 
     // Testing
     testImplementation(libs.kotlin.coroutines.test)

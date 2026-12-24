@@ -23,7 +23,7 @@ interface IItemPriceRepository {
     )
 
     /**
-     * Saves the prices of one shopping trip. An item has one price per shop and day, and one per
+     * Saves the prices of one shopping trip. An item (see ItemNameKey) has one price per shop and day, and one per
      * expense, so saving the same receipt again corrects its prices instead of adding copies.
      */
     suspend fun savePrices(
@@ -34,5 +34,6 @@ interface IItemPriceRepository {
         transactionId: Long?
     )
     suspend fun deleteRecord(id: Long)
+    suspend fun deleteAllRecords()
 }
 

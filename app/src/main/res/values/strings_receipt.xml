@@ -10,7 +10,7 @@
     <string name="receipt_unreadable">No item prices found in this photo. Try a flat, well-lit photo, or enter the items by hand.</string>
     <string name="receipt_by_hand">Enter items by hand</string>
     <string name="receipt_reading">Reading the receipt…</string>
-    <string name="receipt_review_intro">Tick the items to keep in Price memory. Name each item once; it is filled in next time.</string>
+    <string name="receipt_review_intro">Check the names against the photo and tick the items to keep. Your corrections are remembered for next time.</string>
     <string name="receipt_add_item">Add an item</string>
     <string name="receipt_strip">This item on the receipt</string>
     <string name="receipt_keep">Keep the price of %1$s</string>
@@ -21,6 +21,9 @@
     <string name="receipt_incomplete">Each ticked item needs a name and a price.</string>
     <string name="receipt_tick_first">Tick the items to save</string>
     <string name="receipt_save_failed">Prices could not be saved. Try again.</string>
+    <string name="price_delete_all">Delete all prices</string>
+    <string name="price_delete_all_title">Delete all saved prices?</string>
+    <string name="price_delete_all_message">Saved prices: %1$d. They will be deleted for good. Your expenses and receipts stay.</string>
     <plurals name="receipt_save">
         <item quantity="one">Save %1$d price</item>
         <item quantity="other">Save %1$d prices</item>

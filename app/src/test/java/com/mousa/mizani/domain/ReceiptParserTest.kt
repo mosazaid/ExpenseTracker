@@ -173,6 +173,33 @@ class ReceiptParserTest {
     }
 
     @Test
+    fun `the name strip follows a tilted line and leaves the code out`() {
+        val words = listOf(
+            ReceiptWord("2.750", 322, 1293, 376, 1313), ReceiptWord("1", 420, 1288, 426, 1308),
+            ReceiptWord("2.750", 510, 1283, 567, 1302), ReceiptWord("6253003140493", 79, 1322, 245, 1345)
+        )
+
+        val name = ReceiptParser.read(words).items.single().nameArea
+
+        assertEquals(322, name.right)
+        assertEquals(1322, name.bottom)
+        assertTrue(name.left <= 79 && name.top in 1290..1300)
+    }
+
+    @Test
+    fun `an Arabic layout has the name on the right and the total on the left`() {
+        val words = listOf(100, 170).flatMap { y ->
+            listOf(word("5.050", 100, y), word("2.020", 220, y), word("2.500", 340, y), word("070${y / 100 + y % 10}", 600, y + 33))
+        }
+
+        val items = ReceiptParser.read(words).items
+
+        assertEquals(listOf(2.5, 2.5), items.map { it.unitPrice })
+        assertEquals(listOf("0701", "0701"), items.map { it.code })
+        assertTrue(items.all { it.nameArea.left >= 400 && it.nameArea.right >= 640 })
+    }
+
+    @Test
     fun `text without prices gives nothing`() {
         assertTrue(ReceiptParser.read(listOf(word("Hello", 0, 10), word("2026", 90, 10))).items.isEmpty())
         assertTrue(ReceiptParser.read(emptyList()).items.isEmpty())

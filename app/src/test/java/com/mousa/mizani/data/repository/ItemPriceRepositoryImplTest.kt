@@ -4,6 +4,8 @@ import com.mousa.mizani.data.database.dao.ItemPriceHistoryDao
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import com.mousa.mizani.domain.repository.ItemPrice
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,12 +37,10 @@ class ItemPriceRepositoryImplTest {
     }
 
     @Test
-    fun `history lookup normalizes independently of the locale`() = runTest {
-        `when`(dao.getHistoryForItem("milk")).thenReturn(emptyFlow())
+    fun `history finds every spelling of the name, independently of the locale`() = runTest {
+        `when`(dao.getAllPriceRecords()).thenReturn(flowOf(listOf(saved(1, "MILK"), saved(2, "milk "), saved(3, "Bread"))))
 
-        repository.getHistoryForItem(" MILK ")
-
-        verify(dao).getHistoryForItem("milk")
+        assertEquals(listOf(1L, 2L), repository.getHistoryForItem(" Milk ").first().map { it.id })
     }
 
     @Test
@@ -86,6 +86,28 @@ class ItemPriceRepositoryImplTest {
         )
 
         assertEquals(listOf(1L) to listOf("Chicken"), savePrices(old, " Chicken "))
+    }
+
+    @Test
+    fun `a price saved without a shop that day is replaced, not repeated`() = runTest {
+        val old = listOf(saved(1, "دجاج تمام"), saved(2, "دجاج تمام", "Other shop"))
+
+        assertEquals(listOf(1L) to listOf("دجاج  تمام"), savePrices(old, "دجاج  تمام"))
+    }
+
+    @Test
+    fun `adding a price without a shop corrects the latest one that day and keeps its shop`() = runTest {
+        `when`(dao.getAllPriceRecordsSnapshot()).thenReturn(
+            listOf(saved(1, "Milk", "Other shop", Date()), saved(2, "Milk", "Shoneez", Date()))
+        )
+
+        repository.recordItemPrice("milk", 1.2, "JOD", null, null)
+
+        val call = mockingDetails(dao).invocations.single { it.method.name == "replaceRecords" }
+        @Suppress("UNCHECKED_CAST")
+        val written = (call.arguments[1] as List<ItemPriceRecord>).single()
+        assertEquals(listOf(2L), call.arguments[0])
+        assertEquals("Shoneez", written.storeOrVendor)
     }
 
     @Test
