@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mousa.mizani.R
 import com.mousa.mizani.core.format.CurrencyUtils
+import com.mousa.mizani.presentation.common.AmountLine
+import com.mousa.mizani.presentation.common.MonthRemainingLines
 import com.mousa.mizani.presentation.navigation.Wallet
 import com.mousa.mizani.presentation.feature.overview.model.MonthSummaryUiState
 import com.mousa.mizani.presentation.theme.*
@@ -260,6 +262,11 @@ internal fun MonthlyFinancialSummaryCard(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            if (monthSummary.remaining.hasOtherParts) {
+                                AmountLine(stringResource(R.string.remaining_net), monthSummary.remaining.net)
+                                MonthRemainingLines(monthSummary.remaining)
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween

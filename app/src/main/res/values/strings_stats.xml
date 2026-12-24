@@ -86,6 +86,12 @@
     <string name="overview_location_permission">Location permission required to sync GPS.</string>
     <string name="overview_gps_acquired">GPS signal acquired via network.</string>
     <string name="overview_sync_gps">Sync GPS Location</string>
+    <string name="remaining_net">Income minus expense:</string>
+    <string name="remaining_to_wallet">Moved to the wallet:</string>
+    <string name="remaining_from_wallet">Taken from the wallet:</string>
+    <string name="remaining_to_vault">Moved to the vault:</string>
+    <string name="remaining_from_vault">Taken from the vault:</string>
+    <string name="remaining_other">Not counted in income or expense:</string>
     <string name="overview_carried">Carried from last month:</string>
     <string name="overview_current_savings">Current month savings:</string>
     <string name="overview_total_remaining">Total Remaining (Cash + Bank):</string>

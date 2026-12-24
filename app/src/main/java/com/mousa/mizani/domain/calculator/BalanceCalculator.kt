@@ -39,7 +39,9 @@ data class MonthFinancialSummary(
     /** The part of [periodExpense] recorded from recurring items (rent, bills, subscriptions). */
     val periodRecurringExpense: Double = 0.0,
     /** Income before paid loans are taken off it; [periodIncome] is what is left after them. */
-    val grossIncome: Double = 0.0
+    val grossIncome: Double = 0.0,
+    /** What the period left in cash and bank, and why it differs from [periodNet]. */
+    val remaining: MonthRemaining = MonthRemaining()
 ) {
     val hasTransfers: Boolean get() =
         transferImpact.cash != 0.0 || transferImpact.bank != 0.0
@@ -197,7 +199,8 @@ class BalanceCalculator @Inject constructor(
             totalPaidLoans = totalPaidLoans,
             paidLoans = paidLoans,
             periodRecurringExpense = periodRecurringExpense,
-            grossIncome = rawIncome
+            grossIncome = rawIncome,
+            remaining = MonthRemaining.of(periodTransactions, periodIncome, periodExpense)
         )
     }
 

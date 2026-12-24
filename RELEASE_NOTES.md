@@ -1,5 +1,49 @@
 # Release Notes
 
+## Unreleased — Salary Plan, Goals, Receipt Prices and Summary Fix (December 2026)
+
+The app version number is unchanged (`versionName` 1.0). Room database version **25** (from 23). Upgrading only adds what is missing: a `salary_plan_reserves` table, a `translatedName` column for categories and subcategories, and more Personal Care and Home subcategories. Existing entries are not changed.
+
+### Fixed
+- **Remaining income and "Carried from last month"** (Overview): remaining income is now the real change in cash and bank during the month. Before, money spent from the wallet was added back, and expenses marked "not in month" were missed, so the carried amount was wrong by the same sum in the other direction. Income, expense, the wallet figure and saved entries did not change.
+  - Overview and Statistics list what lies between income minus expense and what is left: moves to or from the wallet and vault, and amounts not counted in income or expense.
+  - The question about leftover money when a new salary starts uses the same amount.
+- After **Save + add another**, the form shows the new balances and plan instead of those from before the save.
+- Smart Financial Insights calculations were corrected, and a month's loan payments can no longer be created twice.
+- The release build no longer crashes at start.
+
+### Planning
+- **Salary Plan** (More, and the "Plan and budgets" card on Overview): suggests what to set aside from a typical month, based on 3 to 5 complete months. Loans and recurring expenses are listed as fixed costs. You can set your own amounts, remove rows, and compare the plan with what was spent.
+- **Goals**: savings goals backed by the vault, with the amount to set aside each salary.
+- **Payday calendar**: recurring items for the next 30 days and this month's unpaid loans.
+- **Leftover money**: when a new salary starts, carry it, move it to the vault or wallet, or leave it out.
+- **Free until salary** home-screen widget.
+
+### Adding entries
+- Categories and accounts are ordered by recent use, and a note after saving shows how the category stands against the plan.
+- **Bank notifications** (optional, needs Android notification access): messages with an amount go to the Overview inbox and are recorded only after you confirm them. Pasting an SMS still works.
+
+### Price memory
+- Item prices now come from **receipt photos** or are typed by hand. Split items no longer add prices, because a split holds the line total and not the unit price.
+- The photo is read on the phone, without internet. Nothing is saved before you review and tick the items. Arabic names are filled in as a draft to correct; numbers inside them are often wrong.
+- One entry per item name, with its other prices in the item's history. **Delete all prices** clears the memory after a confirmation; prices saved from splits earlier stay until you delete them.
+
+### Motivation, Islamic tools and settings
+- Recording streak, no-spend days, badges, an end-of-salary scorecard and one optional challenge per salary, each with its own switch.
+- Zakah remembers the hawl start date and reminds you a week before the lunar year ends and on the day.
+- **Show and hide features** (Settings, and once after the guide): hide Overview cards and the Islamic, travel and planning tools. Hiding the Islamic tools also silences their notifications.
+- The guide was rewritten as 9 short pages. Category names, insights and statistics follow the app language, and a category can have your own translated name. The wallet year summary moved to the Wallet screen.
+
+### Before installing
+- The precautions listed for November below still apply.
+- Reading receipts adds about 26 MB on a phone.
+
+### Not yet verified
+- The new-salary leftover question and the Arabic layout of the new summary lines on a device.
+- The bank notification reader, the hawl reminder and the widget on a device.
+- Receipts from other shops, and scanning with the camera.
+- A release build that includes the summary fix, and any release build on a phone.
+
 ## Unreleased — More & Settings Redesign and Recurring Reminders (November 2026)
 
 The app version number is unchanged (`versionName` 1.0). Room database version **23**.

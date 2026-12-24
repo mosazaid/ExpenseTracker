@@ -1,28 +1,29 @@
-# Status (2026-12-18)
+# Status (2026-12-24)
 
 | Feature | Phase | State |
 |---|---|---|
 | more-settings-redesign | Built | Committed earlier; device testing outstanding |
 | debt-review | Design | Spec approved; not built |
-| insights-fix + category-localization | Built | Not committed; on the phone (2026-12-14) |
-| translated-category-names (ADR-005) | Built | Not committed; on the phone |
-| wallet-summary-move | Built | Not committed; on the phone |
-| stats-fixes | Built | Not committed; checked against screenshots only, not re-checked on the phone |
-| app-wide string resources | Built (other session, merged into this checkout) | Not committed |
-| salary-plan (ADR-003, ADR-006, ADR-007) | Built | Redesign committed (2dfe708). ADR-007 round (own amounts, typical month from 5 months, category general amounts, empty state) not committed; on the phone, checked in English by screenshots only |
-| guide (onboarding) rewrite | Built | Not committed; on the phone; 9 pages |
+| insights-fix + category-localization | Built | Committed (4da61ce); on the phone (2026-12-14) |
+| translated-category-names (ADR-005) | Built | Committed (4da61ce); on the phone |
+| wallet-summary-move | Built | Committed (4da61ce); on the phone |
+| stats-fixes | Built | Committed (4da61ce); checked against screenshots only, not re-checked on the phone |
+| app-wide string resources | Built (other session, merged into this checkout) | Committed (4da61ce) |
+| salary-plan (ADR-003, ADR-006, ADR-007) | Built | Redesign committed (2dfe708). ADR-007 round (own amounts, typical month from 5 months, category general amounts, empty state) committed (de9877f); on the phone, checked in English by screenshots only |
+| guide (onboarding) rewrite | Built | Committed (de9877f); on the phone; 9 pages |
 | app review plan | Built | User decisions 2026-12-18 all built (see below); committed 2026-12-19 in feature commits; on the phone, screenshots only |
 | show-and-hide features (ADR-010) | Built | Committed 2026-12-19; on the phone, setup screen checked by screenshots (all switches on; nothing tapped) |
 | save + add another figures; duplicate item prices | Fixed | 2026-12-22; balances after "Save + add another" confirmed on the emulator |
 | prices from receipts (ADR-011) | Built | 2026-12-22; splits no longer feed price memory. Tried on the emulator with a real two-receipt photo: 9 of 9 items read |
-| price memory: one item per name, delete all | Built | 2026-12-22; not committed (waiting for the user). Tried on the emulator with made-up data |
-| Arabic item names read from receipts (ADR-011) | Built | 2026-12-22; not committed. Real receipt on the emulator: all 9 names filled in, most right, numbers inside names wrong |
+| price memory: one item per name, delete all | Built | 2026-12-22; committed (1503892). Tried on the emulator with made-up data |
+| Arabic item names read from receipts (ADR-011) | Built | 2026-12-22; committed (1503892). Real receipt on the emulator: all 9 names filled in, most right, numbers inside names wrong |
+| remaining income and carried amount | Fixed | Committed 2026-12-24. Remaining is the real change in cash and bank (`MonthRemaining`); Overview and Statistics checked on the phone |
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-22): `testDebugUnitTest` 598 tests, 0 failures; `assembleDebug` and `assembleRelease` succeed, without the INTERNET permission. The release build crashed at start (the unused `SubscriptionPlan` route lost its serializer in R8); fixed with a keep rule in `proguard-rules.pro`, then opened and scanned a receipt on the emulator. It has not been run on a phone. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-24): `testDebugUnitTest` 602 tests, 0 failures; `assembleDebug` succeeds (`assembleRelease` last built 2026-12-22), without the INTERNET permission. The release build crashed at start (the unused `SubscriptionPlan` route lost its serializer in R8); fixed with a keep rule in `proguard-rules.pro`, then opened and scanned a receipt on the emulator. It has not been run on a phone. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
 
-## App review build (2026-12-18, not committed)
+## App review build (2026-12-18, committed 2026-12-19)
 - Add screen split (ADR-008); gamification with a switch per feature in Settings, Motivation; savings goals (More, Goals) with Car, Travel, Umrah and Home suggestions; end-of-salary choice (carry, vault, wallet or none); debt repayments default to the vault.
 - Challenges (one per salary, Overview card); payday calendar (More); hawl reminder (daily worker, a week before and on the day); price note after saving; "Free until salary" widget.
 - Bank notification reading (Settings, Money, "Read bank notifications" opens Android notification access). The paste-SMS button stays. Confirmed inbox items now keep income or expense type.

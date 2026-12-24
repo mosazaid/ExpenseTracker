@@ -3,7 +3,7 @@
 ## Build and Startup
 - [ ] Clean build succeeds (`assembleDebug`).
 - [ ] Unit tests pass cleanly (`./gradlew testDebugUnitTest`).
-- [ ] App launches without migration crash on existing install (DB v6 → v11 path).
+- [ ] App launches without migration crash on existing install (including v23 → v25 and v24 → v25).
 - [ ] Fresh install creates default categories and subcategories correctly.
 - [ ] Biometric prompt appears on first launch (when lock enabled).
 - [ ] Wrong fingerprint / cancel shows error; no transaction data visible.
@@ -139,7 +139,7 @@
 - [ ] Per-column filter returns matching rows (max 500).
 
 ## Statistics
-- [ ] Income, Expense, Wallet, and Balance shown for Day/Week/Month/Year.
+- [ ] Income, Expense, Remaining Income and Balance shown for Day/Week/Month/Year; wallet, vault and other lines appear only when they are not zero.
 - [ ] **3-Month Multi-Chart**: Switch between Bar, Spline Trend Line, and Combined views; horizontal scrolling chip selector.
 - [ ] **3-Month Category Pie Chart**: Interactive donut slices, center total/category detail, month filter chips with horizontal scrolling.
 
@@ -326,7 +326,11 @@
 
 ## Innovative Features & Islamic Finance
 - [ ] **Item Price Memory & Inflation Tracker**:
-  - [ ] Record split items with items and prices (e.g. "1kg Chicken: 2.800 JOD").
+  - [ ] Saving or editing a split expense adds no item prices.
+  - [ ] Read a receipt photo from the Add form, an expense's details and Price memory: only ticked items are saved, and reading it twice adds no copies.
+  - [ ] Arabic names are filled in as a draft; a corrected name is remembered the next time.
+  - [ ] An item saved twice under the same name appears once, with its prices in its history.
+  - [ ] "Delete all prices" asks first.
   - [ ] Open `PriceHistoryScreen` (More -> Price memory): verify price trend chart, latest price, and percentage changes.
 - [ ] **Virtual Sadaqah Jar**:
   - [ ] Enable round-up in `SadaqahJarScreen` (More -> Sadaqah jar).
@@ -379,10 +383,29 @@
 - [ ] Leave the app closed for two days: each reminder arrives at that day's own time.
 - [ ] With location off, reminders keep using the last used location.
 
+## Remaining Income and Carried Amount
+- [ ] Remaining income equals the change in cash and bank since the month started.
+- [ ] Carried from last month + remaining income = total remaining (cash + bank).
+- [ ] Moving money to the wallet lowers remaining income; spending it from the wallet later does not change it.
+- [ ] An expense marked "not in month" appears under "Not counted in income or expense".
+- [ ] Overview and Statistics (Month) show the same remaining income, in English and Arabic.
+- [ ] Starting a new salary offers the same leftover amount.
+
+## Planning, Motivation and Features (December 2026)
+- [ ] Salary Plan: suggestions after 3 complete months, own amounts, removing a row, budget offer, empty state.
+- [ ] Goals: progress and the amount to set aside each salary.
+- [ ] Payday calendar: recurring items, salary and unpaid loans for the next 30 days.
+- [ ] Badges, streak, scorecard and challenge each follow their own switch.
+- [ ] Bank notifications: an incoming message appears in the inbox once; one-time codes are skipped; nothing is recorded before confirming.
+- [ ] Hawl reminder arrives a week before and on the day.
+- [ ] "Free until salary" widget matches the Salary Plan.
+- [ ] Show and hide features: hidden cards and tools disappear; hiding Islamic tools stops their notifications.
+- [ ] Save + add another shows the balances after the save.
+
 ## Regression Checks
 - [ ] Categories and Subcategories CRUD still works.
 - [ ] Existing historical data remains readable after v16 → v17 → v21 migration path.
 - [ ] Currency numbers formatted with proper decimal places across all screens.
-- [ ] Database browser includes all Room tables (`transactions`, `categories`, `sub_categories`, `budgets`, `configured_loans`, `monthly_loan_payments`, `recurring_transactions`, `app_alerts`, `transaction_splits`, `trips`, `currency_exchanges`, `item_price_history`, `pending_sms_transactions`).
+- [ ] Database browser includes all Room tables (`salary_plan_reserves`, `transactions`, `categories`, `sub_categories`, `budgets`, `configured_loans`, `monthly_loan_payments`, `recurring_transactions`, `app_alerts`, `transaction_splits`, `trips`, `currency_exchanges`, `item_price_history`, `pending_sms_transactions`).
 
 

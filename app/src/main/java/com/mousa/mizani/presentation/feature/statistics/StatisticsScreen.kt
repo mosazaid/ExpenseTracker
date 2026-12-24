@@ -28,6 +28,7 @@ import com.mousa.mizani.presentation.feature.statistics.components.SubcategoryCo
 import com.mousa.mizani.presentation.feature.statistics.components.SubcategoryDrillDownBottomSheet
 import com.mousa.mizani.presentation.feature.statistics.components.ThreeMonthMultiChart
 import com.mousa.mizani.core.format.CurrencyUtils
+import com.mousa.mizani.presentation.common.MonthRemainingLines
 import com.mousa.mizani.presentation.theme.FinanceNegative
 import com.mousa.mizani.presentation.theme.FinancePositive
 import com.mousa.mizani.presentation.theme.withTabularNums
@@ -102,7 +103,7 @@ fun StatisticsScreen(
                 ),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ) {
-                val remainingIncome = state.totalIncome - state.totalExpense - state.totalWallet
+                val remainingIncome = state.remaining.amount
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -148,25 +149,7 @@ fun StatisticsScreen(
                             color = FinanceNegative
                         )
                     }
-                    if (state.totalWallet != 0.0) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.wallet),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = "-${CurrencyUtils.formatCurrency(state.totalWallet)}",
-                                style = MaterialTheme.typography.titleMedium.withTabularNums(),
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
-                        }
-                    }
+                    MonthRemainingLines(state.remaining)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     Row(
                         modifier = Modifier.fillMaxWidth(),

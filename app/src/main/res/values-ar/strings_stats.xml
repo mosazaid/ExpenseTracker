@@ -98,6 +98,12 @@
     <string name="overview_location_permission">إذن الموقع مطلوب لمزامنة GPS.</string>
     <string name="overview_gps_acquired">تم التقاط إشارة GPS عبر الشبكة.</string>
     <string name="overview_sync_gps">مزامنة موقع GPS</string>
+    <string name="remaining_net">الدخل ناقص المصاريف:</string>
+    <string name="remaining_to_wallet">المحوّل إلى المحفظة:</string>
+    <string name="remaining_from_wallet">المأخوذ من المحفظة:</string>
+    <string name="remaining_to_vault">المحوّل إلى الخزنة:</string>
+    <string name="remaining_from_vault">المأخوذ من الخزنة:</string>
+    <string name="remaining_other">غير محسوب في الدخل أو المصاريف:</string>
     <string name="overview_carried">المرحّل من الشهر الماضي:</string>
     <string name="overview_current_savings">مدخرات الشهر الحالي:</string>
     <string name="overview_total_remaining">إجمالي المتبقي (نقد + بنك):</string>

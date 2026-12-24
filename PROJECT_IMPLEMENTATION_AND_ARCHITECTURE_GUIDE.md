@@ -1,6 +1,6 @@
 # Mizani (`com.mousa.mizani`) Implementation and Architecture Guide
 
-This document is the technical and business reference for the current app state through Room DB version **21** (November 2026).
+This document is the technical and business reference for the current app state through Room DB version **25** (December 2026).
 
 ## 1. Project Purpose (Business View)
 
@@ -103,7 +103,7 @@ Android MVVM with Compose + Room + Hilt.
   - `presentation/feature/<name>/`: feature-scoped Compose screens, ViewModels, feature components, and UI models (`add_transaction`, `alerts`, `budget`, `categories`, `currency`, `debug`, `deposit`, `financial_tools`, `history`, `islamic`, `loans`, `main`, `onboarding`, `overview`, `recurring`, `settings`, `statistics`, `subscription`, `transfer`, `trips`, `wallet`).
   - `presentation/common/`: shared composables (`AppTopBar`, `TransactionItem`, `TransactionDetailBottomSheet`, `TransactionFilterBottomSheet`, `BiometricGate`, `BiometricLockScreen`, `PermissionRationaleDialog`, `ZoomableImageDialog`, `AccountBalanceCards`).
   - `presentation/navigation/` & `presentation/theme/`: type-safe Navigation (`AppDestinations`, `AppRoutes`) and Material 3 themes.
-- **Domain** (`domain/`): `calculator/` (including `calculator/runway/`), `prayer/`, `constants/`, `usecase/`, `repository/`, `model/`, `currency/`, `islamic/`, `monetization/`, `sms/`, `trip/`.
+- **Domain** (`domain/`): `calculator/` (including `calculator/runway/`), `prayer/`, `constants/`, `usecase/`, `repository/`, `model/`, `currency/`, `islamic/`, `monetization/`, `sms/`, `trip/`, `features/`, `gamification/`, `goals/`, `receipt/`.
 - **Data** (`data/`): Room entities/DAO + repositories + `UserPreferences` DataStore (including `CalculationPreferences`) + WorkManager workers + Hilt DI modules.
 - **Core** (`core/`): `core/time/DateUtils`, `core/format/CurrencyUtils`, `core/locale/LocaleHelper`, `core/security/BiometricAuthManager`, `core/export/`, `core/math/ArithmeticEvaluator`.
 
@@ -149,6 +149,12 @@ Android MVVM with Compose + Room + Hilt.
 |---------------------|------|
 | `PeriodCalculator` | Day/week/month/year bounds; salary month anchors |
 | `BalanceCalculator` | Cash/Bank available balance; unified month financial summary |
+| `MonthRemaining` | What a month left in cash and bank, split into net, wallet, vault and other (section 6.6). The only rule for remaining income |
+| `SalaryPlanCalculator`, `SalaryPlanRows`, `FixedCostCalculator` | Salary Plan suggestions from a typical month, rows and fixed costs (ADR-003, 006, 007) |
+| `SalaryLeftover`, `PaydayCalendar`, `EntryRanker`, `SaveFeedback` | Leftover choice for a new salary, upcoming items, ranking of choices, note after saving |
+| `PriceMemory`, `ReceiptParser`, `ItemNameKey`, `ArabicText` | Price comparison, item lines found by price x quantity = total, item name matching, decoding of Arabic names (ADR-011) |
+| `ReceiptReader`, `ArabicNameReader` | On-device reading with ML Kit, and Arabic names with a PaddleOCR model on ONNX Runtime |
+| `BankNotificationListener`, `HawlReminderWorker`, `SalaryPlanWidget` | Optional bank notification inbox, hawl reminder, "Free until salary" widget |
 | `SpendingPacingCalculator` | Safe daily spend, spending velocity ratio ($V$), projected surplus/deficit, early-cycle damping |
 | `WalletCalculator` | Period wallet balance; open/closed period; salary-year timeline |
 | `BudgetProgressCalculator` | Spent vs limit per category for active period |
@@ -246,10 +252,12 @@ Android MVVM with Compose + Room + Hilt.
 
 | Group | Items, in order | Style |
 |-------|-----------------|-------|
-| Everyday money | Recurring, Budgets and categories, Loans, Debts, Savings vault | Tiles |
+| Everyday money | Salary Plan, Recurring, Payday calendar, Budgets and categories, Loans, Debts, Savings vault, Goals | Tiles |
 | Plan and travel | Trips, Currency exchange, Price memory, Emergency runway | Tiles |
 | Islamic | Zakah, Sadaqah jar, Prayer and Qibla, Murabaha | Tiles |
-| App | Settings, Help and guide | Rows |
+| App | Badges, Settings, Help and guide | Rows |
+
+- The Islamic, travel and planning tools can be hidden in Settings > Show and hide features (ADR-010)
 
 - Three tiles per row; two when a tile would be narrower than 100 dp or the font scale is 1.3 or more
 - Footer: offline storage note and `BuildConfig.VERSION_NAME`
@@ -268,7 +276,7 @@ Android MVVM with Compose + Room + Hilt.
 - **Database browser**: row always shown in debug builds; in release builds 7 taps on the version show it and 7 more hide it (`VersionTapCounter`, stored per device). This hides the viewer; it is not password protection
 
 ### 3.9 Statistics Overview
-- Income, Expense, **Wallet**, Balance for selected period
+- Income, Expense, wallet/vault/other lines (`MonthRemainingLines`), **Remaining Income** and Balance (income minus expense) for the selected period
 - Periodic overview bar charts
 
 ### 3.10 History month summary (unified)
@@ -312,9 +320,9 @@ Single calculator pass (`BalanceCalculator.buildMonthFinancialSummary`):
 
 ### 3.14 Overview Remaining Balance Breakdown
 - Overview clearly differentiates between:
-  - **Remaining Income**: Current period net income (`monthIncome - monthExpense - walletBalance`).
+  - **Remaining Income**: The real change in cash and bank this period (`MonthRemaining.amount`): income minus expense, plus moves with the wallet and vault, plus amounts the shown totals count differently.
   - **Total Remaining**: Total money across accounts (`currentBalances.cash + currentBalances.bank`).
-  - **Last Month Remaining**: Balance remaining from prior periods (`totalRemaining - remainingIncome`).
+  - **Last Month Remaining**: What was in cash and bank when the period started (`totalRemaining - remainingIncome`).
 - A dedicated **Remaining Balance Breakdown** card in Overview shows the exact addition:
   `Last month remaining` + `Current remaining income` = `Total remaining (Cash + Bank)`.
 
@@ -345,7 +353,7 @@ Single calculator pass (`BalanceCalculator.buildMonthFinancialSummary`):
 
 ## 4. Database and Migration State
 
-**Current Room Database Version: 23 (November 2026)**
+**Current Room Database Version: 25 (December 2026)**
 
 | Migration | Summary |
 |-----------|---------|
@@ -369,8 +377,9 @@ Single calculator pass (`BalanceCalculator.buildMonthFinancialSummary`):
 | 19→20 | Inflation Tracker & Price Memory: added `item_price_history` table with indexes on normalized name & date |
 | 20→21 | Bank SMS Ingestion & Auto-Deduct: added `pending_sms_transactions` table with status indexes |
 | 21→23 | Opt-in recurring auto-add: added `autoAdd` and `anchorDay` to `recurring_transactions` |
+| 23→24, 24→25 | Both run the repeat-safe `ensureSchemaV25`: `translatedName` on `categories` and `sub_categories`, the `salary_plan_reserves` table, and more Personal Care and Home subcategories |
 
-### Core Entities & Key Fields (13 Tables)
+### Core Entities & Key Fields (14 Tables)
 
 1. **`Transaction` (`transactions`)**:
    `id, amount, description, subDescription, date, type, categoryId, subCategoryId, accountType, toAccountType, startsNewPeriod, carriedForwardBalance, allowNegativeBalance, linkedExpenseId, debtorNote, awaitingReimbursement, isDebtSettled, settledAt, receiptUri, isPaidFromVault, capitalYear, currency, originalAmount, exchangeRateUsed, tripId, createdAt, updatedAt`
@@ -398,6 +407,10 @@ Single calculator pass (`BalanceCalculator.buildMonthFinancialSummary`):
     `id, normalizedItemName, rawItemName, unitPrice, currency, subCategoryId, storeOrVendor, date, transactionId, splitId, createdAt`
 13. **`PendingSmsTransaction` (`pending_sms_transactions`)**:
     `id, sender, rawBody, amount, currency, merchant, cardOrAccount, transactionDate, suggestedCategory, isProcessed, isDismissed, createdAt`
+14. **`SalaryPlanReserve` (`salary_plan_reserves`)**:
+    `id, periodStart, categoryId, subCategoryName, amount, createdAt`
+
+Goals, badges, hawl date, hidden features and names learned from receipts are kept in DataStore, not in Room (ADR-009, 010, 011).
 
 ---
 
@@ -628,6 +641,12 @@ Where:
    $$\Delta\text{Cash} + \Delta\text{Bank} = 0$$
    Transfers never affect net income, net expense, or period savings.
 
+3. **Remaining Income (`MonthRemaining`)**:
+   $$\text{Remaining} = (\text{Income} - \text{Expense}) + \Delta\text{Wallet} + \Delta\text{Vault} + \text{Other}$$
+   - $\Delta\text{Wallet}$ and $\Delta\text{Vault}$ are the moves between cash or bank and that pocket: negative when money leaves the accounts. Spending from the wallet is not subtracted again, because the money left the accounts when it was moved.
+   - $\text{Other}$ is what the shown income and expense count differently, such as expenses marked "not in month".
+   - The result is always the change in cash and bank, so the balance at the start plus $\text{Remaining}$ equals the balance at the end. Overview, Statistics and the leftover question for a new salary use it.
+
 ---
 
 ### 6.7 Multi-Item Split Transactions & Debtor Attribution (`TransactionSplit`)
@@ -852,7 +871,9 @@ Unit tests execute on the JVM (no emulator required) using JUnit 4, Kotlin Corou
 ./gradlew testDebugUnitTest
 ```
 
-### 7.2 Test Catalog (28 Tests Across 9 Suites)
+### 7.2 Test Catalog (Selection)
+
+The full run has 602 tests (24 December 2026). These are the original core suites and the remaining income suite.
 
 | Test Suite | Focus Area | Key Verifications |
 |------------|------------|-------------------|
@@ -863,6 +884,7 @@ Unit tests execute on the JVM (no emulator required) using JUnit 4, Kotlin Corou
 | `HistoryGroupingComprehensiveTest` | Transaction Filtering & Sorting | All `TransactionTypeFilter` modes (`ALL`, `INCOME`, `EXPENSE`, `WALLET`, `OWED`), category filtering, `DESC`/`ASC` sorting. |
 | `HistoryGroupingOtherSubcategoryTest` | Subcategory "Other" Filter | Matches null, blank, and `"Other"` subcategories; excludes non-matching named subcategories. |
 | `MonthSummaryRemainingTest` | Overview Balance Math | Verifies `previousMonthRemaining + remainingIncome == totalRemaining` and matches `currentBalances.total`. |
+| `MonthRemainingTest` | Remaining Income | The parts add up to the real change in cash and bank; wallet spending is not counted twice; vault moves and expenses not in month are included. |
 | `StatisticsCalculationsTest` | 3-Month Analytics | Monthly breakdown net balance, 3-month total aggregations, MoM spending percentage calculation, category expense shares. |
 | `CoreUtilsTest` | Core Formatting & Time | Currency formatting with 3 decimals (`#,##0.000 JOD`) and thousands grouping, DateUtils custom pattern formatting (`PATTERN_FULL_DATE`, `PATTERN_ISO`), safe parsing, invalid rejection, and start/end bounds. |
 
@@ -1014,8 +1036,10 @@ Defined in `domain/TransactionExportRow.kt` → `CsvImportFormat` object.
 | DB browser | `DatabaseBrowserScreen.kt`, `DatabaseBrowserViewModel.kt`, `DatabaseInspector.kt` |
 | Locale | `LocaleHelper.kt`, `UserPreferences.kt`, `values/strings.xml`, `values-ar/strings.xml` |
 | Biometric lock | `BiometricAuthManager.kt`, `BiometricGate.kt`, `BiometricLockScreen.kt`, `BiometricLockViewModel.kt`, `MainActivity.kt` |
-| Period/Balance | `PeriodCalculator.kt`, `BalanceCalculator.kt`, `core/time/DateUtils.kt` |
-| Data | `entities/*`, `dao/*`, `Migrations.kt` (v23), `AppDatabase.kt` |
+| Period/Balance | `PeriodCalculator.kt`, `BalanceCalculator.kt`, `MonthRemaining.kt`, `presentation/common/MonthRemainingLines.kt`, `core/time/DateUtils.kt` |
+| Receipt prices | `data/receipt/*`, `domain/receipt/*`, `presentation/feature/receipt/*`, `data/preferences/ReceiptMemory.kt` |
+| Decisions | `.10x/adrs/*` |
+| Data | `entities/*`, `dao/*`, `Migrations.kt` (v25), `AppDatabase.kt` |
 
 ---
 
@@ -1030,7 +1054,7 @@ Defined in `domain/TransactionExportRow.kt` → `CsvImportFormat` object.
 - **App Alert**: persistent notification stored in `app_alerts` with unread/dismissed state
 - **Owed expense**: `awaitingReimbursement = true`
 - **Sub-description**: optional item-level detail under main description
-- **Remaining income**: net savings generated during the active period (`income - expense - wallet`)
+- **Remaining income**: the real change in cash and bank during the active period (`MonthRemaining`)
 - **Total remaining**: available cash + bank across all accounts right now
 - **Carry-forward**: previous period net added when starting new salary month
 
@@ -1137,7 +1161,7 @@ To modernize the application from MVVM to Clean Architecture, core business capa
 - **Quick-Add Widget (2×1)**: Compact one-tap home screen shortcut directly launching `AddTransactionScreen`.
 
 ### 14.5 Innovative Market-Differentiating Features
-- **Smart Item Price Memory (Inflation Tracker)**: Automatically logs split item prices and provides historical comparisons on subsequent purchases.
+- **Smart Item Price Memory (Inflation Tracker)**: Keeps one price per item, shop and day from reviewed receipt photos or typed by hand, and compares later purchases. Split items no longer write prices (ADR-011).
 - **Virtual Sadaqah Jar & Friday Reminders**: Rounds up transactions to nearest integer, accumulates spare change in a virtual jar, and prompts on Friday morning with one-tap donation logging.
 - **Financial Runway Stress-Tester**: Evaluates liquid wealth against monthly essential outlays to calculate survival runway in months, with an interactive emergency shock slider.
 - **Murabaha Islamic Loan Simulator**: Computes Islamic bank financing profit margins vs principal, monthly installments, and enables one-click loan configuration.
@@ -1247,7 +1271,7 @@ ExpenseTracker employs a privacy-first, zero-registration monetization architect
 | `MonthCalculationSettings` | `MonthCalculationSettingsScreen` | Month mode, calculation rules, wallet-vault transfers. |
 | `BackupSettings` | `BackupSettingsScreen` | Last backup created, back up now, restore. |
 | `ImportExportSettings` | `ImportExportSettingsScreen` | Report export, CSV import, format help, blank template. |
-| `DatabaseBrowser` | `DatabaseBrowserScreen` | Developer-grade SQLite table browser with dynamic PRAGMA filtering across all 13 tables. |
+| `DatabaseBrowser` | `DatabaseBrowserScreen` | Developer-grade SQLite table browser with dynamic PRAGMA filtering across the Room tables. |
 | `PrayerQiblah` | `PrayerQiblahScreen` | Real-time sensor Qiblah compass, 12 calculation methods, elevation calibration, Adhan audio preview player. |
 | `ZakahCalculator` | `ZakahCalculatorScreen` | Auto-sync liquid balances, gold karat Nisab calculator, 354-day lunar Hawl tracking. |
 | `CurrencyExchange` | `CurrencyExchangeScreen` | Real-time / offline currency exchange rates (JOD, USD, AED, SAR, EUR, GBP) and exchange logs. |
@@ -1257,7 +1281,13 @@ ExpenseTracker employs a privacy-first, zero-registration monetization architect
 | `FinancialRunway` | `FinancialRunwayScreen` | Liquid wealth vs essential monthly burn rate stress-tester with interactive emergency shock slider. |
 | `MurabahaSimulator` | `MurabahaSimulatorScreen` | Islamic financing profit rate simulator, monthly installment schedule, one-tap import into Configured Loans. |
 | `SubscriptionPlan` | `SubscriptionScreen` | 3-tier comparison matrix, trial tracker, 5-tap owner bypass. Currently no control opens it. |
-| `Onboarding` | `OnboardingScreen` | 8-module comprehensive app walkthrough & feature guide with interactive cards, feature highlights, pro-tips, and step indicators. |
+| `Onboarding` | `OnboardingScreen` | Guide of 9 short pages, in English and Arabic. |
+| `SalaryPlan` | `SalaryPlanScreen` | Suggested amounts to set aside, fixed costs, plan against actual, budget offers. |
+| `SavingsGoals` | `SavingsGoalsScreen` | Goals backed by the vault, with the amount per salary. |
+| `PaydayCalendar` | `PaydayCalendarScreen` | Recurring items and unpaid loans for the next 30 days. |
+| `Badges` | `BadgesScreen` | Badges and streaks. |
+| `ReceiptPrices` | `ReceiptPricesScreen` | Review and tick item prices read from a receipt photo. |
+| `FeatureSettings` | Settings, Show and hide features | Choose Overview cards, tool groups and motivation features. |
 | `BiometricLock` | `BiometricLockScreen` | Branded biometric and device PIN gate preventing unauthorized access on launch/resume. |
 | `LoanPaymentHistory` | `LoanPaymentHistoryScreen` | Historical installment records per configured loan with payment timestamps. |
 

@@ -1,5 +1,6 @@
 ﻿package com.mousa.mizani.presentation.feature.statistics
 
+import com.mousa.mizani.domain.calculator.MonthRemaining
 import com.mousa.mizani.domain.calculator.PeriodBounds
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -90,6 +91,7 @@ data class StatisticsState(
     val totalIncome: Double = 0.0,
     val totalExpense: Double = 0.0,
     val totalWallet: Double = 0.0,
+    val remaining: MonthRemaining = MonthRemaining(),
     val balance: Double = 0.0,
     val periodLabel: String = "",
     val isLoading: Boolean = false,
@@ -221,6 +223,7 @@ class StatisticsViewModel @Inject constructor(
                 totalIncome = totalIncome,
                 totalExpense = totalExpense,
                 totalWallet = totalWallet,
+                remaining = MonthRemaining.of(periodTxns, totalIncome, totalExpense),
                 balance = totalIncome - totalExpense,
                 periodLabel = bounds.label,
                 threeMonthStats = threeMonthStats,
@@ -406,7 +409,7 @@ class StatisticsViewModel @Inject constructor(
                 income = income,
                 expense = expense,
                 wallet = wallet,
-                netBalance = income - expense - wallet,
+                netBalance = MonthRemaining.of(txns, income, expense).amount,
                 categoryBreakdown = catBreakdown
             )
         }

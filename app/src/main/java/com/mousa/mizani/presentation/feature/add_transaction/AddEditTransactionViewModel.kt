@@ -474,13 +474,7 @@ class AddEditTransactionViewModel @Inject constructor(
     suspend fun getPreviousPeriodSavedAmount(beforeNewSalaryDate: Date): Double {
         val mode = monthMode.first()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, beforeNewSalaryDate, mode)
-        val financials = balanceCalculator.buildMonthFinancialSummary(bounds.start, bounds.end)
-        val walletBalance = if (mode == MonthMode.SALARY) {
-            walletCalculator.getWalletBalance(bounds.start, bounds.end)
-        } else {
-            0.0
-        }
-        return financials.periodNet - walletBalance
+        return balanceCalculator.buildMonthFinancialSummary(bounds.start, bounds.end).remaining.amount
     }
 
     suspend fun isSalaryCategory(category: Category?): Boolean {

@@ -14,6 +14,7 @@ import com.mousa.mizani.domain.calculator.BalanceCalculator
 import com.mousa.mizani.domain.constants.HistoryPeriod
 import com.mousa.mizani.domain.calculator.PeriodCalculator
 import com.mousa.mizani.domain.calculator.WalletCalculator
+import com.mousa.mizani.domain.calculator.withoutRoundingNoise
 import com.mousa.mizani.domain.repository.ICategoryRepository
 import com.mousa.mizani.domain.repository.IRecurringRepository
 import com.mousa.mizani.domain.repository.ITransactionRepository
@@ -135,9 +136,8 @@ class OverviewViewModel @Inject constructor(
         }
         val dueReminders = recurringRepository.getDueReminders()
         val cumulativeWalletBalance = walletCalculator.getCumulativeWalletBalance()
-        val currentRemainingIncome = financials.periodNet - walletBalance
         val totalRemaining = financials.currentBalances.total
-        val previousMonthRemaining = totalRemaining - currentRemainingIncome
+        val previousMonthRemaining = withoutRoundingNoise(totalRemaining - financials.remaining.amount)
 
         return MonthSummaryUiState(
             monthBounds = bounds,
@@ -147,7 +147,7 @@ class OverviewViewModel @Inject constructor(
             monthNet = financials.periodNet,
             broughtForward = broughtForward,
             previousMonthRemaining = previousMonthRemaining,
-            monthRemaining = currentRemainingIncome,
+            remaining = financials.remaining,
             totalRemaining = totalRemaining,
             periodChangeByAccount = financials.periodChangeByAccount,
             incomeExpenseByAccount = financials.incomeExpenseByAccount,
