@@ -178,6 +178,10 @@
     <string name="pay_loans_btn">Pay Loans</string>
     <string name="loan_insufficient_balance">Insufficient %1$s balance. Available: %2$s, Required: %3$s</string>
     <string name="deducting_from_account_label">Deducting from %1$s</string>
+    <string name="due_salary_question_title">Is this your recurring salary?</string>
+    <string name="due_salary_question_desc">%1$s (%2$s) has a due date of %3$s and is not recorded yet. If this is that salary, its reminder moves to the next date. If it is a different one, the reminder stays.</string>
+    <string name="due_salary_question_same">Yes, same salary</string>
+    <string name="due_salary_question_different">No, a different one</string>
     <string name="start_new_month_title">Start new month?</string>
     <string name="start_new_month_desc">Start a new salary month from %1$s?</string>
     <string name="bring_previous_balance">Bring previous balance into new month</string>

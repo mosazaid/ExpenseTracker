@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mousa.mizani.R
+import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.core.format.CurrencyUtils
 import com.mousa.mizani.core.time.DateUtils
 import com.mousa.mizani.domain.calculator.LeftoverChoice
@@ -65,6 +66,34 @@ internal fun InsufficientBalanceDialog(
         },
         confirmButton = { TextButton(onClick = onAllowNegative) { Text(stringResource(R.string.addtx_allow_negative)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+/** Asked when a salary is typed by hand while the recurring [item] is due. */
+@Composable
+internal fun DueSalaryDialog(
+    item: RecurringTransaction,
+    onSame: () -> Unit,
+    onDifferent: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.due_salary_question_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.due_salary_question_desc,
+                    item.description,
+                    CurrencyUtils.formatCurrency(item.amount),
+                    DateUtils.formatDate(item.nextDueDate)
+                )
+            )
+        },
+        confirmButton = { Button(onClick = onSame) { Text(stringResource(R.string.due_salary_question_same)) } },
+        dismissButton = {
+            TextButton(onClick = onDifferent) { Text(stringResource(R.string.due_salary_question_different)) }
+        }
     )
 }
 

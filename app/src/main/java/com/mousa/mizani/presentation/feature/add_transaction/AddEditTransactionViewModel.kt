@@ -3,6 +3,7 @@
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mousa.mizani.core.time.DateUtils
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.RecurrenceFrequency
@@ -112,9 +113,6 @@ class AddEditTransactionViewModel @Inject constructor(
             Log.w("AddEditTransaction", "Entry history not loaded", e)
         }
     }
-
-    val monthMode: StateFlow<MonthMode> = userPreferences.monthMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MonthMode.CALENDAR)
 
     val timeFormat: StateFlow<com.mousa.mizani.data.preferences.TimeFormatPreference> = userPreferences.timeFormat
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.mousa.mizani.data.preferences.TimeFormatPreference.H12)
@@ -273,7 +271,7 @@ class AddEditTransactionViewModel @Inject constructor(
     }
 
     suspend fun getUnreimbursedExpensesForCurrentMonth(): List<Transaction> {
-        val mode = monthMode.first()
+        val mode = currentMonthMode()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, Date(), mode)
         return transactionRepository.getUnreimbursedExpenses(bounds.start, bounds.end)
     }
@@ -281,7 +279,7 @@ class AddEditTransactionViewModel @Inject constructor(
     suspend fun checkBudgetWarning(category: Category?, amountStr: String): BudgetWarningInfo? {
         if (category == null || uiState.value.transactionType != TransactionType.EXPENSE) return null
         val amount = amountStr.toDoubleOrNull() ?: return null
-        val mode = monthMode.first()
+        val mode = currentMonthMode()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, uiState.value.selectedDate, mode)
         val progress = budgetProgressCalculator.getProgressForCategory(category.id, bounds.start, bounds.end)
             ?: return null
@@ -301,12 +299,15 @@ class AddEditTransactionViewModel @Inject constructor(
         return null
     }
 
-    /** From a recurring item's form this also advances the item, so no other call is needed. */
-    suspend fun saveTransaction(transaction: Transaction): SaveTransactionResult {
+    /**
+     * From a recurring item's form this also advances the item, so no other call is needed.
+     * [dueItem]: the due item the user said this hand-typed entry is; it is recorded the same way.
+     */
+    suspend fun saveTransaction(transaction: Transaction, dueItem: RecurringTransaction? = null): SaveTransactionResult {
         // Checked before anything suspends, so a second tap on Save sees it.
         if (isRecurringFormSaved) return SaveTransactionResult.Ignored
-        val recurringId = _uiState.value.pendingRecurringId
-        val recurringDueMillis = _uiState.value.pendingRecurringDueMillis
+        val recurringId = dueItem?.id ?: _uiState.value.pendingRecurringId
+        val recurringDueMillis = dueItem?.nextDueDate?.time ?: _uiState.value.pendingRecurringDueMillis
         val receiptPath = _uiState.value.receiptImagePath
         val isExcluded = _uiState.value.excludeFromMonthExpenses
                 || transaction.accountType == AccountType.DEPOSIT
@@ -347,7 +348,13 @@ class AddEditTransactionViewModel @Inject constructor(
             val result = saveRecurringPeriod(recurringId, recurringDueMillis) {
                 writeTransaction(txn, splitEntities)
             }
-            if (result !is SaveTransactionResult.Saved) return result
+            // A hand-typed form is not tied to one period: it may be saved again or reused.
+            if (dueItem != null) isRecurringFormSaved = false
+            if (result !is SaveTransactionResult.Saved) {
+                // The typed entry was not saved, so its form must stay.
+                val losesEntry = dueItem != null && result == SaveTransactionResult.AlreadyHandled
+                return if (losesEntry) SaveTransactionResult.Failed else result
+            }
             result.id
         } else {
             writeTransaction(txn, splitEntities)
@@ -473,7 +480,7 @@ class AddEditTransactionViewModel @Inject constructor(
     }
 
     suspend fun getPreviousPeriodSavedAmount(beforeNewSalaryDate: Date): Double {
-        val mode = monthMode.first()
+        val mode = currentMonthMode()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, beforeNewSalaryDate, mode)
         return balanceCalculator.buildMonthFinancialSummary(bounds.start, bounds.end).remaining.amount
     }
@@ -486,16 +493,35 @@ class AddEditTransactionViewModel @Inject constructor(
         return category.isDept()
     }
 
-    fun shouldPromptSalaryMonth(category: Category?, isEdit: Boolean): Boolean {
-        if (!isEdit) return true
-        val original = originalTransaction ?: return true
-        val state = _uiState.value
-        return original.startsNewPeriod != state.startsNewPeriod ||
-            original.carriedForwardBalance != state.carriedForwardBalance ||
-            original.date != state.selectedDate ||
-            original.categoryId != category?.id ||
-            original.accountType != state.accountType
+    /** Read from the stored setting: a StateFlow that no screen collects only ever holds its default. */
+    private suspend fun currentMonthMode(): MonthMode = userPreferences.monthMode.first()
+
+    /** A new salary in salary-month mode: does it start a new salary month? An edit keeps its answer. */
+    suspend fun asksForNewSalaryMonth(transaction: Transaction): Boolean {
+        val category = _uiState.value.selectedCategory
+        return transaction.id == 0L &&
+            transaction.type == TransactionType.INCOME &&
+            isSalaryCategory(category) &&
+            currentMonthMode() == MonthMode.SALARY
     }
+
+    /**
+     * The recurring salary due by the end of today that a hand-typed salary may be, oldest first.
+     * Null for edits, other income and a form opened from a recurring item.
+     */
+    suspend fun dueSalaryFor(transaction: Transaction): RecurringTransaction? {
+        val isNewSalary = transaction.id == 0L &&
+            transaction.type == TransactionType.INCOME &&
+            _uiState.value.pendingRecurringId == null &&
+            isSalaryCategory(_uiState.value.selectedCategory)
+        if (!isNewSalary) return null
+        return recurringRepository.getDueReminders(DateUtils.getEndOfDay(Date()))
+            .filter { it.type == TransactionType.INCOME && it.categoryId == transaction.categoryId }
+            .minByOrNull { it.nextDueDate }
+    }
+
+    /** A salary recorded from its recurring item already has a monthly reminder. */
+    fun offersSalaryReminder(): Boolean = _uiState.value.pendingRecurringId == null
 
     override fun updateAmount(amount: String) {
         _uiState.value = _uiState.value.copy(amount = amount)
@@ -682,7 +708,7 @@ class AddEditTransactionViewModel @Inject constructor(
             transaction.type == TransactionType.EXPENSE &&
             !transaction.excludeFromMonthExpenses
         if (!isNewMonthExpense) return null
-        val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, transaction.date, monthMode.first())
+        val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, transaction.date, currentMonthMode())
         val budget = budgetProgressCalculator.getProgressForCategory(categoryId, bounds.start, bounds.end)
         val standing = com.mousa.mizani.domain.calculator.SaveFeedback.forCategory(
             categoryId,

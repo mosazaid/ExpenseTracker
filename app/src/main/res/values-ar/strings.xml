@@ -178,6 +178,10 @@
     <string name="pay_loans_btn">سداد القروض</string>
     <string name="loan_insufficient_balance">رصيد %1$s غير كافٍ. المتاح: %2$s، المطلوب: %3$s</string>
     <string name="deducting_from_account_label">سيتم الخصم من حساب: %1$s</string>
+    <string name="due_salary_question_title">هل هذا راتبك المتكرر؟</string>
+    <string name="due_salary_question_desc">%1$s (%2$s) مستحق بتاريخ %3$s. إذا كان هذا هو الراتب نفسه فسينتقل التذكير إلى موعده التالي، وإذا كان راتبًا آخر فسيبقى التذكير كما هو.</string>
+    <string name="due_salary_question_same">نعم، الراتب نفسه</string>
+    <string name="due_salary_question_different">لا، راتب آخر</string>
     <string name="start_new_month_title">بدء شهر جديد؟</string>
     <string name="start_new_month_desc">هل تريد بدء شهر راتب جديد اعتباراً من %1$s؟</string>
     <string name="bring_previous_balance">ترحيل رصيد الشهر السابق إلى الشهر الجديد</string>

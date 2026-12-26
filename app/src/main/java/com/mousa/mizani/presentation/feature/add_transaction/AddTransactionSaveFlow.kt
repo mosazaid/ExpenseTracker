@@ -13,20 +13,22 @@ import androidx.fragment.app.FragmentActivity
 import com.mousa.mizani.R
 import com.mousa.mizani.core.security.BiometricAuthManager
 import com.mousa.mizani.data.database.entities.AccountType
+import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
-import com.mousa.mizani.data.preferences.MonthMode
 import com.mousa.mizani.domain.calculator.LeftoverChoice
 import com.mousa.mizani.domain.calculator.SalaryLeftover
 import com.mousa.mizani.domain.calculator.SaveNote
 import com.mousa.mizani.domain.calculator.dayOfMonthOf
 import com.mousa.mizani.domain.calculator.exceedsBalance
 import com.mousa.mizani.domain.calculator.nextDueDateAfter
+import com.mousa.mizani.presentation.feature.add_transaction.components.DueSalaryDialog
 import com.mousa.mizani.presentation.feature.add_transaction.components.InsufficientBalanceDialog
 import com.mousa.mizani.presentation.feature.add_transaction.components.SalaryReminderDialog
 import com.mousa.mizani.presentation.feature.add_transaction.components.StartNewSalaryDialog
 import com.mousa.mizani.presentation.feature.add_transaction.components.StrictInsufficientDialog
 import com.mousa.mizani.presentation.feature.add_transaction.components.accountLabel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.Locale
@@ -39,6 +41,13 @@ internal sealed interface SaveQuestion {
 
     /** Bank or cash would go below zero: allow it or cancel. */
     data class Insufficient(val transaction: Transaction, val addAnother: Boolean) : SaveQuestion
+
+    /** A hand-typed salary while the recurring [item] is due: that salary, or a different one? */
+    data class DueSalary(
+        val transaction: Transaction,
+        val addAnother: Boolean,
+        val item: RecurringTransaction
+    ) : SaveQuestion
 
     /** A salary in salary-month mode: start a new salary month or record plain income. */
     data class StartNewSalary(val transaction: Transaction, val addAnother: Boolean) : SaveQuestion
@@ -62,6 +71,9 @@ internal class AddTransactionSaveFlow(
     var question by mutableStateOf<SaveQuestion?>(null)
         private set
 
+    /** The due salary the user said this entry is. Forgotten when the form is saved again. */
+    private var matchedItem: RecurringTransaction? = null
+
     fun dismissQuestion() {
         question = null
     }
@@ -69,11 +81,27 @@ internal class AddTransactionSaveFlow(
     suspend fun previousPeriodSaved(salary: Transaction): Double = viewModel.getPreviousPeriodSavedAmount(salary.date)
 
     suspend fun save(addAnother: Boolean) {
+        matchedItem = null
         syncAmountFromSplits()
         val transaction = viewModel.buildTransaction() ?: return
         saveNewSubcategoryIfAsked(transaction)
         if (transaction.type == TransactionType.EXPENSE && stopsOnBalance(transaction, addAnother)) return
         if (!confirmVaultSpending(transaction)) return
+        val dueSalary = viewModel.dueSalaryFor(transaction)
+        if (dueSalary != null) {
+            question = SaveQuestion.DueSalary(transaction, addAnother, dueSalary)
+            return
+        }
+        askForNewMonthOrSave(transaction, addAnother)
+    }
+
+    suspend fun answerDueSalary(question: SaveQuestion.DueSalary, isSame: Boolean) {
+        this.question = null
+        matchedItem = question.item.takeIf { isSame }
+        askForNewMonthOrSave(question.transaction, question.addAnother)
+    }
+
+    private suspend fun askForNewMonthOrSave(transaction: Transaction, addAnother: Boolean) {
         if (asksForNewSalaryMonth(transaction, addAnother)) return
         onHaptic()
         saveAndFinish(transaction, addAnother)
@@ -92,16 +120,15 @@ internal class AddTransactionSaveFlow(
     suspend fun startNewSalary(question: SaveQuestion.StartNewSalary, choice: LeftoverChoice, saved: Double) {
         val leftover = SalaryLeftover.plan(choice, saved, question.transaction.date)
         val transaction = question.transaction.copy(startsNewPeriod = true, carriedForwardBalance = leftover.carriedForward)
-        val result = viewModel.saveTransaction(transaction)
-        // Only a newly saved salary moves money; an edit or an already handled form does not.
-        val isNewlySaved = result is SaveTransactionResult.Saved && transaction.id == 0L
-        if (isNewlySaved) leftover.move?.let { viewModel.recordLeftoverMove(it) }
+        val result = viewModel.saveTransaction(transaction, matchedItem)
+        // Only a newly saved salary moves money; an already handled form does not.
+        if (result is SaveTransactionResult.Saved) leftover.move?.let { viewModel.recordLeftoverMove(it) }
         if (result == SaveTransactionResult.Ignored || result == SaveTransactionResult.Failed) {
             this.question = null
             return
         }
-        val isNewSalary = result != SaveTransactionResult.AlreadyHandled && transaction.id == 0L
-        if (isNewSalary) {
+        val isNewSalary = result != SaveTransactionResult.AlreadyHandled
+        if (isNewSalary && matchedItem == null && viewModel.offersSalaryReminder()) {
             this.question = SaveQuestion.SalaryReminder(transaction, question.addAnother)
         } else {
             this.question = null
@@ -166,12 +193,7 @@ internal class AddTransactionSaveFlow(
     }
 
     private suspend fun asksForNewSalaryMonth(transaction: Transaction, addAnother: Boolean): Boolean {
-        val category = viewModel.uiState.value.selectedCategory
-        val isSalaryIncome = viewModel.monthMode.value == MonthMode.SALARY &&
-            transaction.type == TransactionType.INCOME &&
-            viewModel.isSalaryCategory(category)
-        val isEdit = transaction.id != 0L
-        if (!isSalaryIncome || !viewModel.shouldPromptSalaryMonth(category, isEdit)) return false
+        if (!viewModel.asksForNewSalaryMonth(transaction)) return false
         question = SaveQuestion.StartNewSalary(transaction, addAnother)
         return true
     }
@@ -180,11 +202,11 @@ internal class AddTransactionSaveFlow(
         // Measured before saving: the plan and budget then still exclude this expense.
         val feedback = viewModel.feedbackFor(transaction)
         val readsReceipt = local.readReceiptPrices && viewModel.uiState.value.receiptImagePath != null
-        val result = viewModel.saveTransaction(transaction)
+        val result = viewModel.saveTransaction(transaction, matchedItem)
         // Ignored: another tap is handling the form. Failed: nothing saved, the form stays.
         if (result == SaveTransactionResult.Ignored || result == SaveTransactionResult.Failed) return
         val wasRecurringForm = viewModel.uiState.value.pendingRecurringId != null
-        if (result is SaveTransactionResult.Saved && !wasRecurringForm && local.makeRecurring) {
+        if (result is SaveTransactionResult.Saved && !wasRecurringForm && matchedItem == null && local.makeRecurring) {
             createRecurringTemplate(transaction)
         }
         val keepsForm = addAnother && result is SaveTransactionResult.Saved && !wasRecurringForm
@@ -243,7 +265,13 @@ internal fun SaveFlowDialogs(flow: AddTransactionSaveFlow, state: AddEditTransac
             onAllowNegative = { scope.launch { flow.allowNegative(question) } },
             onDismiss = flow::dismissQuestion
         )
-        is SaveQuestion.StartNewSalary -> NewSalaryQuestion(flow, question)
+        is SaveQuestion.DueSalary -> DueSalaryDialog(
+            item = question.item,
+            onSame = { scope.launch { flow.answerDueSalary(question, isSame = true) } },
+            onDifferent = { scope.launch { flow.answerDueSalary(question, isSame = false) } },
+            onDismiss = flow::dismissQuestion
+        )
+        is SaveQuestion.StartNewSalary -> NewSalaryQuestion(flow, question, scope)
         is SaveQuestion.SalaryReminder -> SalaryReminderDialog(
             dayOfMonth = dayOfMonthOf(question.transaction.date),
             onYes = { scope.launch { flow.answerSalaryReminder(question, wantsReminder = true) } },
@@ -252,9 +280,16 @@ internal fun SaveFlowDialogs(flow: AddTransactionSaveFlow, state: AddEditTransac
     }
 }
 
+/**
+ * [scope] must outlive this dialog: an answer closes it before the save ends, and a scope
+ * remembered here would be cancelled then, leaving the entry saved but its form still open.
+ */
 @Composable
-private fun NewSalaryQuestion(flow: AddTransactionSaveFlow, question: SaveQuestion.StartNewSalary) {
-    val scope = rememberCoroutineScope()
+private fun NewSalaryQuestion(
+    flow: AddTransactionSaveFlow,
+    question: SaveQuestion.StartNewSalary,
+    scope: CoroutineScope
+) {
     var previousSaved by remember { mutableStateOf<Double?>(null) }
     var choice by remember { mutableStateOf(LeftoverChoice.CARRY) }
     LaunchedEffect(question) {
