@@ -18,13 +18,16 @@ private val RecurrenceFrequency.usesAnchorDay: Boolean
  * The due date after [from]. Monthly and yearly items aim for [anchorDay] every time, so an item
  * due on the 31st falls on Feb 28 and then returns to Mar 31 instead of staying on the 28th.
  */
-fun nextDueDateAfter(from: Date, frequency: RecurrenceFrequency, anchorDay: Int?): Date {
+fun nextDueDateAfter(from: Date, frequency: RecurrenceFrequency, anchorDay: Int?): Date =
+    shiftedDueDate(from, frequency, anchorDay, periods = 1)
+
+private fun shiftedDueDate(from: Date, frequency: RecurrenceFrequency, anchorDay: Int?, periods: Int): Date {
     val calendar = Calendar.getInstance().apply { time = from }
     when (frequency) {
-        RecurrenceFrequency.DAILY -> calendar.add(Calendar.DAY_OF_YEAR, 1)
-        RecurrenceFrequency.WEEKLY -> calendar.add(Calendar.WEEK_OF_YEAR, 1)
-        RecurrenceFrequency.MONTHLY -> calendar.add(Calendar.MONTH, 1)
-        RecurrenceFrequency.YEARLY -> calendar.add(Calendar.YEAR, 1)
+        RecurrenceFrequency.DAILY -> calendar.add(Calendar.DAY_OF_YEAR, periods)
+        RecurrenceFrequency.WEEKLY -> calendar.add(Calendar.WEEK_OF_YEAR, periods)
+        RecurrenceFrequency.MONTHLY -> calendar.add(Calendar.MONTH, periods)
+        RecurrenceFrequency.YEARLY -> calendar.add(Calendar.YEAR, periods)
     }
     if (frequency.usesAnchorDay) {
         val wanted = anchorDay ?: dayOfMonthOf(from)
@@ -34,9 +37,14 @@ fun nextDueDateAfter(from: Date, frequency: RecurrenceFrequency, anchorDay: Int?
 }
 
 /** This item moved on by one period. */
-fun RecurringTransaction.advanced(): RecurringTransaction {
+fun RecurringTransaction.advanced(): RecurringTransaction = shifted(periods = 1)
+
+/** This item moved back by one period: undoes [advanced]. */
+fun RecurringTransaction.movedBack(): RecurringTransaction = shifted(periods = -1)
+
+private fun RecurringTransaction.shifted(periods: Int): RecurringTransaction {
     val anchor = if (frequency.usesAnchorDay) anchorDay ?: dayOfMonthOf(nextDueDate) else null
-    return copy(nextDueDate = nextDueDateAfter(nextDueDate, frequency, anchor), anchorDay = anchor)
+    return copy(nextDueDate = shiftedDueDate(nextDueDate, frequency, anchor, periods), anchorDay = anchor)
 }
 
 /** One entry per period due at or before [now], oldest first; each keeps its own due date. */

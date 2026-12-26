@@ -38,6 +38,15 @@ class RecurrenceScheduleTest {
     }
 
     @Test
+    fun `going back one period undoes going forward, also after a short month`() {
+        val january = item("2027-01-31", anchorDay = 31)
+        assertEquals(january, january.advanced().movedBack())
+        assertEquals("2027-02-28", item("2027-03-31", anchorDay = 31).movedBack().nextDueDate.day())
+        val weekly = item("2027-01-31", RecurrenceFrequency.WEEKLY)
+        assertEquals(weekly, weekly.advanced().movedBack())
+    }
+
+    @Test
     fun `yearly item due on leap day returns to leap day`() {
         assertEquals(
             listOf("2029-02-28", "2030-02-28", "2031-02-28", "2032-02-29"),

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mousa.mizani.core.startup.OpeningPromptSession
+import com.mousa.mizani.domain.usecase.DeleteTransactionUseCase
 import com.mousa.mizani.domain.usecase.DueRecurringAttentionUseCase
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.Transaction
@@ -45,7 +46,8 @@ class OverviewViewModel @Inject constructor(
     private val walletCalculator: WalletCalculator,
     private val pendingSmsDao: com.mousa.mizani.data.database.dao.PendingSmsTransactionDao,
     private val dueRecurringAttention: DueRecurringAttentionUseCase,
-    private val openingPromptSession: OpeningPromptSession
+    private val openingPromptSession: OpeningPromptSession,
+    private val deleteTransactionUseCase: DeleteTransactionUseCase
 ) : ViewModel() {
 
     private val _refreshTrigger = kotlinx.coroutines.flow.MutableStateFlow(0)
@@ -56,7 +58,7 @@ class OverviewViewModel @Inject constructor(
 
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
-            transactionRepository.deleteTransaction(transaction)
+            deleteTransactionUseCase(transaction)
         }
     }
 
