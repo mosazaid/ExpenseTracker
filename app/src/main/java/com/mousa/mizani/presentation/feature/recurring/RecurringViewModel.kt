@@ -111,7 +111,8 @@ class RecurringViewModel @Inject constructor(
                             accountType = accountType,
                             frequency = frequency,
                             nextDueDate = nextDueDate,
-                            isActive = isActive,
+                            // Fix (2026-12-26): isActive is not set here, because an edit turned a
+                            // paused item back on. Only the switch in the list changes it.
                             autoAdd = autoAdd,
                             anchorDay = anchorDayFor(existing, nextDueDate, frequency)
                         )

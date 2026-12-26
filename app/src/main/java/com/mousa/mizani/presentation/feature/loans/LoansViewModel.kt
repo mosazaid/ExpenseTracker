@@ -100,13 +100,19 @@ class LoansViewModel @Inject constructor(
         id: Long = 0L
     ) {
         viewModelScope.launch {
-            val loan = ConfiguredLoan(
-                id = id,
+            // Fix (2026-12-26): an edit reset the loan's status and creation date, so it starts from
+            // the stored loan.
+            val existing = if (id == 0L) null else loanRepository.getLoanById(id)
+            val loan = existing?.copy(
                 name = name,
                 defaultAmount = amount,
                 accountType = accountType,
-                deductFromIncome = deductFromIncome,
-                isActive = true
+                deductFromIncome = deductFromIncome
+            ) ?: ConfiguredLoan(
+                name = name,
+                defaultAmount = amount,
+                accountType = accountType,
+                deductFromIncome = deductFromIncome
             )
             loanRepository.saveConfiguredLoan(loan)
             loadMonthlyData()

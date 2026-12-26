@@ -39,13 +39,15 @@ class WalletViewModel @Inject constructor(
     private val balanceCalculator: BalanceCalculator,
     private val walletCalculator: WalletCalculator,
     private val periodCalculator: PeriodCalculator,
-    userPreferences: UserPreferences
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WalletUiState())
     val uiState: StateFlow<WalletUiState> = _uiState.asStateFlow()
     private val _events = MutableSharedFlow<WalletUiEvent>()
     val events = _events.asSharedFlow()
+
+    private var originalMove: Transaction? = null
 
     val monthMode = userPreferences.monthMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MonthMode.CALENDAR)
@@ -82,19 +84,20 @@ class WalletViewModel @Inject constructor(
         } else {
             transaction.toAccountType ?: AccountType.CASH
         }
+        originalMove = transaction
         _uiState.value = WalletUiState(
             editingTransactionId = transaction.id,
             amount = transaction.amount.toString(),
             description = transaction.description,
             selectedDate = transaction.date,
             direction = direction,
-            liquidAccount = liquidAccount,
-            createdAt = transaction.createdAt
+            liquidAccount = liquidAccount
         )
         return true
     }
 
-    suspend fun isSalaryMode(): Boolean = monthMode.first() == MonthMode.SALARY
+    /** Reads the stored setting: [monthMode] says CALENDAR until a screen has collected it. */
+    suspend fun isSalaryMode(): Boolean = userPreferences.monthMode.first() == MonthMode.SALARY
 
     suspend fun isSelectedDateInOpenPeriod(): Boolean {
         return walletCalculator.isDateInOpenSalaryPeriod(_uiState.value.selectedDate)
@@ -181,21 +184,28 @@ class WalletViewModel @Inject constructor(
         }
         if (!walletCalculator.validateWalletMove(from, to)) return -1L
 
-        val transaction = Transaction(
-            id = state.editingTransactionId ?: 0L,
+        val edited = Transaction(
             amount = amount,
             description = state.description.ifBlank {
                 if (state.direction == WalletDirection.TO_WALLET) "To wallet" else "From wallet"
             },
             date = state.selectedDate,
             type = TransactionType.WALLET_MOVE,
-            categoryId = null,
             accountType = from,
             toAccountType = to,
-            allowNegativeBalance = false,
-            excludeFromMonthExpenses = true,
-            createdAt = state.createdAt ?: Date()
+            excludeFromMonthExpenses = true
         )
+        // Fix (2026-12-26): an edit reset every field this form does not show. Only the form's own
+        // fields are copied onto the stored entry.
+        val transaction = originalMove?.copy(
+            amount = edited.amount,
+            description = edited.description,
+            date = edited.date,
+            accountType = edited.accountType,
+            toAccountType = edited.toAccountType,
+            allowNegativeBalance = edited.allowNegativeBalance,
+            excludeFromMonthExpenses = edited.excludeFromMonthExpenses
+        ) ?: edited
         return if (transaction.id == 0L) {
             transactionRepository.insertTransaction(transaction)
         } else {
@@ -225,6 +235,7 @@ class WalletViewModel @Inject constructor(
     }
 
     fun resetForm() {
+        originalMove = null
         _uiState.value = WalletUiState()
     }
 
@@ -248,8 +259,7 @@ data class WalletUiState(
     val description: String = "",
     val selectedDate: Date = Date(),
     val direction: WalletDirection = WalletDirection.TO_WALLET,
-    val liquidAccount: AccountType = AccountType.CASH,
-    val createdAt: Date? = null
+    val liquidAccount: AccountType = AccountType.CASH
 )
 
 sealed interface WalletUiEvent {

@@ -312,7 +312,10 @@ class AddEditTransactionViewModel @Inject constructor(
                 || transaction.accountType == AccountType.DEPOSIT
                 || transaction.accountType == AccountType.WALLET
         val txn = transaction.copy(
-            recurringId = recurringId ?: transaction.recurringId,
+            // Fix (2026-12-26): editing an entry removed its link to the recurring item. The form does
+            // not hold that link, so an edit takes it from the stored entry. Without it, deleting the
+            // edited entry could not make its period due again.
+            recurringId = recurringId ?: transaction.recurringId ?: originalTransaction?.recurringId,
             receiptImagePath = receiptPath,
             excludeFromMonthExpenses = isExcluded,
             currency = _uiState.value.currency,
@@ -392,11 +395,9 @@ class AddEditTransactionViewModel @Inject constructor(
             createdAt = originalTransaction?.createdAt ?: txn.createdAt,
             updatedAt = Date()
         )
-        if (splits.isNotEmpty()) {
-            transactionRepository.updateTransactionWithSplits(updatedTxn, splits)
-        } else {
-            transactionRepository.updateTransaction(updatedTxn)
-        }
+        // Fix (2026-12-26): removing the split items in an edit left the old ones stored. An empty
+        // list must be written too, because this call is what deletes them.
+        transactionRepository.updateTransactionWithSplits(updatedTxn, splits)
         return txn.id
     }
 
