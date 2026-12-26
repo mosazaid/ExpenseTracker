@@ -41,6 +41,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     hilt {
         enableAggregatingTask = false
@@ -95,6 +96,10 @@ dependencies {
     implementation(libs.androidx.glance)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
+
+    // Receipt reading, bundled model, offline
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.onnxruntime.android)
 
     // Testing
     testImplementation(libs.kotlin.coroutines.test)

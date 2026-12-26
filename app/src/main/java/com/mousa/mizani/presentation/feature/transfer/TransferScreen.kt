@@ -75,12 +75,14 @@ fun TransferScreen(
     if (showInsufficientDialog) {
         AlertDialog(
             onDismissRequest = { showInsufficientDialog = false },
-            title = { Text("Insufficient balance") },
+            title = { Text(stringResource(R.string.transfer_insufficient_title)) },
             text = {
                 Text(
-                    "Insufficient ${uiState.transferFromAccount.name.lowercase()} balance. " +
-                        "Available: ${CurrencyUtils.formatCurrency(availableBalance ?: 0.0)}. " +
-                        "Allow negative balance?"
+                    stringResource(
+                        R.string.transfer_insufficient_message,
+                        accountLabel(uiState.transferFromAccount).lowercase(),
+                        CurrencyUtils.formatCurrency(availableBalance ?: 0.0)
+                    )
                 )
             },
             confirmButton = {
@@ -91,10 +93,10 @@ fun TransferScreen(
                         viewModel.resetForm()
                         viewModel.emitNavigateBack()
                     }
-                }) { Text("Allow negative") }
+                }) { Text(stringResource(R.string.transfer_allow_negative)) }
             },
             dismissButton = {
-                TextButton(onClick = { showInsufficientDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showInsufficientDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -124,8 +126,11 @@ fun TransferScreen(
                 .padding(16.dp)
         ) {
             Text(
-                "Available ${uiState.transferFromAccount.name.lowercase()}: " +
-                    CurrencyUtils.formatCurrency(availableBalance ?: 0.0),
+                stringResource(
+                    R.string.transfer_available,
+                    accountLabel(uiState.transferFromAccount).lowercase(),
+                    CurrencyUtils.formatCurrency(availableBalance ?: 0.0)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -135,7 +140,7 @@ fun TransferScreen(
         OutlinedTextField(
             value = uiState.amount,
             onValueChange = { viewModel.updateAmount(CurrencyUtils.cleanDecimalInput(it)) },
-            label = { Text("Amount") },
+            label = { Text(stringResource(R.string.amount)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth()
@@ -146,7 +151,7 @@ fun TransferScreen(
         OutlinedTextField(
             value = uiState.description,
             onValueChange = { viewModel.updateDescription(it) },
-            label = { Text("Note (optional)") },
+            label = { Text(stringResource(R.string.transfer_note_optional)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth()
@@ -154,27 +159,27 @@ fun TransferScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text("From", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.transfer_from), style = MaterialTheme.typography.labelMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AccountType.entries.filter { it != AccountType.WALLET }.forEach { type ->
                 FilterChip(
                     selected = uiState.transferFromAccount == type,
                     onClick = { viewModel.updateTransferFromAccount(type) },
-                    label = { Text(type.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                    label = { Text(accountLabel(type)) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text("To", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.transfer_to), style = MaterialTheme.typography.labelMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AccountType.entries.filter { it != AccountType.WALLET }.forEach { type ->
                 FilterChip(
                     selected = uiState.transferToAccount == type,
                     onClick = { viewModel.updateTransferToAccount(type) },
                     enabled = type != uiState.transferFromAccount,
-                    label = { Text(type.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                    label = { Text(accountLabel(type)) }
                 )
             }
         }
@@ -182,7 +187,7 @@ fun TransferScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedButton(onClick = { datePicker.show() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Date: ${DateUtils.formatDate(uiState.selectedDate)}")
+            Text(stringResource(R.string.transfer_date_value, DateUtils.formatDate(uiState.selectedDate)))
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -196,7 +201,7 @@ fun TransferScreen(
                 coroutineScope.launch {
                     if (amount == null) return@launch
                     val balance = viewModel.getAvailableBalanceForEdit(uiState.transferFromAccount)
-                    if (amount > balance) {
+                    if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, balance)) {
                         showInsufficientDialog = true
                     } else {
                         saveTransfer(viewModel, uiState, allowNegative = false)
@@ -208,10 +213,18 @@ fun TransferScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = isValid
         ) {
-            Text(if (isEditMode) "Update Transfer" else "Transfer")
+            Text(if (isEditMode) stringResource(R.string.transfer_update) else stringResource(R.string.action_transfer))
         }
     }
     }
+}
+
+@Composable
+private fun accountLabel(type: AccountType): String = when (type) {
+    AccountType.BANK -> stringResource(R.string.account_bank)
+    AccountType.CASH -> stringResource(R.string.account_cash)
+    AccountType.DEPOSIT -> stringResource(R.string.account_deposit)
+    AccountType.WALLET -> stringResource(R.string.account_wallet)
 }
 
 private suspend fun saveTransfer(

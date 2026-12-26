@@ -41,7 +41,7 @@ import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.presentation.feature.recurring.components.AddEditRecurringBottomSheet
 import com.mousa.mizani.presentation.common.AppTopBar
 import com.mousa.mizani.presentation.feature.recurring.components.RecurringHistoryBottomSheet
-import com.mousa.mizani.presentation.navigation.AddTransaction
+import com.mousa.mizani.presentation.navigation.recurringFormRoute
 import com.mousa.mizani.core.format.CurrencyUtils
 import com.mousa.mizani.core.time.DateUtils
 import com.mousa.mizani.presentation.theme.FinanceNegative
@@ -197,16 +197,15 @@ fun RecurringScreen(
                     val category = categoryMap[item.categoryId]
                     RecurringItemCard(
                         item = item,
-                        categoryName = category?.name ?: "General",
+                        categoryName = category?.name ?: "Other",
                         categoryIcon = category?.icon,
                         onToggleActive = { viewModel.toggleActive(item.id, item.isActive) },
                         onEditClick = { editingRecurringTarget = item },
                         onDeleteClick = { deleteConfirmTarget = item },
                         onHistoryClick = { historyRecurringTarget = item },
                         onClick = {
-                            navController.navigate(
-                                AddTransaction(recurringId = item.id)
-                            )
+                            // Name the shown due date, so a period already handled is not saved twice.
+                            navController.navigate(recurringFormRoute(item.id, item.nextDueDate.time))
                         }
                     )
                 }
@@ -219,7 +218,7 @@ fun RecurringScreen(
         AddEditRecurringBottomSheet(
             initialItem = target,
             categories = allCategories,
-            onSave = { id, description, amount, type, categoryId, accountType, frequency, nextDueDate ->
+            onSave = { id, description, amount, type, categoryId, accountType, frequency, nextDueDate, autoAdd ->
                 viewModel.saveRecurringTransaction(
                     id = id,
                     amount = amount,
@@ -228,7 +227,8 @@ fun RecurringScreen(
                     categoryId = categoryId,
                     accountType = accountType,
                     frequency = frequency,
-                    nextDueDate = nextDueDate
+                    nextDueDate = nextDueDate,
+                    autoAdd = autoAdd
                 )
             },
             onDismissRequest = {
@@ -242,7 +242,7 @@ fun RecurringScreen(
         val category = categoryMap[target.categoryId]
         RecurringHistoryBottomSheet(
             recurring = target,
-            categoryName = category?.name ?: "General",
+            categoryName = category?.name ?: "Other",
             historyFlow = remember(target.id) { viewModel.getHistoryForRecurringFlow(target) },
             onDismissRequest = { historyRecurringTarget = null }
         )
@@ -387,7 +387,7 @@ private fun RecurringItemCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = categoryName,
+                            text = com.mousa.mizani.presentation.common.localizedCategoryName(categoryName),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -490,6 +490,22 @@ private fun RecurringItemCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+
+                    // Auto-add or reminder-only mode
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (item.autoAdd) R.string.recurring_mode_auto
+                                else R.string.recurring_mode_remind
+                            ),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
 
                     // 3. Next Due Date

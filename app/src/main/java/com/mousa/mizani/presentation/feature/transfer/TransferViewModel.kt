@@ -26,17 +26,19 @@ class TransferViewModel @Inject constructor(
     private val _events = MutableSharedFlow<TransferUiEvent>()
     val events = _events.asSharedFlow()
 
+    private var originalTransfer: Transaction? = null
+
     suspend fun loadTransferForEdit(id: Long): Boolean {
         val transaction = transactionRepository.getTransactionById(id) ?: return false
         if (transaction.type != TransactionType.TRANSFER) return false
+        originalTransfer = transaction
         _uiState.value = TransferUiState(
             editingTransactionId = transaction.id,
             amount = transaction.amount.toString(),
             description = transaction.description,
             selectedDate = transaction.date,
             transferFromAccount = transaction.accountType,
-            transferToAccount = transaction.toAccountType ?: AccountType.BANK,
-            createdAt = transaction.createdAt
+            transferToAccount = transaction.toAccountType ?: AccountType.BANK
         )
         return true
     }
@@ -53,18 +55,25 @@ class TransferViewModel @Inject constructor(
     suspend fun saveTransfer(allowNegative: Boolean): Long {
         val state = _uiState.value
         val amount = state.amount.toDoubleOrNull() ?: return -1L
-        val transaction = Transaction(
-            id = state.editingTransactionId ?: 0L,
+        val edited = Transaction(
             amount = amount,
             description = state.description.ifBlank { "Transfer" },
             date = state.selectedDate,
             type = TransactionType.TRANSFER,
-            categoryId = null,
             accountType = state.transferFromAccount,
             toAccountType = state.transferToAccount,
-            allowNegativeBalance = allowNegative,
-            createdAt = state.createdAt ?: Date()
+            allowNegativeBalance = allowNegative
         )
+        // Fix (2026-12-26): an edit reset every field this form does not show, such as "not in month"
+        // on vault transfers. Only the form's own fields are copied onto the stored entry.
+        val transaction = originalTransfer?.copy(
+            amount = edited.amount,
+            description = edited.description,
+            date = edited.date,
+            accountType = edited.accountType,
+            toAccountType = edited.toAccountType,
+            allowNegativeBalance = edited.allowNegativeBalance
+        ) ?: edited
         return if (transaction.id == 0L) {
             transactionRepository.insertTransaction(transaction)
         } else {
@@ -97,6 +106,7 @@ class TransferViewModel @Inject constructor(
     }
 
     fun resetForm() {
+        originalTransfer = null
         _uiState.value = TransferUiState()
     }
 
@@ -111,8 +121,7 @@ data class TransferUiState(
     val description: String = "",
     val selectedDate: Date = Date(),
     val transferFromAccount: AccountType = AccountType.CASH,
-    val transferToAccount: AccountType = AccountType.BANK,
-    val createdAt: Date? = null
+    val transferToAccount: AccountType = AccountType.BANK
 )
 
 sealed interface TransferUiEvent {

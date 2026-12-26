@@ -71,18 +71,23 @@ class AlarmScheduler @Inject constructor(
         }
     }
 
-    fun schedulePrayerAlarm(prayerName: String, timeStr: String) {
-        val parts = timeStr.split(":")
-        if (parts.size >= 2) {
-            val hour = parts[0].trim().toIntOrNull() ?: return
-            val minute = parts[1].trim().take(2).toIntOrNull() ?: return
-            schedulePrayerAlarm(prayerName, hour, minute)
-        }
+    /**
+     * Schedules the next reminder for [prayerName] at that day's own calculated time. After an
+     * alarm fires, pass a lead of several hours so today's prayer is not scheduled again.
+     */
+    fun scheduleNextPrayer(
+        prayerName: String,
+        setup: com.mousa.mizani.domain.prayer.PrayerSetup,
+        minimumLeadMillis: Long = 0L
+    ) {
+        com.mousa.mizani.domain.prayer.nextPrayerTime(
+            prayerName, setup, System.currentTimeMillis(), minimumLeadMillis
+        )?.let { schedulePrayerAlarm(prayerName, it) }
     }
 
-    fun schedulePrayerAlarm(prayerName: String, hour: Int, minute: Int) {
+    private fun schedulePrayerAlarm(prayerName: String, next: com.mousa.mizani.domain.prayer.NextPrayerTime) {
         val reqCode = prayerRequestCode(prayerName)
-        val formattedTime = String.format(java.util.Locale.US, "%02d:%02d", hour, minute)
+        val formattedTime = next.time24
         val intent = Intent(context, com.mousa.mizani.data.receiver.PrayerReminderReceiver::class.java).apply {
             action = com.mousa.mizani.data.receiver.PrayerReminderReceiver.ACTION_PRAYER_ALARM
             putExtra(com.mousa.mizani.data.receiver.PrayerReminderReceiver.EXTRA_PRAYER_NAME, prayerName)
@@ -91,27 +96,16 @@ class AlarmScheduler @Inject constructor(
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val pendingIntent = PendingIntent.getBroadcast(context, reqCode, intent, flags)
 
-        val now = Calendar.getInstance()
-        val target = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (before(now)) {
-                add(Calendar.DAY_OF_YEAR, 1)
-            }
-        }
-
         if (canScheduleExactAlarms()) {
             alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                target.timeInMillis,
+                next.atMillis,
                 pendingIntent
             )
         } else {
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                target.timeInMillis,
+                next.atMillis,
                 pendingIntent
             )
         }

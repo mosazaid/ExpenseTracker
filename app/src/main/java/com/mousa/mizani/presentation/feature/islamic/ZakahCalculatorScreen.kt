@@ -1,5 +1,6 @@
 ﻿package com.mousa.mizani.presentation.feature.islamic
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -167,14 +168,14 @@ fun ZakahCalculatorScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text("Hawl Lunar Tracker (حول الزكاة)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.islamic_zakah_hawl_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         }
                         Surface(
                             shape = RoundedCornerShape(6.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         ) {
                             Text(
-                                text = "${state.hawlDaysRemaining} days to maturity",
+                                text = pluralStringResource(R.plurals.islamic_zakah_hawl_days_remaining, state.hawlDaysRemaining, state.hawlDaysRemaining),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -190,7 +191,7 @@ fun ZakahCalculatorScreen(
                     )
 
                     Text(
-                        text = "1 Lunar Year = 354 days. Zakah becomes obligatorily due once net wealth remains at or above Nisab for a full lunar year.",
+                        text = stringResource(R.string.islamic_zakah_hawl_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -221,7 +222,7 @@ fun ZakahCalculatorScreen(
                             fontWeight = FontWeight.Bold
                         )
                         IconButton(onClick = { viewModel.syncBalances() }) {
-                            Icon(Icons.Default.Sync, contentDescription = "Sync", tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.Sync, contentDescription = stringResource(R.string.islamic_zakah_sync_cd), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
 
@@ -232,8 +233,8 @@ fun ZakahCalculatorScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Liquid Cash & Bank", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Synced live from accounts", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                            Text(stringResource(R.string.islamic_zakah_liquid_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.islamic_zakah_liquid_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                         }
                         Text(
                             text = CurrencyUtils.formatCurrency(state.cashBalance + state.bankBalance),
@@ -251,8 +252,8 @@ fun ZakahCalculatorScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Deposit Vault Capital", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                Text("Savings/capital reserves in vault", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                                Text(stringResource(R.string.islamic_zakah_vault_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.islamic_zakah_vault_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -278,13 +279,13 @@ fun ZakahCalculatorScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Gold Register Calculator",
+                            text = stringResource(R.string.islamic_zakah_gold_calculator),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = if (showGoldCalculator) "▲ Hide" else "▼ Expand",
+                            text = if (showGoldCalculator) stringResource(R.string.islamic_zakah_hide) else stringResource(R.string.islamic_zakah_expand),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -302,15 +303,15 @@ fun ZakahCalculatorScreen(
                                         goldGramsInput = CurrencyUtils.cleanDecimalInput(it)
                                         viewModel.setGoldCalculator(goldGramsInput.toDoubleOrNull() ?: 0.0, selectedKarat)
                                     },
-                                    label = { Text("Weight (Grams)") },
-                                    placeholder = { Text("e.g. 50") },
+                                    label = { Text(stringResource(R.string.islamic_zakah_weight_label)) },
+                                    placeholder = { Text(stringResource(R.string.islamic_example_number, "50")) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     modifier = Modifier.weight(1f),
                                     singleLine = true
                                 )
                                 // Karat selector
                                 Column {
-                                    Text("Karat", style = MaterialTheme.typography.labelSmall)
+                                    Text(stringResource(R.string.islamic_zakah_karat), style = MaterialTheme.typography.labelSmall)
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         listOf(18, 21, 24).forEach { k ->
                                             FilterChip(
@@ -319,7 +320,7 @@ fun ZakahCalculatorScreen(
                                                     selectedKarat = k
                                                     viewModel.setGoldCalculator(goldGramsInput.toDoubleOrNull() ?: 0.0, k)
                                                 },
-                                                label = { Text("${k}K") }
+                                                label = { Text(stringResource(R.string.islamic_zakah_karat_value, k)) }
                                             )
                                         }
                                     }
@@ -335,7 +336,7 @@ fun ZakahCalculatorScreen(
                             otherAssetsInput = CurrencyUtils.cleanDecimalInput(it)
                             viewModel.setOtherAssets(otherAssetsInput.toDoubleOrNull() ?: 0.0)
                         },
-                        label = { Text("Other Assets (Trade Goods, Investments)") },
+                        label = { Text(stringResource(R.string.islamic_zakah_other_assets_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth()
@@ -348,7 +349,7 @@ fun ZakahCalculatorScreen(
                             debtsInput = CurrencyUtils.cleanDecimalInput(it)
                             viewModel.setImmediateDebts(debtsInput.toDoubleOrNull() ?: 0.0)
                         },
-                        label = { Text("Immediate Short-term Debts (Deducted)") },
+                        label = { Text(stringResource(R.string.islamic_zakah_debts_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth()
@@ -361,7 +362,7 @@ fun ZakahCalculatorScreen(
                             goldPriceInput = CurrencyUtils.cleanDecimalInput(it)
                             viewModel.setGoldPricePerGram(goldPriceInput.toDoubleOrNull() ?: 55.0)
                         },
-                        label = { Text("Gold Price per Gram (85g Nisab)") },
+                        label = { Text(stringResource(R.string.islamic_zakah_gold_price_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         modifier = Modifier.fillMaxWidth()
@@ -379,7 +380,7 @@ fun ZakahCalculatorScreen(
                                     .padding(12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Net Zakatable Wealth", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.islamic_zakah_net_wealth), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                 Text(
                                     text = CurrencyUtils.formatCurrency(assessment.netZakatableWealth),
                                     style = MaterialTheme.typography.bodyMedium.withTabularNums(),

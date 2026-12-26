@@ -1,9 +1,12 @@
 ﻿package com.mousa.mizani.presentation.feature.overview
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mousa.mizani.core.startup.OpeningPromptSession
+import com.mousa.mizani.domain.usecase.DeleteTransactionUseCase
+import com.mousa.mizani.domain.usecase.DueRecurringAttentionUseCase
 import com.mousa.mizani.data.database.entities.Category
-import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.preferences.CalculationPreferences
 import com.mousa.mizani.data.preferences.MonthMode
@@ -11,14 +14,16 @@ import com.mousa.mizani.data.preferences.UserPreferences
 import com.mousa.mizani.domain.calculator.BalanceCalculator
 import com.mousa.mizani.domain.constants.HistoryPeriod
 import com.mousa.mizani.domain.calculator.PeriodCalculator
-import com.mousa.mizani.domain.calculator.SalaryWalletPeriodSummary
 import com.mousa.mizani.domain.calculator.WalletCalculator
+import com.mousa.mizani.domain.calculator.withoutRoundingNoise
 import com.mousa.mizani.domain.repository.ICategoryRepository
 import com.mousa.mizani.domain.repository.IRecurringRepository
 import com.mousa.mizani.domain.repository.ITransactionRepository
 import com.mousa.mizani.presentation.feature.overview.model.MonthSummaryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,7 +44,10 @@ class OverviewViewModel @Inject constructor(
     private val periodCalculator: PeriodCalculator,
     private val balanceCalculator: BalanceCalculator,
     private val walletCalculator: WalletCalculator,
-    private val pendingSmsDao: com.mousa.mizani.data.database.dao.PendingSmsTransactionDao
+    private val pendingSmsDao: com.mousa.mizani.data.database.dao.PendingSmsTransactionDao,
+    private val dueRecurringAttention: DueRecurringAttentionUseCase,
+    private val openingPromptSession: OpeningPromptSession,
+    private val deleteTransactionUseCase: DeleteTransactionUseCase
 ) : ViewModel() {
 
     private val _refreshTrigger = kotlinx.coroutines.flow.MutableStateFlow(0)
@@ -50,7 +58,7 @@ class OverviewViewModel @Inject constructor(
 
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
-            transactionRepository.deleteTransaction(transaction)
+            deleteTransactionUseCase(transaction)
         }
     }
 
@@ -86,6 +94,26 @@ class OverviewViewModel @Inject constructor(
                 MonthSummaryUiState()
             )
 
+    /** How many due recurring items need the user; also follows a Skip, which adds no transaction. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val dueAttentionCount: StateFlow<Int> = combine(
+        recurringRepository.getAllRecurringTransactions(), allTransactions, _refreshTrigger
+    ) { _, _, _ -> }
+        .mapLatest { countDueAttention() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    private suspend fun countDueAttention(): Int = try {
+        dueRecurringAttention().size
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // The banner is hidden; the sheet reports a failed load to the user.
+        Log.e("OverviewViewModel", "Counting due recurring items failed", e)
+        0
+    }
+
+    fun reopenRecurring() = openingPromptSession.reopenRecurring()
+
     /**
      * Computes the month-scoped summary (income, expense, per-account breakdown, reminders).
      * Always uses the salary month (or calendar month) bounds regardless of list period.
@@ -110,18 +138,18 @@ class OverviewViewModel @Inject constructor(
         }
         val dueReminders = recurringRepository.getDueReminders()
         val cumulativeWalletBalance = walletCalculator.getCumulativeWalletBalance()
-        val currentRemainingIncome = financials.periodNet - walletBalance
         val totalRemaining = financials.currentBalances.total
-        val previousMonthRemaining = totalRemaining - currentRemainingIncome
+        val previousMonthRemaining = withoutRoundingNoise(totalRemaining - financials.remaining.amount)
 
         return MonthSummaryUiState(
             monthBounds = bounds,
             monthIncome = financials.periodIncome,
             monthExpense = financials.periodExpense,
+            monthRecurringExpense = financials.periodRecurringExpense,
             monthNet = financials.periodNet,
             broughtForward = broughtForward,
             previousMonthRemaining = previousMonthRemaining,
-            monthRemaining = currentRemainingIncome,
+            remaining = financials.remaining,
             totalRemaining = totalRemaining,
             periodChangeByAccount = financials.periodChangeByAccount,
             incomeExpenseByAccount = financials.incomeExpenseByAccount,
@@ -136,33 +164,24 @@ class OverviewViewModel @Inject constructor(
         )
     }
 
-    suspend fun buildSalaryWalletYearSummary(year: Int): List<SalaryWalletPeriodSummary> {
-        return walletCalculator.getSalaryPeriodSummariesForYear(year)
-    }
-
-    suspend fun isRecurringBannerDismissed(recurring: RecurringTransaction): Boolean {
-        return userPreferences.isRecurringDismissed(recurring.id, recurring.nextDueDate.time)
-    }
-
-    suspend fun dismissRecurringBanner(recurring: RecurringTransaction) {
-        userPreferences.dismissRecurringBanner(recurring.id, recurring.nextDueDate.time)
-    }
-
     val pendingSmsList: StateFlow<List<com.mousa.mizani.data.database.entities.PendingSmsTransaction>> =
         pendingSmsDao.getPendingSms()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun confirmAndSavePendingSms(item: com.mousa.mizani.data.database.entities.PendingSmsTransaction) {
         viewModelScope.launch {
+            // The row keeps only the text, so the type (salary, deposit or purchase) is read from it again.
+            val type = com.mousa.mizani.domain.sms.BankSmsParser.parse(item.rawBody, item.sender)?.transactionType
+                ?: com.mousa.mizani.data.database.entities.TransactionType.EXPENSE
             val allCats = categoryRepository.getAllCategoriesSnapshot()
-            val matchedCat = allCats.firstOrNull { it.name.equals(item.suggestedCategory, ignoreCase = true) }
-                ?: allCats.firstOrNull { it.type == com.mousa.mizani.data.database.entities.TransactionType.EXPENSE }
+            val matchedCat = allCats.firstOrNull { it.name.equals(item.suggestedCategory, ignoreCase = true) && it.type == type }
+                ?: allCats.firstOrNull { it.type == type }
 
             val transaction = Transaction(
                 amount = item.amount,
                 description = item.merchant.ifBlank { "Card Purchase" },
                 date = Date(item.timestamp),
-                type = com.mousa.mizani.data.database.entities.TransactionType.EXPENSE,
+                type = type,
                 categoryId = matchedCat?.id,
                 accountType = com.mousa.mizani.data.database.entities.AccountType.BANK,
                 currency = item.currency

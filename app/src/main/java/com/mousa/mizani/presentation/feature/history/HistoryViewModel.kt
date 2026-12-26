@@ -18,6 +18,7 @@ import com.mousa.mizani.domain.calculator.WalletCalculator
 import com.mousa.mizani.domain.repository.ICategoryRepository
 import com.mousa.mizani.domain.repository.ITransactionRepository
 import com.mousa.mizani.presentation.feature.overview.model.MonthSummaryUiState
+import com.mousa.mizani.domain.usecase.DeleteTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,7 +36,8 @@ class HistoryViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     private val periodCalculator: PeriodCalculator,
     private val walletCalculator: WalletCalculator,
-    private val budgetProgressCalculator: BudgetProgressCalculator
+    private val budgetProgressCalculator: BudgetProgressCalculator,
+    private val deleteTransactionUseCase: DeleteTransactionUseCase
 ) : ViewModel() {
 
     val monthMode: StateFlow<MonthMode> = userPreferences.monthMode
@@ -122,7 +124,7 @@ class HistoryViewModel @Inject constructor(
 
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
-            transactionRepository.deleteTransaction(transaction)
+            deleteTransactionUseCase(transaction)
         }
     }
 }

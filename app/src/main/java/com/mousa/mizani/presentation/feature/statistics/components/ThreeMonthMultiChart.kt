@@ -1,5 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.statistics.components
 
+import androidx.annotation.StringRes
+import com.mousa.mizani.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,10 +48,10 @@ import com.mousa.mizani.presentation.feature.statistics.MonthlyBreakdown
 import com.mousa.mizani.presentation.feature.statistics.ThreeMonthStats
 import kotlin.math.max
 
-enum class MultiChartType(val label: String) {
-    BAR("Bar Chart"),
-    LINE("Trend Line"),
-    COMBINED("Combined")
+enum class MultiChartType(@StringRes val labelRes: Int) {
+    BAR(R.string.stats_chart_bar),
+    LINE(R.string.stats_chart_line),
+    COMBINED(R.string.stats_chart_combined)
 }
 
 private val IncomeColor = Color(0xFF4CAF50)
@@ -85,12 +88,12 @@ fun ThreeMonthMultiChart(
             ) {
                 Column {
                     Text(
-                        text = "3-Month Financial Trends",
+                        text = stringResource(R.string.stats_trends_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Income, Expense & Wallet trajectories",
+                        text = stringResource(R.string.stats_trends_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -110,7 +113,7 @@ fun ThreeMonthMultiChart(
                         onClick = { selectedChartType = chartType },
                         label = {
                             Text(
-                                text = chartType.label,
+                                text = stringResource(chartType.labelRes),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -232,11 +235,11 @@ fun ThreeMonthMultiChart(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LegendItem(color = IncomeColor, label = "Income")
+                LegendItem(color = IncomeColor, label = stringResource(R.string.income))
                 Spacer(modifier = Modifier.width(16.dp))
-                LegendItem(color = ExpenseColor, label = "Expense")
+                LegendItem(color = ExpenseColor, label = stringResource(R.string.expense))
                 Spacer(modifier = Modifier.width(16.dp))
-                LegendItem(color = WalletColor, label = "Wallet")
+                LegendItem(color = WalletColor, label = stringResource(R.string.wallet))
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
@@ -431,7 +434,7 @@ private fun MonthMetricsSummary(stats: ThreeMonthStats) {
     ) {
         Column {
             Text(
-                text = "3-Mo Average Spend",
+                text = stringResource(R.string.stats_three_month_avg_spend),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -471,7 +474,7 @@ private fun MonthMetricsSummary(stats: ThreeMonthStats) {
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "${if (change > 0) "+" else ""}${String.format("%.1f", change)}% MoM",
+                        text = stringResource(R.string.stats_mom_change, "${if (change > 0) "+" else ""}${String.format("%.1f", change)}"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = trendColor

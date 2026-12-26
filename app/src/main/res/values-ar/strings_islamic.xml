@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="islamic_example_number">مثال: %1$s</string>
+
+    <!-- Murabaha simulator -->
+    <string name="islamic_murabaha_title">محاكي المرابحة والقروض</string>
+    <string name="islamic_murabaha_monthly_installment">القسط الشهري</string>
+    <string name="islamic_murabaha_financed_principal">أصل التمويل</string>
+    <string name="islamic_murabaha_total_profit">إجمالي ربح البنك</string>
+    <string name="islamic_murabaha_total_repayment">إجمالي السداد</string>
+    <string name="islamic_murabaha_profit_ratio">نسبة الربح</string>
+    <string name="islamic_murabaha_profit_ratio_value">%1$s%% من أصل التمويل</string>
+    <string name="islamic_murabaha_added_snackbar">تمت الإضافة إلى القروض النشطة بنجاح!</string>
+    <string name="islamic_murabaha_add_to_loans">إضافة مباشرة إلى القروض النشطة</string>
+    <string name="islamic_murabaha_params_title">معطيات التمويل</string>
+    <string name="islamic_murabaha_item_label">السلعة الممولة / الغرض</string>
+    <string name="islamic_murabaha_item_placeholder">مثال: سيارة، أثاث منزلي، علاج</string>
+    <string name="islamic_murabaha_price_label">السعر الإجمالي للأصل (JOD)</string>
+    <string name="islamic_murabaha_down_label">الدفعة الأولى (JOD)</string>
+    <string name="islamic_murabaha_profit_label" formatted="false">ربح المرابحة (%)</string>
+    <string name="islamic_murabaha_tenor_label">المدة (بالسنوات)</string>
+
+    <!-- Sadaqah jar -->
+    <string name="islamic_sadaqah_title">حصالة الصدقة الافتراضية</string>
+    <string name="islamic_sadaqah_accumulated">الصدقات المتراكمة</string>
+    <string name="islamic_sadaqah_tagline">صدقات صغيرة من فكّة المصاريف المقرّبة.</string>
+    <string name="islamic_sadaqah_log_donation">تسجيل تبرع خيري (%1$s)</string>
+    <string name="islamic_sadaqah_settings_title">إعدادات الصدقات الصغيرة</string>
+    <string name="islamic_sadaqah_round_up_title">تقريب المصاريف لأعلى</string>
+    <string name="islamic_sadaqah_round_up_desc">يقرّب إنفاقك اليومي لأعلى (مثال: 4.350 JOD ← 5.000 JOD) ويحفظ الفرق 0.650 JOD في حصالتك الافتراضية.</string>
+    <string name="islamic_sadaqah_friday_title">تذكير صباح الجمعة</string>
+    <string name="islamic_sadaqah_friday_desc">ينبّهك صباح كل جمعة إذا تجمّعت لديك فكّة جاهزة للتصدق بها.</string>
+    <string name="islamic_sadaqah_reset">تصفير الحصالة</string>
+
+    <!-- Zakah -->
+    <string name="islamic_zakah_hawl_title">متتبع حول الزكاة (الحول القمري)</string>
+    <plurals name="islamic_zakah_hawl_days_remaining">
+        <item quantity="zero">لا أيام متبقية لحولان الحول</item>
+        <item quantity="one">يوم واحد لحولان الحول</item>
+        <item quantity="two">يومان لحولان الحول</item>
+        <item quantity="few">%1$d أيام لحولان الحول</item>
+        <item quantity="many">%1$d يومًا لحولان الحول</item>
+        <item quantity="other">%1$d يوم لحولان الحول</item>
+    </plurals>
+    <string name="islamic_zakah_hawl_note">السنة القمرية = 354 يومًا. تجب الزكاة متى بقي صافي المال عند النصاب أو فوقه طوال سنة قمرية كاملة.</string>
+    <string name="islamic_zakah_sync_cd">مزامنة</string>
+    <string name="islamic_zakah_liquid_title">النقد والرصيد البنكي</string>
+    <string name="islamic_zakah_liquid_subtitle">مزامن مباشرة من الحسابات</string>
+    <string name="islamic_zakah_vault_title">رأس مال خزنة الودائع</string>
+    <string name="islamic_zakah_vault_subtitle">المدخرات واحتياطيات رأس المال في الخزنة</string>
+    <string name="islamic_zakah_gold_calculator">حاسبة الذهب</string>
+    <string name="islamic_zakah_hide">▲ إخفاء</string>
+    <string name="islamic_zakah_expand">▼ توسيع</string>
+    <string name="islamic_zakah_weight_label">الوزن (غرام)</string>
+    <string name="islamic_zakah_karat">العيار</string>
+    <string name="islamic_zakah_karat_value">عيار %1$d</string>
+    <string name="islamic_zakah_other_assets_label">أصول أخرى (عروض تجارة، استثمارات)</string>
+    <string name="islamic_zakah_debts_label">الديون العاجلة قصيرة الأجل (تُخصم)</string>
+    <string name="islamic_zakah_gold_price_label">سعر غرام الذهب (نصاب 85 غرامًا)</string>
+    <string name="islamic_zakah_net_wealth">صافي المال الزكوي</string>
+
+    <!-- Prayer times and Qiblah -->
+    <string name="islamic_prayer_gps_on">GPS مفعّل</string>
+    <string name="islamic_prayer_gps_use">استخدام GPS الجهاز</string>
+    <string name="islamic_prayer_search_location_cd">البحث عن موقع</string>
+    <string name="islamic_prayer_gps_detected">الموقع: %1$s (%2$s)</string>
+    <string name="islamic_prayer_gps_detected_fallback">تم الكشف</string>
+    <string name="islamic_prayer_gps_active_coords">GPS مفعّل: %1$s، %2$s</string>
+    <string name="islamic_prayer_region_all">الكل</string>
+    <string name="islamic_prayer_region_europe">أوروبا والنمسا</string>
+    <string name="islamic_prayer_region_southeast_asia">جنوب شرق آسيا</string>
+    <string name="islamic_prayer_region_arab">العالم العربي</string>
+    <string name="islamic_prayer_region_americas">الأمريكتان وأخرى</string>
+    <string name="islamic_prayer_select_location">اختيار الموقع</string>
+    <string name="islamic_prayer_search_city_hint">ابحث عن مدينة أو دولة...</string>
+    <string name="islamic_prayer_clear">مسح</string>
+    <plurals name="islamic_prayer_cities_available">
+        <item quantity="zero">لا توجد مدن متاحة</item>
+        <item quantity="one">مدينة واحدة متاحة</item>
+        <item quantity="two">مدينتان متاحتان</item>
+        <item quantity="few">%1$d مدن متاحة</item>
+        <item quantity="many">%1$d مدينة متاحة</item>
+        <item quantity="other">%1$d مدينة متاحة</item>
+    </plurals>
+    <string name="islamic_prayer_close">إغلاق</string>
+    <string name="islamic_prayer_qiblah_target">الهدف: %1$s° عن الشمال الحقيقي</string>
+    <string name="islamic_prayer_accuracy_high">دقة عالية</string>
+    <string name="islamic_prayer_accuracy_medium">دقة متوسطة</string>
+    <string name="islamic_prayer_accuracy_calibrate">معايرة (∞)</string>
+    <string name="islamic_prayer_kaaba_cd">الكعبة</string>
+    <string name="islamic_prayer_precision_high">الدقة: عالية (معايَرة)</string>
+    <string name="islamic_prayer_precision_good">الدقة: جيدة</string>
+    <string name="islamic_prayer_precision_low">الدقة: منخفضة (جارٍ المعايرة...)</string>
+    <string name="islamic_prayer_declination">الانحراف المغناطيسي: %1$s° (مع تعويض الشمال الحقيقي)</string>
+    <string name="islamic_prayer_auto_method">تلقائي (%1$s)</string>
+    <string name="islamic_prayer_reminders">التذكيرات</string>
+    <string name="islamic_prayer_mark_prayed_cd">تحديد صلاة %1$s كمؤداة</string>
+    <string name="islamic_prayer_toggle_reminder_cd">تبديل التذكير لصلاة %1$s</string>
+    <string name="islamic_prayer_auto_detect_title">تحديد تلقائي حسب الموقع</string>
+    <string name="islamic_prayer_recommends">الموصى به: %1$s</string>
+    <string name="islamic_prayer_assabile_curated">مختارات السبيل</string>
+
+    <!-- Financial tools: runway -->
+    <string name="tools_runway_title">اختبار تحمّل مدة الطوارئ المالية</string>
+    <string name="tools_runway_status_critical">هشاشة حرجة</string>
+    <string name="tools_runway_status_fragile">احتياطي هش</string>
+    <string name="tools_runway_status_stable">مدة آمنة</string>
+    <string name="tools_runway_status_fortified">وسادة مالية متينة</string>
+    <string name="tools_runway_months_value">%1$s شهر</string>
+    <string name="tools_runway_survival">يمكنك الصمود دون دخل نحو %1$d يومًا بناءً على معدل إنفاقك الأساسي الفعلي خلال آخر 90 يومًا.</string>
+    <string name="tools_runway_fundamentals">أساسيات المدة المالية</string>
+    <string name="tools_runway_liquid_wealth">إجمالي الأموال السائلة</string>
+    <string name="tools_runway_monthly_burn">الإنفاق الأساسي الشهري</string>
+    <string name="tools_runway_per_month">%1$s / شهريًا</string>
+    <string name="tools_runway_cushion">الاحتياطي الموصى به (3 أشهر)</string>
+    <string name="tools_runway_shock_title">محاكي صدمة الطوارئ</string>
+    <string name="tools_runway_shock_desc">اختبر قدرتك المالية على تحمّل مصروف طارئ مفاجئ (مثل عطل السيارة أو جراحة أسنان أو سفر عاجل):</string>
+    <string name="tools_runway_shock_expense">المصروف الطارئ المحاكى: %1$s</string>
+    <string name="tools_runway_post_shock">المدة بعد الصدمة:</string>
+
+    <!-- Financial tools: price history -->
+    <string name="tools_price_title">ذاكرة الأسعار والتضخم</string>
+    <string name="tools_price_track">تتبّع سعر سلعة</string>
+    <string name="tools_price_empty_title">لا توجد أسعار متتبَّعة</string>
+    <string name="tools_price_empty_desc">اقرأ صورة فاتورة وضع علامة على الأصناف التي تريد حفظها، أو أضف سعرًا يدويًا. وفي المرة القادمة ترى ما الذي تغيّر.</string>
+    <string name="tools_price_add_first">إضافة أول سعر سلعة</string>
+    <string name="tools_price_search_hint">ابحث في السلع المتتبَّعة (مثال: دجاج، حليب)...</string>
+    <string name="tools_price_tracked_count">السلع المتتبَّعة (%1$d)</string>
+    <string name="tools_price_history_subtitle">تطور السعر وسجل المتاجر:</string>
+    <string name="tools_price_last_date">آخر سعر: %1$s</string>
+    <string name="tools_price_item_name">اسم السلعة</string>
+    <string name="tools_price_item_placeholder">مثال: دجاج 1 كغ، زيت زيتون</string>
+    <string name="tools_price_price_label">السعر (JOD)</string>
+    <string name="tools_price_store_label">اسم المتجر / السوق</string>
+    <string name="tools_price_store_placeholder">مثال: كارفور، جزّار الحي</string>
+    <string name="tools_price_notes_label">ملاحظات (اختياري)</string>
+    <string name="tools_price_track_btn">تتبّع السعر</string>
+</resources>

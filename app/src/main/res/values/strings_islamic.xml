@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="islamic_example_number">e.g. %1$s</string>
+
+    <!-- Murabaha simulator -->
+    <string name="islamic_murabaha_title">Murabaha &amp; Loan Simulator</string>
+    <string name="islamic_murabaha_monthly_installment">Monthly Installment</string>
+    <string name="islamic_murabaha_financed_principal">Financed Principal</string>
+    <string name="islamic_murabaha_total_profit">Total Bank Profit</string>
+    <string name="islamic_murabaha_total_repayment">Total Repayment</string>
+    <string name="islamic_murabaha_profit_ratio">Profit Ratio</string>
+    <string name="islamic_murabaha_profit_ratio_value">%1$s%% of principal</string>
+    <string name="islamic_murabaha_added_snackbar">Added to configured active loans successfully!</string>
+    <string name="islamic_murabaha_add_to_loans">Add Directly to Active Loans</string>
+    <string name="islamic_murabaha_params_title">Financing Parameters</string>
+    <string name="islamic_murabaha_item_label">Financed Item / Purpose</string>
+    <string name="islamic_murabaha_item_placeholder">e.g. Car, Home Furniture, Medical</string>
+    <string name="islamic_murabaha_price_label">Total Asset Price (JOD)</string>
+    <string name="islamic_murabaha_down_label">Down Payment (JOD)</string>
+    <string name="islamic_murabaha_profit_label" formatted="false">Murabaha Profit (%)</string>
+    <string name="islamic_murabaha_tenor_label">Tenor (Years)</string>
+
+    <!-- Sadaqah jar -->
+    <string name="islamic_sadaqah_title">Virtual Sadaqah Jar</string>
+    <string name="islamic_sadaqah_accumulated">Accumulated Sadaqah</string>
+    <string name="islamic_sadaqah_tagline">Spare-change micro charity gathered from rounded expenses.</string>
+    <string name="islamic_sadaqah_log_donation">Log Charity Donation (%1$s)</string>
+    <string name="islamic_sadaqah_settings_title">Micro-Charity Settings</string>
+    <string name="islamic_sadaqah_round_up_title">Round Up Expenses</string>
+    <string name="islamic_sadaqah_round_up_desc">Rounds up daily spend (e.g. 4.350 JOD → 5.000 JOD) and saves the 0.650 JOD change into your virtual jar.</string>
+    <string name="islamic_sadaqah_friday_title">Friday (Jumu\'ah) Morning Reminder</string>
+    <string name="islamic_sadaqah_friday_desc">Notifies you every Friday morning if you have accumulated spare change ready for giving.</string>
+    <string name="islamic_sadaqah_reset">Reset Jar to Zero</string>
+
+    <!-- Zakah -->
+    <string name="islamic_zakah_hawl_title">Hawl Lunar Tracker</string>
+    <plurals name="islamic_zakah_hawl_days_remaining">
+        <item quantity="one">%1$d day to maturity</item>
+        <item quantity="other">%1$d days to maturity</item>
+    </plurals>
+    <string name="islamic_zakah_hawl_note">1 Lunar Year = 354 days. Zakah becomes obligatorily due once net wealth remains at or above Nisab for a full lunar year.</string>
+    <string name="islamic_zakah_sync_cd">Sync</string>
+    <string name="islamic_zakah_liquid_title">Liquid Cash &amp; Bank</string>
+    <string name="islamic_zakah_liquid_subtitle">Synced live from accounts</string>
+    <string name="islamic_zakah_vault_title">Deposit Vault Capital</string>
+    <string name="islamic_zakah_vault_subtitle">Savings/capital reserves in vault</string>
+    <string name="islamic_zakah_gold_calculator">Gold Register Calculator</string>
+    <string name="islamic_zakah_hide">▲ Hide</string>
+    <string name="islamic_zakah_expand">▼ Expand</string>
+    <string name="islamic_zakah_weight_label">Weight (Grams)</string>
+    <string name="islamic_zakah_karat">Karat</string>
+    <string name="islamic_zakah_karat_value">%1$dK</string>
+    <string name="islamic_zakah_other_assets_label">Other Assets (Trade Goods, Investments)</string>
+    <string name="islamic_zakah_debts_label">Immediate Short-term Debts (Deducted)</string>
+    <string name="islamic_zakah_gold_price_label">Gold Price per Gram (85g Nisab)</string>
+    <string name="islamic_zakah_net_wealth">Net Zakatable Wealth</string>
+
+    <!-- Prayer times and Qiblah -->
+    <string name="islamic_prayer_gps_on">GPS Active</string>
+    <string name="islamic_prayer_gps_use">Use Device GPS</string>
+    <string name="islamic_prayer_search_location_cd">Search Location</string>
+    <string name="islamic_prayer_gps_detected">Location: %1$s (%2$s)</string>
+    <string name="islamic_prayer_gps_detected_fallback">Detected</string>
+    <string name="islamic_prayer_gps_active_coords">GPS active: %1$s, %2$s</string>
+    <string name="islamic_prayer_region_all">All</string>
+    <string name="islamic_prayer_region_europe">Europe &amp; Austria</string>
+    <string name="islamic_prayer_region_southeast_asia">Southeast Asia</string>
+    <string name="islamic_prayer_region_arab">Arab World</string>
+    <string name="islamic_prayer_region_americas">Americas &amp; Others</string>
+    <string name="islamic_prayer_select_location">Select Location</string>
+    <string name="islamic_prayer_search_city_hint">Search city or country...</string>
+    <string name="islamic_prayer_clear">Clear</string>
+    <plurals name="islamic_prayer_cities_available">
+        <item quantity="one">%1$d city available</item>
+        <item quantity="other">%1$d cities available</item>
+    </plurals>
+    <string name="islamic_prayer_close">Close</string>
+    <string name="islamic_prayer_qiblah_target">Target: %1$s° from True North</string>
+    <string name="islamic_prayer_accuracy_high">High Precision</string>
+    <string name="islamic_prayer_accuracy_medium">Med Accuracy</string>
+    <string name="islamic_prayer_accuracy_calibrate">Calibrate (∞)</string>
+    <string name="islamic_prayer_kaaba_cd">Kaaba</string>
+    <string name="islamic_prayer_precision_high">Precision: High (Calibrated)</string>
+    <string name="islamic_prayer_precision_good">Precision: Good</string>
+    <string name="islamic_prayer_precision_low">Precision: Low (Calibrating...)</string>
+    <string name="islamic_prayer_declination">Geomagnetic Declination: %1$s° (True North compensated)</string>
+    <string name="islamic_prayer_auto_method">Auto (%1$s)</string>
+    <string name="islamic_prayer_reminders">Reminders</string>
+    <string name="islamic_prayer_mark_prayed_cd">Mark %1$s as prayed</string>
+    <string name="islamic_prayer_toggle_reminder_cd">Toggle reminder for %1$s</string>
+    <string name="islamic_prayer_auto_detect_title">Auto-detect by Location</string>
+    <string name="islamic_prayer_recommends">Recommends: %1$s</string>
+    <string name="islamic_prayer_assabile_curated">Assabile Curated</string>
+
+    <!-- Financial tools: runway -->
+    <string name="tools_runway_title">Emergency Runway Stress-Tester</string>
+    <string name="tools_runway_status_critical">CRITICAL VULNERABILITY</string>
+    <string name="tools_runway_status_fragile">FRAGILE BUFFER</string>
+    <string name="tools_runway_status_stable">STABLE RUNWAY</string>
+    <string name="tools_runway_status_fortified">ROCK-SOLID CUSHION</string>
+    <string name="tools_runway_months_value">%1$s Months</string>
+    <string name="tools_runway_survival">You can survive without income for ~%1$d days based on your actual 90-day essential burn rate.</string>
+    <string name="tools_runway_fundamentals">Runway Fundamentals</string>
+    <string name="tools_runway_liquid_wealth">Total Liquid Wealth</string>
+    <string name="tools_runway_monthly_burn">Monthly Essential Burn</string>
+    <string name="tools_runway_per_month">%1$s / mo</string>
+    <string name="tools_runway_cushion">Recommended 3-Mo Cushion</string>
+    <string name="tools_runway_shock_title">Emergency Shock Simulator</string>
+    <string name="tools_runway_shock_desc">Test your financial resilience against a sudden emergency expense (e.g. car breakdown, dental surgery, urgent travel):</string>
+    <string name="tools_runway_shock_expense">Simulated Emergency Expense: %1$s</string>
+    <string name="tools_runway_post_shock">Post-Shock Runway:</string>
+
+    <!-- Financial tools: price history -->
+    <string name="tools_price_title">Price Memory &amp; Inflation</string>
+    <string name="tools_price_track">Track Item Price</string>
+    <string name="tools_price_empty_title">No Tracked Item Prices</string>
+    <string name="tools_price_empty_desc">Read a receipt photo and tick the items to keep, or add a price by hand. Next time you see what changed.</string>
+    <string name="tools_price_add_first">Add First Item Price</string>
+    <string name="tools_price_search_hint">Search tracked items (e.g. Chicken, Milk)...</string>
+    <string name="tools_price_tracked_count">Tracked Goods (%1$d)</string>
+    <string name="tools_price_history_subtitle">Price evolution and store history:</string>
+    <string name="tools_price_last_date">Last: %1$s</string>
+    <string name="tools_price_item_name">Item Name</string>
+    <string name="tools_price_item_placeholder">e.g. Chicken 1kg, Olive Oil</string>
+    <string name="tools_price_price_label">Price (JOD)</string>
+    <string name="tools_price_store_label">Store / Market Name</string>
+    <string name="tools_price_store_placeholder">e.g. Carrefour, Local Butcher</string>
+    <string name="tools_price_notes_label">Notes (Optional)</string>
+    <string name="tools_price_track_btn">Track Price</string>
+</resources>

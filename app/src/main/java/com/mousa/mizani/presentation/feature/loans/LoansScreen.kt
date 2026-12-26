@@ -1,6 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.loans
 
 import androidx.compose.foundation.layout.*
+import com.mousa.mizani.presentation.common.accountTypeLabelRes
+import com.mousa.mizani.presentation.common.MessageText
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -268,7 +270,11 @@ fun LoansScreen(
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "Default: ${CurrencyUtils.formatCurrency(loan.defaultAmount)} (${loan.accountType.name})",
+                                    text = stringResource(
+                                        R.string.loans_default_amount_line,
+                                        CurrencyUtils.formatCurrency(loan.defaultAmount),
+                                        stringResource(accountTypeLabelRes(loan.accountType))
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -294,12 +300,12 @@ fun LoansScreen(
                                     loanToEdit = loan
                                     showAddLoanDialog = true
                                 }) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Edit")
+                                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
                                 }
                                 IconButton(onClick = { viewModel.deleteConfiguredLoan(loan.id) }) {
                                     Icon(
                                         Icons.Default.Delete,
-                                        contentDescription = "Delete",
+                                        contentDescription = stringResource(R.string.delete),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -343,7 +349,7 @@ fun LoansScreen(
                         value = nameInput,
                         onValueChange = { nameInput = it },
                         label = { Text(stringResource(R.string.loan_name_label)) },
-                        placeholder = { Text("e.g. House Loan, Car Loan") },
+                        placeholder = { Text(stringResource(R.string.loans_name_placeholder)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -362,7 +368,13 @@ fun LoansScreen(
                                 FilterChip(
                                     selected = selectedAccount == acc,
                                     onClick = { selectedAccount = acc },
-                                    label = { Text(if (acc == AccountType.BANK) "🏦 Bank" else "💵 Cash") }
+                                    label = {
+                                        Text(
+                                            stringResource(
+                                                if (acc == AccountType.BANK) R.string.loans_chip_bank else R.string.loans_chip_cash
+                                            )
+                                        )
+                                    }
                                 )
                             }
                         }
@@ -468,7 +480,7 @@ fun LoansScreen(
     payingPaymentItem?.let { item ->
         val targetAccount = item.loanConfig.accountType
         var amountInput by remember { mutableStateOf(CurrencyUtils.cleanDecimalInput(item.payment.amount.toString())) }
-        var errorMessage by remember { mutableStateOf<String?>(null) }
+        var errorMessage by remember { mutableStateOf<MessageText?>(null) }
         var availableBalance by remember { mutableStateOf<Double?>(null) }
         var isDeducting by remember { mutableStateOf(false) }
 
@@ -477,7 +489,8 @@ fun LoansScreen(
         }
 
         val parsedAmount = amountInput.toDoubleOrNull() ?: 0.0
-        val isInsufficient = availableBalance != null && parsedAmount > (availableBalance ?: 0.0)
+        val isInsufficient = availableBalance != null &&
+            com.mousa.mizani.domain.calculator.exceedsBalance(parsedAmount, availableBalance ?: 0.0)
 
         ModalBottomSheet(
             onDismissRequest = { payingPaymentItem = null },
@@ -599,14 +612,14 @@ fun LoansScreen(
                     }
                 }
 
-                if (errorMessage != null) {
+                errorMessage?.let { shownError ->
                     Surface(
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = errorMessage.orEmpty(),
+                            text = shownError.asString(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(12.dp)
@@ -628,7 +641,7 @@ fun LoansScreen(
                     Button(
                         onClick = {
                             if (parsedAmount <= 0.0) {
-                                errorMessage = "Please enter a valid amount"
+                                errorMessage = MessageText(R.string.loans_err_valid_amount)
                                 return@Button
                             }
                             if (isInsufficient) {

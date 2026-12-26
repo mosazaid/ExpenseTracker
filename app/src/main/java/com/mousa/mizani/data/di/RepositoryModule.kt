@@ -1,5 +1,7 @@
 ﻿package com.mousa.mizani.data.di
 
+import com.mousa.mizani.data.database.RoomTransactionRunner
+import com.mousa.mizani.domain.repository.TransactionRunner
 import com.mousa.mizani.data.repository.AlertRepositoryImpl
 import com.mousa.mizani.data.repository.BudgetRepositoryImpl
 import com.mousa.mizani.data.repository.CategoryRepositoryImpl
@@ -30,6 +32,10 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindTransactionRunner(impl: RoomTransactionRunner): TransactionRunner
+
+    @Binds
+    @Singleton
     abstract fun bindTransactionRepository(impl: TransactionRepositoryImpl): ITransactionRepository
 
     @Binds
@@ -39,6 +45,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBudgetRepository(impl: BudgetRepositoryImpl): IBudgetRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSalaryPlanRepository(
+        impl: com.mousa.mizani.data.repository.SalaryPlanRepositoryImpl
+    ): com.mousa.mizani.domain.repository.ISalaryPlanRepository
 
     @Binds
     @Singleton

@@ -3,11 +3,13 @@
 import com.mousa.mizani.presentation.feature.add_transaction.AddTransactionScreen
 import com.mousa.mizani.presentation.feature.alerts.AlertsScreen
 import com.mousa.mizani.presentation.feature.categories.CategoriesScreen
+import com.mousa.mizani.presentation.feature.categories.CategoriesScreenTab
 import com.mousa.mizani.presentation.feature.currency.CurrencyExchangeScreen
 import com.mousa.mizani.presentation.feature.debug.DatabaseBrowserScreen
 import com.mousa.mizani.presentation.feature.deposit.DepositScreen
 import com.mousa.mizani.presentation.feature.financial_tools.FinancialRunwayScreen
 import com.mousa.mizani.presentation.feature.financial_tools.PriceHistoryScreen
+import com.mousa.mizani.presentation.feature.receipt.ReceiptPricesScreen
 import com.mousa.mizani.presentation.feature.history.HistoryScreen
 import com.mousa.mizani.presentation.feature.islamic.MurabahaSimulatorScreen
 import com.mousa.mizani.presentation.feature.islamic.PrayerQiblahScreen
@@ -18,14 +20,25 @@ import com.mousa.mizani.presentation.feature.loans.LoansScreen
 import com.mousa.mizani.presentation.feature.onboarding.OnboardingScreen
 import com.mousa.mizani.presentation.feature.overview.OverviewScreen
 import com.mousa.mizani.presentation.feature.recurring.RecurringScreen
+import com.mousa.mizani.presentation.feature.salaryplan.SalaryPlanScreen
+import com.mousa.mizani.presentation.feature.recurring.due.DueRecurringPrompt
 import com.mousa.mizani.presentation.feature.settings.CalculationSettingsScreen
 import com.mousa.mizani.presentation.feature.settings.NotificationSettingsScreen
 import com.mousa.mizani.presentation.feature.settings.SettingsScreen
+import com.mousa.mizani.presentation.feature.settings.accounts.AccountBalancesScreen
+import com.mousa.mizani.presentation.feature.settings.month.MonthCalculationSettingsScreen
+import com.mousa.mizani.presentation.feature.settings.appearance.AppearanceSettingsScreen
+import com.mousa.mizani.presentation.feature.settings.region.LanguageRegionSettingsScreen
+import com.mousa.mizani.presentation.feature.settings.backup.BackupSettingsScreen
+import com.mousa.mizani.presentation.feature.settings.transfer.ImportExportSettingsScreen
+import com.mousa.mizani.presentation.navigation.BackupSettings
+import com.mousa.mizani.presentation.navigation.ImportExportSettings
 import com.mousa.mizani.presentation.feature.statistics.StatisticsScreen
 import com.mousa.mizani.presentation.feature.subscription.SubscriptionScreen
 import com.mousa.mizani.presentation.feature.transfer.TransferScreen
 import com.mousa.mizani.presentation.feature.trips.TravelModeScreen
 import com.mousa.mizani.presentation.feature.wallet.WalletScreen
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,9 +73,16 @@ import com.mousa.mizani.R
 import com.mousa.mizani.core.format.CurrencyUtils
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.presentation.feature.loans.components.LoanReminderBottomSheet
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.mousa.mizani.presentation.navigation.AccountBalancesSettings
 import com.mousa.mizani.presentation.navigation.AddTransaction
+import com.mousa.mizani.presentation.navigation.recurringFormRoute
+import com.mousa.mizani.presentation.navigation.MonthCalculationSettings
+import com.mousa.mizani.presentation.navigation.AppearanceSettings
+import com.mousa.mizani.presentation.navigation.LanguageRegionSettings
 import com.mousa.mizani.presentation.navigation.Alerts
+import com.mousa.mizani.presentation.navigation.Budgets
 import com.mousa.mizani.presentation.navigation.Categories
 import com.mousa.mizani.presentation.navigation.DatabaseBrowser
 import com.mousa.mizani.presentation.navigation.Debts
@@ -74,6 +94,7 @@ import com.mousa.mizani.presentation.navigation.More
 import com.mousa.mizani.presentation.navigation.Onboarding
 import com.mousa.mizani.presentation.navigation.Overview
 import com.mousa.mizani.presentation.navigation.Recurring
+import com.mousa.mizani.presentation.navigation.SalaryPlan
 import com.mousa.mizani.presentation.navigation.Settings
 import com.mousa.mizani.presentation.navigation.CalculationSettings
 import com.mousa.mizani.presentation.navigation.NotificationSettings
@@ -83,6 +104,7 @@ import com.mousa.mizani.presentation.navigation.DepositVault
 import com.mousa.mizani.presentation.navigation.CurrencyExchangeTracker
 import com.mousa.mizani.presentation.navigation.TravelModeTrips
 import com.mousa.mizani.presentation.navigation.PriceHistoryTracker
+import com.mousa.mizani.presentation.navigation.ReceiptPrices
 import com.mousa.mizani.presentation.navigation.SadaqahJar
 import com.mousa.mizani.presentation.navigation.FinancialRunway
 import com.mousa.mizani.presentation.navigation.MurabahaSimulator
@@ -133,19 +155,26 @@ fun MainScreen(
     initialRecurringId: Long? = null,
     initialNavigateTo: String? = null,
     onNavigateHandled: () -> Unit = {},
+    onRecurringHandled: () -> Unit = {},
+    initialRecurringDueMillis: Long? = null,
     loansViewModel: LoansViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
     val coroutineScope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
-    LaunchedEffect(initialRecurringId) {
+    LaunchedEffect(initialRecurringId, initialRecurringDueMillis) {
         if (initialRecurringId != null) {
-            navController.navigate(AddTransaction(recurringId = initialRecurringId))
+            // NavHost sets the graph during layout; navigating before that crashes.
+            navController.currentBackStackEntryFlow.first()
+            navController.navigate(recurringFormRoute(initialRecurringId, initialRecurringDueMillis))
+            onRecurringHandled()
         }
     }
 
     LaunchedEffect(initialNavigateTo) {
         if (!initialNavigateTo.isNullOrBlank()) {
+            navController.currentBackStackEntryFlow.first()
             when (initialNavigateTo) {
                 "add_expense", "add_transaction" -> navController.navigate(AddTransaction())
                 "categories" -> navController.navigate(Categories)
@@ -176,7 +205,10 @@ fun MainScreen(
     val shouldShowToday = lastShownDate != todayDateStr
     val isOnOverview = currentBackStack?.destination?.hasRoute<Overview>() == true
 
-    if (unpaidLoans.isNotEmpty() && shouldShowToday && !hasDismissedLoanSheetSession && isOnOverview) {
+    val isLoanSheetShown =
+        unpaidLoans.isNotEmpty() && shouldShowToday && !hasDismissedLoanSheetSession && isOnOverview
+
+    if (isLoanSheetShown) {
         LoanReminderBottomSheet(
             unpaidLoans = unpaidLoans,
             onPayLoansClick = { amounts, onResult ->
@@ -186,9 +218,9 @@ fun MainScreen(
                         val amt = amounts[item.payment.id] ?: item.payment.amount
                         val targetAccount = item.loanConfig.accountType
                         val balance = loansViewModel.getAvailableBalance(targetAccount)
-                        if (amt > balance) {
-                            val accName = if (targetAccount == AccountType.BANK) "Bank" else "Cash"
-                            firstError = "Insufficient $accName balance for ${item.loanConfig.name}. Available: ${CurrencyUtils.formatCurrency(balance)}, Required: ${CurrencyUtils.formatCurrency(amt)}"
+                        if (com.mousa.mizani.domain.calculator.exceedsBalance(amt, balance)) {
+                            val accName = context.getString(if (targetAccount == AccountType.BANK) R.string.account_bank else R.string.account_cash)
+                            firstError = context.getString(R.string.nav_insufficient_balance, accName, item.loanConfig.name, CurrencyUtils.formatCurrency(balance), CurrencyUtils.formatCurrency(amt))
                             break
                         }
                     }
@@ -215,6 +247,22 @@ fun MainScreen(
             }
         )
     }
+
+    // Due recurring items come after the loan sheet, never on top of it, and wait while a
+    // notification or widget request still has to open its own screen.
+    val isLoanSheetDue by loansViewModel.isLoanSheetDue.collectAsState()
+    val isLoanSheetPending =
+        isLoanSheetShown || (!hasDismissedLoanSheetSession && isLoanSheetDue != false)
+    val isLaunchPending = initialRecurringId != null || !initialNavigateTo.isNullOrBlank()
+    DueRecurringPrompt(
+        isAllowed = isDashboardTab && !isLoanSheetPending && !isLaunchPending,
+        screenKey = currentBackStack?.id,
+        onOpenForm = { request ->
+            navController.navigate(recurringFormRoute(request.recurringId, request.dueMillis)) {
+                launchSingleTop = true
+            }
+        }
+    )
 
     Scaffold(
         floatingActionButton = {
@@ -300,7 +348,10 @@ fun MainScreen(
         NavHost(
             navController = navController,
             startDestination = Overview,
-            modifier = Modifier.padding(innerPadding),
+            // Mark the system-bar insets as used, so inner top bars do not add them a second time.
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
             enterTransition = { fadeIn(animationSpec = tween(220)) },
             exitTransition = { fadeOut(animationSpec = tween(180)) },
             popEnterTransition = { fadeIn(animationSpec = tween(220)) },
@@ -319,10 +370,22 @@ fun MainScreen(
             composable<Transfer>       { TransferScreen(navController) }
             composable<Wallet>         { WalletScreen(navController) }
             composable<Categories>     { CategoriesScreen(navController) }
+            composable<Budgets>        { CategoriesScreen(navController, initialTab = CategoriesScreenTab.BUDGETS) }
             composable<Settings>       { SettingsScreen(navController) }
             composable<CalculationSettings> { CalculationSettingsScreen(navController) }
             composable<NotificationSettings> { NotificationSettingsScreen(navController) }
+            composable<AppearanceSettings> { AppearanceSettingsScreen(navController) }
+            composable<LanguageRegionSettings> { LanguageRegionSettingsScreen(navController) }
+            composable<AccountBalancesSettings> { AccountBalancesScreen(navController) }
+            composable<MonthCalculationSettings> { MonthCalculationSettingsScreen(navController) }
+            composable<BackupSettings> { BackupSettingsScreen(navController) }
+            composable<ImportExportSettings> { ImportExportSettingsScreen(navController) }
             composable<Recurring>      { RecurringScreen(navController) }
+            composable<SalaryPlan>     { SalaryPlanScreen(navController) }
+            composable<com.mousa.mizani.presentation.navigation.PaydayCalendar> { com.mousa.mizani.presentation.feature.calendar.PaydayCalendarScreen(navController) }
+            composable<com.mousa.mizani.presentation.navigation.SavingsGoals> { com.mousa.mizani.presentation.feature.goals.SavingsGoalsScreen(navController) }
+            composable<com.mousa.mizani.presentation.navigation.Badges> { com.mousa.mizani.presentation.feature.gamification.BadgesScreen(navController) }
+            composable<com.mousa.mizani.presentation.navigation.FeatureSettings> { com.mousa.mizani.presentation.feature.features.FeatureSettingsScreen(navController) }
             composable<DatabaseBrowser> { DatabaseBrowserScreen(navController) }
             composable<Onboarding>     { OnboardingScreen(onFinish = { navController.popBackStack() }) }
             composable<ZakahCalculator> { ZakahCalculatorScreen(navController) }
@@ -331,6 +394,9 @@ fun MainScreen(
             composable<CurrencyExchangeTracker> { CurrencyExchangeScreen(navController) }
             composable<TravelModeTrips> { TravelModeScreen(navController) }
             composable<PriceHistoryTracker> { PriceHistoryScreen(navController) }
+            composable<ReceiptPrices> { entry ->
+                ReceiptPricesScreen(navController, entry.toRoute<ReceiptPrices>().transactionId.takeIf { it > 0 })
+            }
             composable<SadaqahJar> { SadaqahJarScreen(navController) }
             composable<FinancialRunway> { FinancialRunwayScreen(navController) }
             composable<MurabahaSimulator> { MurabahaSimulatorScreen(navController) }
@@ -343,6 +409,7 @@ fun MainScreen(
                     navController = navController,
                     transactionId = route.transactionId.takeIf { it != -1L },
                     recurringId = route.recurringId.takeIf { it != -1L },
+                    expectedDueMillis = route.expectedDueMillis.takeIf { it != -1L },
                     initialAccountType = route.accountType?.let { runCatching { com.mousa.mizani.data.database.entities.AccountType.valueOf(it) }.getOrNull() }
                 )
             }

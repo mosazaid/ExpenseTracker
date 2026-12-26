@@ -37,6 +37,10 @@ object DatabaseModule {
     }
 
     @Provides
+    fun provideSalaryPlanDao(database: AppDatabase): com.mousa.mizani.data.database.dao.SalaryPlanDao =
+        database.salaryPlanDao()
+
+    @Provides
     fun provideBudgetDao(database: AppDatabase): BudgetDao {
         return database.budgetDao()
     }

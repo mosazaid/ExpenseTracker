@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
 import kotlinx.coroutines.flow.Flow
@@ -14,9 +15,6 @@ interface ItemPriceHistoryDao {
 
     @Query("SELECT * FROM item_price_history ORDER BY date DESC")
     fun getAllPriceRecords(): Flow<List<ItemPriceRecord>>
-
-    @Query("SELECT * FROM item_price_history WHERE normalizedItemName = :normalizedName ORDER BY date DESC")
-    fun getHistoryForItem(normalizedName: String): Flow<List<ItemPriceRecord>>
 
     @Query("SELECT * FROM item_price_history WHERE normalizedItemName = :normalizedName ORDER BY date DESC LIMIT 1")
     suspend fun getLatestPriceForItem(normalizedName: String): ItemPriceRecord?
@@ -48,6 +46,15 @@ interface ItemPriceHistoryDao {
 
     @Query("DELETE FROM item_price_history WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM item_price_history WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
+    @Transaction
+    suspend fun replaceRecords(replacedIds: List<Long>, records: List<ItemPriceRecord>) {
+        deleteByIds(replacedIds)
+        insertRecords(records)
+    }
 
     // ---- Full backup support ----
     @Query("SELECT * FROM item_price_history")

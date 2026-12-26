@@ -19,5 +19,6 @@ interface GlanceWidgetEntryPoint {
     fun userPreferences(): UserPreferences
     fun transactionRepository(): ITransactionRepository
     fun monthlyLoanPaymentDao(): MonthlyLoanPaymentDao?
+    fun loadSalaryPlan(): com.mousa.mizani.domain.usecase.LoadSalaryPlanUseCase
 }
 

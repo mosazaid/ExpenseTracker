@@ -1,5 +1,106 @@
 # Release Notes
 
+## Unreleased — Salary Plan, Goals, Receipt Prices and Summary Fix (December 2026)
+
+The app version number is unchanged (`versionName` 1.0). Room database version **25** (from 23). Upgrading only adds what is missing: a `salary_plan_reserves` table, a `translatedName` column for categories and subcategories, and more Personal Care and Home subcategories. Existing entries are not changed.
+
+### Fixed
+- **Missing salary and recurring reminders**: deleting an entry that was added from a recurring item now makes that period due again. Before, the due date stayed a month ahead for every deleted entry, so the reminder did not come back. Items with "Add transaction automatically" on are not made due again, because the entry would be added right back. Due dates that already moved too far are not changed: edit the item and set its next due date.
+- **New salary month question**: saving a salary in salary-month mode, from Recurring or by hand, asks again whether it starts a new salary month and what to do with the leftover. "No, just add income" now closes the form after saving. Editing a salary never asks; it keeps its month start and leftover. A salary added from its recurring item is not offered a second monthly reminder.
+- **Edited entries stay linked to their recurring item.** Before, editing removed the link, so deleting the entry later could not bring its reminder back. Entries edited before this version stay unlinked.
+- **Edits no longer change what the form does not show**: a transfer or wallet move keeps its other details (such as "not in month"), a paused recurring item stays paused, and a loan keeps its status and creation date.
+- **Removing split items** while editing an entry now really removes them.
+- **Deleting the repayment that settled a debt** makes the debt outstanding again. A debt you marked as settled yourself stays settled.
+- **Statistics** uses the salary month from the first load in salary-month mode.
+- **Salary typed by hand while the recurring one is due**: the app asks whether it is the same salary. Yes records it for the recurring item and moves the reminder on; no saves a separate salary and keeps the reminder.
+- **Remaining income and "Carried from last month"** (Overview): remaining income is now the real change in cash and bank during the month. Before, money spent from the wallet was added back, and expenses marked "not in month" were missed, so the carried amount was wrong by the same sum in the other direction. Income, expense, the wallet figure and saved entries did not change.
+  - Overview and Statistics list what lies between income minus expense and what is left: moves to or from the wallet and vault, and amounts not counted in income or expense.
+  - The question about leftover money when a new salary starts uses the same amount.
+- After **Save + add another**, the form shows the new balances and plan instead of those from before the save.
+- Smart Financial Insights calculations were corrected, and a month's loan payments can no longer be created twice.
+- The release build no longer crashes at start.
+
+### Planning
+- **Salary Plan** (More, and the "Plan and budgets" card on Overview): suggests what to set aside from a typical month, based on 3 to 5 complete months. Loans and recurring expenses are listed as fixed costs. You can set your own amounts, remove rows, and compare the plan with what was spent.
+- **Goals**: savings goals backed by the vault, with the amount to set aside each salary.
+- **Payday calendar**: recurring items for the next 30 days and this month's unpaid loans.
+- **Leftover money**: when a new salary starts, carry it, move it to the vault or wallet, or leave it out.
+- **Free until salary** home-screen widget.
+
+### Adding entries
+- Categories and accounts are ordered by recent use, and a note after saving shows how the category stands against the plan.
+- **Bank notifications** (optional, needs Android notification access): messages with an amount go to the Overview inbox and are recorded only after you confirm them. Pasting an SMS still works.
+
+### Price memory
+- Item prices now come from **receipt photos** or are typed by hand. Split items no longer add prices, because a split holds the line total and not the unit price.
+- The photo is read on the phone, without internet. Nothing is saved before you review and tick the items. Arabic names are filled in as a draft to correct; numbers inside them are often wrong.
+- One entry per item name, with its other prices in the item's history. **Delete all prices** clears the memory after a confirmation; prices saved from splits earlier stay until you delete them.
+
+### Motivation, Islamic tools and settings
+- Recording streak, no-spend days, badges, an end-of-salary scorecard and one optional challenge per salary, each with its own switch.
+- Zakah remembers the hawl start date and reminds you a week before the lunar year ends and on the day.
+- **Show and hide features** (Settings, and once after the guide): hide Overview cards and the Islamic, travel and planning tools. Hiding the Islamic tools also silences their notifications.
+- The guide was rewritten as 9 short pages. Category names, insights and statistics follow the app language, and a category can have your own translated name. The wallet year summary moved to the Wallet screen.
+
+### Before installing
+- The precautions listed for November below still apply.
+- Reading receipts adds about 26 MB on a phone.
+
+### Not yet verified
+- The new-salary leftover question and the Arabic layout of the new summary lines on a device.
+- The bank notification reader, the hawl reminder and the widget on a device.
+- Receipts from other shops, and scanning with the camera.
+- A release build that includes the summary fix, and any release build on a phone.
+
+## Unreleased — More & Settings Redesign and Recurring Reminders (November 2026)
+
+The app version number is unchanged (`versionName` 1.0). Room database version **23**.
+
+### Before installing over an existing copy
+- Export a backup, check the file is not empty, copy it off the phone, and keep receipt photos separately (backups do not include them).
+- If Android refuses to install over the old app, do not uninstall to force it: uninstalling deletes the data.
+- With App lock on, turn it off while making, restoring, importing or exporting. The lock engages when a file picker opens, so the choice may be lost or the saved file left empty (older behavior, not yet verified on a device).
+- Choose a currency in **Settings > Language and region**. Until then some screens show USD and others JOD. Amounts are not changed.
+
+### More and Settings
+- **More** shows grouped tool tiles (Everyday money, Plan and travel, Islamic) and two App rows (Settings, Help and guide), in English and Arabic.
+- **Settings** is a grouped list with pages for Appearance, Language and region, Accounts and balances, Month and calculations, Notifications, Backup and restore, and Import and export. App lock is a switch on the list.
+- The salary/calendar month choice is now in Settings as well as History.
+- Both screens show the same version number, taken from the build.
+- The database viewer is no longer on More. Debug builds always show it in Settings; release builds show it after 7 taps on the version (7 more hide it). This hides it; it is not password protection.
+- Mizani Pro is hidden. Its screen and code are kept.
+
+### Safer data handling
+- **Correct balance** changes one account at a time and previews the old amount, new amount and difference. Commas, minus signs and other symbols are rejected instead of being removed. Arabic and Persian digits and the Arabic decimal mark work. Extra decimals are rejected.
+- **Restore** rejects files that are not Mizani backups before deleting anything, finishes even if you leave the page, and says when settings could not be restored. Opening balances and the Sadaqah jar match the backup; a backup made before the jar existed resets it to zero.
+- **App lock** cannot be turned on, including by a restore, when the phone has no fingerprint or screen lock. Removing the screen lock while App lock is on can still lock you out.
+- The last backup date is shown. It and the database viewer unlock stay on the device and are not written into backups.
+- App content is no longer shown before the app knows whether it must be locked.
+
+### Recurring items and alerts
+- Recurring items are only recorded automatically if **Add transaction automatically** is on for that item (off by default).
+- When the app opens, a panel asks about due items that need you: **Add** (prefilled form), **Skip this time**, or **Later**. It returns on the next start, or after at least 30 minutes in the background. The loan payment sheet comes first.
+- Protection against recording one period twice: the panel and new notifications carry the due date, and the entry and next date are saved in one database transaction. Notifications posted by an older build carry no date, so check the prefilled form before saving.
+- The Budget and Salary & Recurring alert switches now work. Notices about automatic entries still appear. The debt alert switch is hidden because nothing sends debt phone notifications.
+
+### Fixes
+- **Download import template** is now blank. It previously exported every real transaction.
+- CSV files that start with a byte order mark can be imported.
+- The in-app language choice now applies to screens and layout direction. If you never chose a language, the app follows the phone's language. Some notification text updates after a restart.
+- Month names follow a language change without a restart.
+- Screen insets, a backup settings restore gap, and a missing launcher icon file were fixed.
+
+### Follow-up fixes (30 November 2026)
+- Spending or moving an account's exact balance no longer warns that it will go negative. The balance checks ignore binary rounding differences, and an emptied account shows zero rather than "-0.00".
+- Subcategories can be deleted from **Categories > Subcategories**, one at a time or all unused ones after a preview. Transactions keep their text and amounts. Many subcategories are built in and were added by the app, not by the user. Restoring an older backup brings back the ones saved in it.
+- Prayer reminders use each day's own calculated time instead of repeating the previous day's. The screen, app start and reminders choose the location the same way: the current one, otherwise the last used one, otherwise Amman with the Jordan method.
+- The last prayer location is saved (and included in backups) because Android may not give a location to a background reminder. A city chosen by hand is still replaced by the detected location the next time the app or prayer screen opens.
+- A calculation method chosen by hand is never changed. For Amman on 30 November 2026, the Jordan method gives Isha at 18:58, while Umm al-Qura and Qatar give 19:08.
+- These follow-up fixes were checked with unit tests and a debug build only, not on a device.
+
+### Not yet verified
+Not tested on a physical phone, on a signed release build, with App lock enabled, or with real notification taps. Some features were checked on an emulator with test data before the final fixes.
+
 ## Version 2.1.0 — Mizani Rebrand, Clean Architecture & Calculation Rules (November 2026)
 
 ### Highlights

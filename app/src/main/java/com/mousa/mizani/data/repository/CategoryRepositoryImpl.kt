@@ -83,6 +83,10 @@ class CategoryRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun setSubCategoryTranslation(id: Long, translatedName: String?) {
+        subCategoryDao.setTranslatedName(id, translatedName)
+    }
+
     override suspend fun deleteSubCategory(id: Long) {
         subCategoryDao.deleteSubCategoryById(id)
     }

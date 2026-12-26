@@ -1,5 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.history
 
+import androidx.annotation.StringRes
+import com.mousa.mizani.R
+import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -11,17 +14,17 @@ import com.mousa.mizani.core.time.DateUtils
 import java.util.Calendar
 import java.util.Date
 
-enum class TransactionTypeFilter(val label: String) {
-    ALL("All"),
-    INCOME("Income"),
-    EXPENSE("Expense"),
-    WALLET("Wallet"),
-    OWED("Owed")
+enum class TransactionTypeFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.txui_filter_all),
+    INCOME(R.string.income),
+    EXPENSE(R.string.expense),
+    WALLET(R.string.account_wallet),
+    OWED(R.string.txui_filter_owed)
 }
 
-enum class TransactionSortOrder(val label: String) {
-    DESC("Newest first"),
-    ASC("Oldest first")
+enum class TransactionSortOrder(@StringRes val labelRes: Int) {
+    DESC(R.string.txui_sort_newest),
+    ASC(R.string.txui_sort_oldest)
 }
 
 data class HistorySection(
@@ -42,6 +45,15 @@ const val SUBCATEGORY_OTHER = "Other"
 
 object HistoryGrouping {
     const val SUBCATEGORY_OTHER = "Other"
+
+    /** What was spent in [month]: expenses only, without wallet, vault or excluded entries. */
+    fun monthSpend(transactions: List<Transaction>, month: HistoryMonthOption): Double = transactions.filter {
+        it.type == TransactionType.EXPENSE &&
+            it.accountType != AccountType.WALLET &&
+            it.accountType != AccountType.DEPOSIT &&
+            !it.excludeFromMonthExpenses &&
+            it.date.time in month.start.time..month.end.time
+    }.sumOf { it.amount }
 
     fun buildMonthOptionsForYear(
         referenceDate: Date,

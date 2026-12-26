@@ -16,7 +16,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SadaqahJarViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
-    private val categoryRepository: ICategoryRepository
+    private val categoryRepository: ICategoryRepository,
+    private val gamificationPreferences: com.mousa.mizani.data.preferences.GamificationPreferences
 ) : ViewModel() {
 
     val isRoundUpEnabled: StateFlow<Boolean> = userPreferences.sadaqahRoundUpEnabled
@@ -43,6 +44,7 @@ class SadaqahJarViewModel @Inject constructor(
     fun emptyJar() {
         viewModelScope.launch {
             userPreferences.emptySadaqahJar()
+            gamificationPreferences.recordSadaqahGiven()
         }
     }
 

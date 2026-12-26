@@ -21,5 +21,7 @@ interface ICategoryRepository {
     fun getSubCategories(categoryId: Long): Flow<List<SubCategory>>
     suspend fun getSubCategoriesSnapshot(categoryId: Long): List<SubCategory>
     suspend fun saveSubCategory(categoryId: Long, name: String): Long
+    /** Sets or clears ([translatedName] null) the name shown in the other language (ADR-005). */
+    suspend fun setSubCategoryTranslation(id: Long, translatedName: String?)
     suspend fun deleteSubCategory(id: Long)
 }

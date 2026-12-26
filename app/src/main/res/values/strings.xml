@@ -16,6 +16,17 @@
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="ok">OK</string>
+    <string name="subcategories_manage">Subcategories</string>
+    <string name="subcategories_title">%1$s: subcategories</string>
+    <string name="subcategories_empty">This category has no subcategories.</string>
+    <string name="subcategories_delete_unused">Delete unused (%1$d)</string>
+    <string name="subcategory_used">Used in transactions</string>
+    <string name="subcategory_not_used">Not used</string>
+    <string name="subcategory_delete_title">Delete %1$s?</string>
+    <string name="subcategory_delete_message">It will be removed from the list.</string>
+    <string name="subcategory_delete_used_message">Saved transactions use it. They keep its name, amounts and category, but you will no longer be able to pick it from this category\'s list.</string>
+    <string name="subcategory_delete_failed">Could not delete the subcategory.</string>
+    <string name="subcategory_load_failed">Could not load the subcategories.</string>
     <string name="settings">Settings</string>
     <string name="no_transactions">No transactions found.</string>
     <string name="amount">Amount</string>
@@ -41,6 +52,9 @@
     <string name="export_saved">File saved</string>
     <string name="export_view_failed">No app found to open this file. Try Save to Downloads instead.</string>
     <string name="export_save_failed">Could not save the file. Try again.</string>
+    <string name="export_failed">Could not create the file. Try again.</string>
+    <string name="balance_correction_failed">Could not correct the balance. Try again.</string>
+    <string name="balance_load_failed">Could not load the balances. Try again.</string>
     <string name="export_format">Export format</string>
     <string name="export">Export</string>
     <string name="import_csv">Import CSV</string>
@@ -129,14 +143,11 @@
 
     <!-- Navigation & Tabs -->
     <string name="nav_more">More</string>
-    <string name="more_financial_tools">Financial Tools</string>
-    <string name="more_system_tools">System &amp; Settings</string>
     <string name="account_bank">Bank</string>
     <string name="account_cash">Cash</string>
 
     <!-- Loans & Preserved Balance -->
     <string name="loans_title">Loans &amp; Commitments</string>
-    <string name="loans_subtitle">Configure fixed loans, preserve salary &amp; pay commitments</string>
     <string name="add_loan_config">Add Loan</string>
     <string name="preserved_for_loans_label">Preserved for Loans</string>
     <string name="preserved_for_loans_hint">Money automatically reserved from your salary to pay this month\'s loans.</string>
@@ -167,6 +178,10 @@
     <string name="pay_loans_btn">Pay Loans</string>
     <string name="loan_insufficient_balance">Insufficient %1$s balance. Available: %2$s, Required: %3$s</string>
     <string name="deducting_from_account_label">Deducting from %1$s</string>
+    <string name="due_salary_question_title">Is this your recurring salary?</string>
+    <string name="due_salary_question_desc">%1$s (%2$s) has a due date of %3$s and is not recorded yet. If this is that salary, its reminder moves to the next date. If it is a different one, the reminder stays.</string>
+    <string name="due_salary_question_same">Yes, same salary</string>
+    <string name="due_salary_question_different">No, a different one</string>
     <string name="start_new_month_title">Start new month?</string>
     <string name="start_new_month_desc">Start a new salary month from %1$s?</string>
     <string name="bring_previous_balance">Bring previous balance into new month</string>
@@ -201,7 +216,6 @@
 
     <!-- Debts & Receivables -->
     <string name="debts_tracker_title">Debts Tracker</string>
-    <string name="debts_subtitle">Track money you lent and money you borrowed</string>
     <string name="debt_lent_header">Debt (Money Lent)</string>
     <string name="debt_lent_explanation">You gave money to someone and they owe it back to you.</string>
     <string name="debtor_name_label">Borrower Name (Who owes you?)</string>
@@ -245,7 +259,6 @@
 
     <!-- Categories & Budgets -->
     <string name="categories_budgets_title">Categories &amp; Budgets</string>
-    <string name="categories_budgets_subtitle">Manage categories and monthly spending limits</string>
     <string name="budget_warning_exceeded_title">Budget Exceeded!</string>
     <string name="budget_warning_near_title">Budget Limit Approaching</string>
     <string name="budget_warning_exceeded_desc">This transaction of %1$s will exceed your %2$s budget limit (%3$s / %4$s).</string>
@@ -263,7 +276,6 @@
     <string name="notif_budget_warning_desc">Your spending in %1$s reached %2$s (approaching your limit of %3$s).</string>
     <string name="notif_loan_title">Loan Reminder: %1$s</string>
     <string name="notif_loan_desc">You have a monthly loan payment of %1$s (%2$s) pending deduction.</string>
-    <string name="settings_desc">Language, app lock, balances &amp; export</string>
     <string name="time_optional">Time (optional)</string>
     <string name="notifications_disabled_desc">Notifications are disabled. Enable them to receive daily expense reminders, loan reminders, and budget alerts.</string>
     <string name="enable_notifications_btn">Enable Notifications</string>
@@ -285,9 +297,24 @@
     <string name="add_transaction">Add</string>
     <string name="empty_transactions_desc">No transactions found for the selected period or filters. Start tracking by recording an expense or income.</string>
     <string name="add_new_transaction">Add Transaction</string>
-    <string name="more_screen_hub_title">Financial Hub &amp; Tools</string>
-    <string name="more_screen_hub_desc">Manage loans, debts, categories, and system settings</string>
-    <string name="app_version_label">Mizani • v1.0.0</string>
+    <string name="more_group_everyday">Everyday money</string>
+    <string name="more_group_plan_travel">Plan and travel</string>
+    <string name="more_group_islamic">Islamic</string>
+    <string name="more_group_app">App</string>
+    <string name="more_item_recurring">Recurring</string>
+    <string name="more_item_budgets">Budgets and categories</string>
+    <string name="more_item_loans">Loans</string>
+    <string name="more_item_debts">Debts</string>
+    <string name="more_item_vault">Savings vault</string>
+    <string name="more_item_trips">Trips</string>
+    <string name="more_item_exchange">Currency exchange</string>
+    <string name="more_item_price_memory">Price memory</string>
+    <string name="more_item_runway">Emergency runway</string>
+    <string name="more_item_zakah">Zakah</string>
+    <string name="more_item_sadaqah">Sadaqah jar</string>
+    <string name="more_item_prayer">Prayer and Qibla</string>
+    <string name="more_item_murabaha">Murabaha</string>
+    <string name="more_item_help">Help and guide</string>
     <string name="offline_storage_secure">Offline &amp; Secure Local Storage</string>
     <string name="financial_insights_title">Smart Insights</string>
     <string name="insight_high_spending">High Spending: You have used %1$d%% of your income this month. Consider pacing non-essential expenses.</string>
@@ -319,16 +346,15 @@
     <string name="delete_recurring_confirm_desc">Are you sure you want to delete this recurring transaction? Past logged transactions will remain untouched.</string>
     <string name="net_surplus_label">Net monthly surplus</string>
     <string name="net_deficit_label">Net monthly deficit</string>
-    <string name="onboarding_title_1">Track Cash &amp; Bank</string>
-    <string name="onboarding_desc_1">Keep cash in hand and multiple bank balances accurate in real time with ease.</string>
-    <string name="onboarding_title_2">Smart Financial Insights</string>
-    <string name="onboarding_desc_2">Get proactive deficit warnings, budget limits, and intelligent pacing guidance.</string>
-    <string name="onboarding_title_3">100% Offline &amp; Private</string>
-    <string name="onboarding_desc_3">No cloud servers or accounts. Your records are protected with Biometric lock on your phone.</string>
+    <string name="onboarding_title_1">Your money in one place</string>
+    <string name="onboarding_desc_1">See Cash and Bank as they really are, with money set aside kept apart.</string>
+    <string name="onboarding_title_2">Know where you stand</string>
+    <string name="onboarding_desc_2">Overview tells you each day whether you are on pace for the month.</string>
+    <string name="onboarding_title_3">Private and safe</string>
+    <string name="onboarding_desc_3">Everything stays on your phone. No account, no cloud.</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get Started</string>
-    <string name="onboarding_app_guide">App Guide &amp; Walkthrough</string>
     <string name="monthly_comparison_title">Monthly Comparison</string>
     <string name="comparison_this_month">This Month</string>
     <string name="comparison_last_month">Last Month</string>
@@ -368,14 +394,13 @@
     <string name="alert_loan_desc">Reminders when monthly loan or installment payments are due.</string>
     <string name="alert_debt_title">Debts &amp; Borrowing</string>
     <string name="alert_debt_desc">Alerts for pending borrowed money and settlement dates.</string>
-    <string name="alert_salary_title">Salary &amp; Recurring Bills</string>
-    <string name="alert_salary_desc">Reminders to log monthly salary deposits and regular subscriptions.</string>
+    <string name="alert_salary_title">Salary &amp; Recurring Phone Notifications</string>
+    <string name="alert_salary_desc">Phone reminders for all recurring items, including salary, bills and subscriptions. The app still asks you inside the app when this is off. Notices about entries added automatically, or that could not be added, still appear.</string>
     <string name="alert_budget_title">Budget Warnings</string>
     <string name="alert_budget_desc">Warnings when category spending nears or exceeds your budget limit.</string>
     <string name="alert_daily_title">Daily Logging Reminder</string>
     <string name="alert_daily_desc">Gentle evening reminder if no transactions have been logged today.</string>
     <string name="manage_notifications_btn">Alerts &amp; Notifications Settings</string>
-    <string name="manage_notifications_desc">Configure all app alerts, reminders, and daily check-ins</string>
 
     <!-- Split Transactions & Receipt Attachment -->
     <string name="split_transaction_title">Split Transaction</string>
@@ -406,16 +431,13 @@
     <string name="camera_permission_required">Camera permission is required to capture photos</string>
 
     <!-- Islamic Finance & Tools -->
-    <string name="more_islamic_tools">Islamic Finance &amp; Tools</string>
     <string name="zakah_calculator_title">Zakah Calculator</string>
-    <string name="zakah_calculator_subtitle">Calculate 2.5% wealth Zakah based on Nisab</string>
     <string name="zakah_due_label">Zakah Payable</string>
     <string name="zakah_below_nisab_label">Below Nisab (No Zakah Due)</string>
     <string name="zakah_nisab_threshold_info">Nisab Threshold (85g Gold): %1$s</string>
     <string name="record_zakah_payment_btn">Record Zakah Payment</string>
     <string name="zakah_breakdown_header">Assets &amp; Deductions</string>
     <string name="prayer_qiblah_title">Prayer Times &amp; Qiblah</string>
-    <string name="prayer_qiblah_subtitle">Accurate offline prayer times &amp; Kaaba compass</string>
     <string name="select_city_label">Select Location / City</string>
     <string name="upcoming_prayer_label">Upcoming Prayer</string>
     <string name="daily_prayer_schedule">Daily Prayer Schedule</string>
@@ -463,35 +485,35 @@
     <string name="pacing_info_early_cycle_title">Early-Cycle Upfront Expenses</string>
     <string name="pacing_info_early_cycle_desc">At the beginning of a cycle (e.g. days 1–5), major upfront expenses such as rent, bills, or groceries commonly occur. The system recognizes these lump sums and adapts your safe daily allowance for the remaining days without triggering unrealistic linear projections.</string>
     <string name="pacing_info_safe_spend_title">Safe Daily Spend</string>
-    <string name="pacing_info_safe_spend_desc">The recommended daily budget allowance for every remaining day in the cycle: (Remaining Budget ÷ Days Left). Spending at or below this target guarantees you finish the cycle with positive savings.</string>
+    <string name="pacing_info_safe_spend_desc">How much you can spend each day until the period ends: money left ÷ days left, today included. Money left is never more than what is really in Cash + Bank, so a shortfall from last month lowers it.</string>
     <string name="pacing_info_projection_title">Projected Surplus / Deficit</string>
-    <string name="pacing_info_projection_desc">The expected net balance when the cycle concludes, calculated by comparing your baseline budget against current spend and realistic remaining run rate.</string>
+    <string name="pacing_info_projection_desc">What you are likely to have left when the period ends if your day-to-day spending continues at its current rate. Recurring bills already paid are not repeated in the projection.</string>
     <string name="pacing_info_close">Understood</string>
 
     <!-- Pacing Status Details Guide -->
     <string name="pacing_guide_title">Spending Pacing Statuses &amp; Triggers</string>
     <string name="pacing_guide_subtitle">Exact mathematical thresholds and recommended financial actions for each status</string>
     <string name="pacing_status_super_saver">Super Saver</string>
-    <string name="pacing_status_super_saver_condition">Velocity &lt; 0.50x • Spending at less than half of calendar pace</string>
+    <string name="pacing_status_super_saver_condition">Projected to finish with 20% or more of the budget left</string>
     <string name="pacing_status_super_saver_desc">Occurs when outlays are minimal relative to days passed. On track for an exceptional month-end surplus.</string>
     <string name="pacing_status_optimal">Healthy Rhythm (Optimal)</string>
-    <string name="pacing_status_optimal_condition">Velocity 0.50x–1.10x • Spending in sync with time passed (±10%)</string>
+    <string name="pacing_status_optimal_condition" formatted="false">Projected to finish with 0–20% of the budget left</string>
     <string name="pacing_status_optimal_desc">Occurs when daily expenses match the calendar schedule smoothly. No adjustments needed to finish within budget.</string>
     <string name="pacing_status_moderate">Pacing Slightly Elevated</string>
-    <string name="pacing_status_moderate_condition">Velocity 1.10x–1.35x (or &gt;1.25x in days 1–5) • Ahead of calendar time</string>
+    <string name="pacing_status_moderate_condition" formatted="false">Projected short by up to 15% of the budget (any shortfall in days 1–5)</string>
     <string name="pacing_status_moderate_desc" formatted="false">Occurs when spending is 10%–35% faster than calendar days. Aim for the recommended safe daily spend to rebalance.</string>
     <string name="pacing_status_high">High Spending Velocity</string>
-    <string name="pacing_status_high_condition">Velocity &gt; 1.35x • Outlays over 35% faster than safe pace</string>
+    <string name="pacing_status_high_condition" formatted="false">Projected short by more than 15% of the budget</string>
     <string name="pacing_status_high_desc">Occurs when spending accelerates significantly ahead of schedule. Postpone discretionary buys to prevent month-end shortage.</string>
     <string name="pacing_status_deficit">Deficit Critical Alert</string>
-    <string name="pacing_status_deficit_condition">Budget Consumed ≥ 100% • Outlays exceed available funds</string>
+    <string name="pacing_status_deficit_condition">Budget used up, or nothing left in Cash + Bank</string>
     <string name="pacing_status_deficit_desc">Occurs when total expenses equal or exceed the baseline budget. All further spending must be restricted strictly to critical survival essentials.</string>
     <string name="pacing_status_active_now">Active Status Now</string>
 
-    <string name="onboarding_title_4">Deep Comparisons &amp; Analytics</string>
-    <string name="onboarding_desc_4">Compare spending month-over-month, drill down into subcategory drivers, and filter multi-year history by specific month.</string>
-    <string name="onboarding_title_5">Intelligent Pacing &amp; Safe Spend</string>
-    <string name="onboarding_desc_5">Know your safe daily spend allowance at all times, with early-cycle damping and proactive pacing status alerts.</string>
+    <string name="onboarding_title_4">History and statistics</string>
+    <string name="onboarding_desc_4">Compare months and find what drives your spending.</string>
+    <string name="onboarding_title_5">Salary Plan and budgets</string>
+    <string name="onboarding_desc_5">Know what each salary must cover, and what is really free to spend.</string>
 
     <!-- Expanded Onboarding & App Guide -->
     <string name="onboarding_step_format">Step %1$d of %2$d</string>
@@ -499,68 +521,73 @@
     <string name="onboarding_pro_tip_label">Pro-Tip</string>
 
     <!-- Page 1: Accounts & Vault -->
-    <string name="onboarding_tag_1">Accounts &amp; Vaults</string>
-    <string name="onboarding_h1_1">Pocket Cash Wallet: Keep cash-in-hand separated from bank balances</string>
-    <string name="onboarding_h1_2">Deposit Vault: Lock long-term savings; withdrawals never shrink your monthly budget</string>
-    <string name="onboarding_h1_3">Instant Transfers: Move money between accounts with zero friction</string>
-    <string name="onboarding_tip_1">Lock surplus funds into the Vault to protect them from everyday impulsive spending.</string>
+    <string name="onboarding_tag_1">Accounts</string>
+    <string name="onboarding_h1_1">Cash and Bank: balances update with every entry</string>
+    <string name="onboarding_h1_2">Wallet: money set aside for later, outside your monthly spending</string>
+    <string name="onboarding_h1_3">Savings vault and transfers: keep savings apart and move money between accounts</string>
+    <string name="onboarding_tip_1">Set your opening Cash and Bank balances in Settings, Account balances, so every total starts right.</string>
 
     <!-- Page 2: Financial Insights -->
-    <string name="onboarding_tag_2">AI Intelligence</string>
-    <string name="onboarding_h2_1">Safe Daily Spend: Live daily allowance tailored to days left in your cycle</string>
-    <string name="onboarding_h2_2">5-Status Rhythm Engine: Proactive warnings from Super Saver to Deficit Critical</string>
-    <string name="onboarding_h2_3">Early-Cycle Damping: Upfront lump sums (rent, fees) won\'t trigger false alarms</string>
-    <string name="onboarding_tip_2">Tap the info button on the Financial Insights card to view all 5 pacing status trigger formulas.</string>
+    <string name="onboarding_tag_2">Insights</string>
+    <string name="onboarding_h2_1">Safe daily spend: what you can spend each day until your next salary</string>
+    <string name="onboarding_h2_2">Pace status: five levels, from saving well to a deficit, warned early</string>
+    <string name="onboarding_h2_3">Large payments early in the month, like rent, do not raise false alarms</string>
+    <string name="onboarding_tip_2">Tap the info button on the insights card to see how each status is worked out.</string>
 
     <!-- Page 3: Comparisons & Analytics -->
-    <string name="onboarding_tag_3">Deep Analytics</string>
-    <string name="onboarding_h3_1">Waterfall Hierarchy: Expand any category to view all subcategories and visual bars</string>
-    <string name="onboarding_h3_2">Annual History Month Filter: Scope year-long history to any specific month instantly</string>
-    <string name="onboarding_h3_3" formatted="false">Spike Merchant Diagnosis: Auto-flags categories surging >30% with top driver purchases</string>
-    <string name="onboarding_tip_3">Tap any subcategory in the comparison view to drill down into itemized receipts and zoomable photos.</string>
+    <string name="onboarding_tag_3">Analysis</string>
+    <string name="onboarding_h3_1">Every category opens into its subcategories</string>
+    <string name="onboarding_h3_2">Month against month: see what rose and why</string>
+    <string name="onboarding_h3_3">Search and filter your history, and export it to Excel, PDF or CSV</string>
+    <string name="onboarding_tip_3">Tap a subcategory in a comparison to see the purchases behind it.</string>
 
     <!-- Page 4: Split Receipts & Debts -->
-    <string name="onboarding_title_6">Split Receipts &amp; Loans</string>
-    <string name="onboarding_desc_6">Split single purchases across multiple categories and track who owes you money effortlessly.</string>
-    <string name="onboarding_tag_4">Splits &amp; Lending</string>
-    <string name="onboarding_h4_1">Multi-Item Split Receipts: One charge divided across groceries, home, and personal</string>
-    <string name="onboarding_h4_2">Debtor Attribution: Lent amounts are credited to contacts without polluting expenses</string>
-    <string name="onboarding_h4_3">Islamic Murabaha Financing: Calculate bank profit rates, principal schedules, and loan dues</string>
-    <string name="onboarding_tip_4">Turn on \'Split Transaction\' on the Add screen to divide any single payment across multiple categories.</string>
+    <string name="onboarding_title_6">Record in seconds</string>
+    <string name="onboarding_desc_6">Add an expense or income with its category, and attach the receipt if you like.</string>
+    <string name="onboarding_tag_4">Recording</string>
+    <string name="onboarding_h4_1">Categories and subcategories: see exactly where your money goes</string>
+    <string name="onboarding_h4_2">Split one payment across several categories</string>
+    <string name="onboarding_h4_3">Bank SMS: paste a bank message to fill in the details</string>
+    <string name="onboarding_tip_4">Use the + button on the main screens, or the Quick-Add widget on your home screen.</string>
 
     <!-- Page 5: Bank SMS & Auto Deductions -->
-    <string name="onboarding_title_7">Bank SMS &amp; Recurring Bills</string>
-    <string name="onboarding_desc_7">Capture bank transactions straight from SMS and let recurring expenses auto-deduct on their due dates.</string>
-    <string name="onboarding_tag_5">Automation</string>
-    <string name="onboarding_h5_1">Jordan &amp; GCC SMS Parser: One-tap import from Arab Bank, Etihad, JKB, Al Rajhi, and more</string>
-    <string name="onboarding_h5_2">Background Auto-Deduct: WorkManager logs rent and subscriptions automatically when due</string>
-    <string name="onboarding_h5_3">Sticky Foreground Alerts: Pin critical alerts so they can never be accidentally swiped away</string>
-    <string name="onboarding_tip_5">Paste any SMS message directly into the Add Transaction screen for instant auto-fill.</string>
+    <string name="onboarding_title_7">Loans, debts and recurring</string>
+    <string name="onboarding_desc_7">Monthly commitments are tracked for you, so nothing is missed.</string>
+    <string name="onboarding_tag_5">Commitments</string>
+    <string name="onboarding_h5_1">Loans: each month\'s payment, taken from income when the bank deducts it</string>
+    <string name="onboarding_h5_2">Debts: money you lent or owe, kept out of your expenses</string>
+    <string name="onboarding_h5_3">Recurring: a reminder when a bill is due; added for you only if you turn that on</string>
+    <string name="onboarding_tip_5">Pay a loan from its reminder, and it shows as paid in your Salary Plan too.</string>
 
     <!-- Page 6: Travel Mode & Multi-Currency -->
-    <string name="onboarding_title_8">Travel Mode &amp; Multi-Currency</string>
-    <string name="onboarding_desc_8">Travel confidently with offline currency conversions and dedicated vacation trip budgets.</string>
-    <string name="onboarding_tag_6">Travel &amp; FX</string>
-    <string name="onboarding_h6_1">6 Native Currencies: Seamless offline conversions between JOD, USD, SAR, AED, EUR, and GBP</string>
-    <string name="onboarding_h6_2">Dedicated Trip Budgets: Isolate vacation spending so holidays never skew regular finances</string>
-    <string name="onboarding_h6_3">Currency Exchange Ledger: Track real conversions between bank accounts and foreign cash</string>
-    <string name="onboarding_tip_6">Create a trip before traveling to automatically attribute all vacation spending to its dedicated budget.</string>
+    <string name="onboarding_title_8">Travel and tools</string>
+    <string name="onboarding_desc_8">Keep trips, currencies and prices apart from everyday spending.</string>
+    <string name="onboarding_tag_6">Tools</string>
+    <string name="onboarding_h6_1">Trips: a budget per trip, so holidays do not skew your months</string>
+    <string name="onboarding_h6_2">Currency exchange and price memory: track rates and what things cost</string>
+    <string name="onboarding_h6_3">Emergency runway: how many months your savings would last</string>
+    <string name="onboarding_tip_6">Create the trip before you travel, so its spending is kept with the trip.</string>
 
     <!-- Page 7: Islamic Finance & Sadaqah Jar -->
-    <string name="onboarding_title_9">Zakah &amp; Virtual Sadaqah Jar</string>
-    <string name="onboarding_desc_9">Cultivate mindful giving with automated spare change round-ups and accurate Zakah calculations.</string>
-    <string name="onboarding_tag_7">Ethical Finance</string>
-    <string name="onboarding_h7_1">Virtual Sadaqah Jar: Rounds up transactions to nearest unit with Friday reminders</string>
-    <string name="onboarding_h7_2">Zakah Lunar Hawl Calculator: Calculates eligible wealth across liquid funds and gold grams</string>
-    <string name="onboarding_h7_3">Dynamic Nisab Thresholds: Real-time evaluation against silver and gold market standards</string>
-    <string name="onboarding_tip_7">Accumulated Sadaqah can be emptied anytime as a logged charity expense to your preferred cause.</string>
+    <string name="onboarding_title_9">Islamic finance</string>
+    <string name="onboarding_desc_9">Give and plan in line with your faith.</string>
+    <string name="onboarding_tag_7">Islamic</string>
+    <string name="onboarding_h7_1">Zakah: work out what is due on your money and gold</string>
+    <string name="onboarding_h7_2">Sadaqah jar: collect small amounts and give them when you choose</string>
+    <string name="onboarding_h7_3">Prayer times and Qibla, and a Murabaha calculator</string>
+    <string name="onboarding_tip_7">Emptying the Sadaqah jar records it as a charity expense.</string>
 
     <!-- Page 8: Widgets & Privacy -->
-    <string name="onboarding_tag_8">Widgets &amp; Privacy</string>
-    <string name="onboarding_h8_1">Payday Pacing Widget (4×2): Live balance, payday countdown, and safe daily spend on home screen</string>
-    <string name="onboarding_h8_2">Quick-Add Widget (2×1): Today\'s total expense and instant one-tap entry into logging</string>
-    <string name="onboarding_h8_3" formatted="false">100% Offline &amp; Biometrics: No cloud servers, no account needed; protected by fingerprint lock</string>
-    <string name="onboarding_tip_8">Add both Glance widgets to your home screen for effortless financial awareness without opening the app.</string>
+    <string name="onboarding_tag_8">Privacy</string>
+    <string name="onboarding_h8_1">App lock with your fingerprint</string>
+    <string name="onboarding_h8_2">Backups and exports that you keep yourself</string>
+    <string name="onboarding_h8_3">Home screen widgets: your pace for the month, and quick add</string>
+    <string name="onboarding_tip_8">Export a backup before changing phones or reinstalling the app. Receipt photos are not in the backup.</string>
+    <string name="onboarding_tag_9">Planning</string>
+    <string name="onboarding_h9_1">Your usual month: suggested from your last months, ready on every salary</string>
+    <string name="onboarding_h9_2">Plan against actual: green is left, red is over, for every category</string>
+    <string name="onboarding_h9_3">Budgets: a spending limit per category, with an alert near the limit</string>
+    <string name="onboarding_tip_9">Tap any amount in the plan to set your own. × leaves a cost out of this salary only.</string>
 
     <!-- Full App Backup & Migration -->
     <string name="full_backup_title">Complete App Backup (Transfer to Another Device)</string>
@@ -571,10 +598,10 @@
     <string name="full_backup_import_confirm_desc">This will replace current app data and preferences with the contents of the backup file. Proceed?</string>
     <string name="full_backup_success">Backup restored: %1$d transactions, %2$d categories, %3$d loans, and all preferences restored.</string>
     <string name="full_backup_error">Backup restoration failed: %1$s</string>
+    <string name="full_backup_settings_failed">Records restored: %1$d transactions, %2$d categories, %3$d loans. Settings, including opening balances, were not restored. Restore the same file again to retry.</string>
     <string name="full_backup_fixed_records">%1$d broken records from the old data were skipped or repaired (details in Logcat, tag FullBackup).</string>
     <!-- Great Wallet (Deposit Vault) & Expense Exclusions -->
     <string name="deposit_vault_title">Great Wallet (Deposit Vault)</string>
-    <string name="deposit_vault_subtitle">Master reserve &amp; capital assets guarded outside daily circulation</string>
     <string name="deposit_vault_balance">Vault Balance</string>
     <string name="deposit_vault_total_deposited">Total Deposited</string>
     <string name="deposit_vault_total_spent">Capital Purchases</string>
@@ -618,8 +645,8 @@
     <string name="sticky_daily_desc">Keep the 9 PM check-in pinned until daily expenses are logged.</string>
     <string name="sticky_budget_title">Sticky Budget Warning Alerts</string>
     <string name="sticky_budget_desc">Keep category budget limit warnings persistent in status bar.</string>
-    <string name="sticky_loan_title">Sticky Loan &amp; Debt Reminders</string>
-    <string name="sticky_loan_desc">Keep loan and debt due notices pinned until reviewed.</string>
+    <string name="sticky_loan_title">Sticky Loan Reminders</string>
+    <string name="sticky_loan_desc">Keep loan due notices pinned until reviewed.</string>
     <string name="sticky_salary_title">Sticky Salary &amp; Recurring Notices</string>
     <string name="sticky_salary_desc">Keep salary arrival and recurring payment notices pinned.</string>
 
@@ -670,5 +697,343 @@
     <string name="calc_runway_exclude_wallet_deposit_desc">Base 90-day essential monthly burn rate only on Cash &amp; Bank operational expenses (off by default).</string>
     <string name="calc_zakah_include_vault_title">Include Vault Balance in Zakah Auto-Sync</string>
     <string name="calc_zakah_include_vault_desc">Include Deposit / Vault savings when auto-syncing liquid balances in the Zakah Calculator (on by default).</string>
-</resources>
+    <string name="recurring_auto_add_title">Add transaction automatically</string>
+    <string name="recurring_auto_add_on_desc">On: the transaction is recorded for you when due.</string>
+    <string name="recurring_auto_add_off_desc">Off: you only get a reminder. Tap it to review and save.</string>
+    <string name="recurring_mode_auto">Auto-add</string>
+    <string name="recurring_mode_remind">Remind only</string>
+    <string name="notif_recurring_payment_due_title">Payment due</string>
+    <string name="notif_recurring_income_due_title">Income due</string>
+    <string name="notif_recurring_due_desc">%1$s: %2$s. Tap to record it.</string>
+    <string name="notif_recurring_auto_added_title">Recurring transaction added</string>
+    <string name="notif_recurring_blocked_title">Not added: balance too low</string>
+    <string name="notif_recurring_blocked_desc">%1$s: %2$s. Tap to review and record it.</string>
 
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_language_region">Language and region</string>
+    <string name="theme_mode_label">Mode</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="currency_auto_detect">Auto-detect via GPS</string>
+    <string name="currency_detected">Detected: %1$s (%2$s)</string>
+    <string name="currency_location_unavailable">Location unavailable. Please select manually.</string>
+    <string name="settings_accounts_balances">Accounts and balances</string>
+    <string name="correct_balance">Correct balance</string>
+    <string name="correct_balance_title">Correct %1$s balance</string>
+    <string name="correct_balance_explanation">Enter the amount this account really holds. This adjusts the opening balance and adds no transaction.</string>
+    <string name="correct_balance_old">Current balance</string>
+    <string name="correct_balance_new">New balance</string>
+    <string name="correct_balance_difference">Difference</string>
+    <string name="correct_balance_confirm">Confirm</string>
+    <string name="correct_balance_invalid">Enter a valid amount. Use \'.\' as the decimal separator, with no commas or minus sign.</string>
+    <string name="correct_balance_too_many_decimals">Use at most %1$d decimal places.</string>
+    <string name="correct_balance_unchanged">This is already the current balance.</string>
+    <string name="correct_balance_unavailable">The current balance is not available, so it cannot be corrected now.</string>
+    <string name="balance_not_available">Not available</string>
+    <string name="settings_month_calculations">Month and calculations</string>
+    <string name="month_mode_label">Month type</string>
+    <string name="month_mode_scope_note">This affects the whole app: every page that shows monthly totals uses it.</string>
+
+    <string name="settings_group_general">General</string>
+    <string name="settings_group_money">Money</string>
+    <string name="settings_group_alerts">Alerts</string>
+    <string name="settings_group_data_security">Data and security</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_backup_restore">Backup and restore</string>
+    <string name="settings_import_export">Import and export</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_summary_two_parts">%1$s · %2$s</string>
+    <string name="settings_save_failed">Could not save the setting. Try again.</string>
+    <string name="app_lock_summary">Ask for a fingerprint or the device PIN to open the app</string>
+    <string name="app_lock_unavailable">App lock needs a fingerprint or a screen lock (PIN, pattern or password). Set one up in the phone\'s settings, then try again.</string>
+    <string name="database_viewer_shown">Database viewer shown at the bottom of Settings</string>
+    <string name="database_viewer_hidden">Database viewer hidden</string>
+    <string name="backup_last_created">Last backup created: %1$s</string>
+    <string name="backup_none_yet">No backup yet</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_photos_warning">Receipt photos are not included in the backup. Keep them separately if you need them.</string>
+    <string name="backup_in_progress">Creating the backup…</string>
+    <string name="restore_in_progress">Restoring the backup. Keep the app open until it finishes.</string>
+    <string name="restore_finished_title">Restore finished</string>
+    <string name="restore_failed_title">Restore failed</string>
+    <string name="full_backup_restored_records_only">Backup restored: %1$d transactions, %2$d categories, %3$d loans. The file held no settings, so your settings were not changed.</string>
+    <string name="full_backup_success_except_app_lock">Backup restored: %1$d transactions, %2$d categories, %3$d loans, and all preferences except App lock.</string>
+    <string name="app_lock_restore_skipped">App lock was not turned on because this phone has no fingerprint or screen lock. Set one up, then turn on App lock in Settings.</string>
+    <string name="app_lock_restore_turned_off">App lock is now off, as it was in the backup. You can turn it on again in Settings.</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="export_share">Share file</string>
+    <string name="export_share_chooser_title">Share %1$s</string>
+    <string name="export_share_failed">No app found to share this file.</string>
+    <string name="export_report_title">Report export</string>
+    <string name="import_section_title">CSV import</string>
+    <string name="import_failed">Import failed</string>
+    <string name="import_format_show">Show format details</string>
+    <string name="import_format_hide">Hide format details</string>
+
+    <string name="permission_camera_title">Camera Access Needed</string>
+    <string name="permission_camera_desc">Camera permission allows you to take photos of paper receipts and attach them directly to your transactions for effortless tracking.</string>
+    <string name="permission_camera_denied_desc">Camera permission was previously denied. Please open Settings and enable Camera permission to capture receipts.</string>
+    <string name="permission_location_title">Location Access Needed</string>
+    <string name="permission_location_desc">Location permission is used offline to detect your city for accurate prayer times, Qiblah compass, and default currency.</string>
+    <string name="permission_location_denied_desc">Location permission was previously denied. Please open Settings and enable Location permission to auto-detect your city, currency, and Qiblah direction.</string>
+    <string name="permission_notifications_title">Notifications Needed</string>
+    <string name="permission_notifications_desc">Allow notifications to receive timely alerts for loan payments, salary cycle renewals, and spending budget warnings.</string>
+    <string name="permission_notifications_denied_desc">Notification permission is currently blocked. Please open Settings to enable alerts for upcoming loan dues, budget thresholds, and daily reminders.</string>
+    <string name="permission_not_now">Not Now</string>
+    <string name="permission_continue">Continue</string>
+    <string name="permission_open_settings">Open Settings</string>
+
+    <!-- Due recurring items -->
+    <string name="recurring_due_sheet_title">Due recurring items</string>
+    <string name="recurring_due_sheet_desc">Add opens a filled form, and nothing is recorded until you save it. Skip moves an item to its next date without adding a transaction.</string>
+    <string name="recurring_due_date">Due %1$s</string>
+    <string name="recurring_due_blocked">Not added automatically: the account balance cannot cover it.</string>
+    <string name="recurring_due_add">Add</string>
+    <string name="recurring_due_skip">Skip this time</string>
+    <string name="recurring_due_later">Later</string>
+    <string name="recurring_due_skip_confirm_title">Skip this time?</string>
+    <string name="recurring_due_skip_confirm_message">%1$s (%2$s, due %3$s) moves to its next date. No transaction is added.</string>
+    <string name="recurring_due_load_failed">Could not load your due items. They are still due.</string>
+    <string name="recurring_due_add_failed">Could not open this item. It is still due.</string>
+    <string name="recurring_due_skip_failed">Could not skip this item. It is still due.</string>
+    <string name="recurring_due_item_changed">This item changed after the list was shown, so nothing was done.</string>
+    <string name="recurring_form_already_handled">This due date was already recorded or skipped, so nothing new was saved. Check History before adding it yourself.</string>
+    <string name="recurring_form_save_failed">Could not save. Nothing was recorded, so you can try again.</string>
+    <string name="recurring_due_banner_action">Review</string>
+    <plurals name="recurring_due_banner">
+        <item quantity="one">%1$d recurring item needs your attention</item>
+        <item quantity="other">%1$d recurring items need your attention</item>
+    </plurals>
+
+    <!-- Smart insights card -->
+    <string name="pacing_badge_super_saver">Super saver</string>
+    <string name="pacing_badge_on_track">On track</string>
+    <string name="pacing_badge_elevated">Slightly fast</string>
+    <string name="pacing_badge_high">Spending fast</string>
+    <string name="pacing_badge_deficit">Money ran out</string>
+    <string name="pacing_cycle_day">%1$s • Day %2$d of %3$d</string>
+    <string name="pacing_day_of">Day %1$d of %2$d</string>
+    <string name="pacing_budget_used">Budget used: %1$d%%</string>
+    <string name="pacing_time_passed">Time passed: %1$d%%</string>
+    <string name="pacing_projected_surplus">Projected surplus</string>
+    <string name="pacing_projected_deficit">Projected shortfall</string>
+    <string name="pacing_at_current_pace">At your current pace</string>
+    <plurals name="pacing_days_left_incl_today">
+        <item quantity="one">For today only</item>
+        <item quantity="other">For the %1$d days left, today included</item>
+    </plurals>
+    <string name="pacing_advice_deficit">You have no money left for this period. Keep to essentials until your next salary.</string>
+    <string name="pacing_advice_capped">Cash + Bank holds %1$s less than your budget says is left, because last month ended short. Keep to %2$s a day.</string>
+    <string name="pacing_advice_early">Big payments at the start of a period are normal. From now on, aim for %1$s a day.</string>
+    <string name="pacing_advice_high">At this pace you will run short by %1$s. Keep to %2$s a day to finish on budget.</string>
+    <string name="pacing_advice_moderate">You are a little ahead of plan and could be short by %1$s. Keep near %2$s a day to recover.</string>
+    <string name="pacing_advice_optimal">You are on track to finish the period with %1$s left.</string>
+    <string name="pacing_advice_super_saver">Great pace: you are set to finish with %1$s left to save.</string>
+    <string name="pacing_info_cycle_value">Day %1$d of %2$d (%3$d%% passed)</string>
+    <string name="pacing_info_velocity_value">Pace %1$s× • %2$d%% of the budget used</string>
+    <string name="pacing_info_early_active">Active now: start-of-period payments are smoothed</string>
+    <string name="pacing_info_early_inactive">The start-of-period window has passed</string>
+    <string name="pacing_info_safe_value">%1$s a day</string>
+    <string name="pacing_info_surplus_value">Surplus: +%1$s</string>
+    <string name="pacing_info_deficit_value">Shortfall: −%1$s</string>
+
+    <!-- Built-in category names (the database keeps the English name) -->
+    <string name="cat_car_transportation">Car &amp; Transportation</string>
+    <string name="cat_groceries_shopping">Groceries &amp; Shopping</string>
+    <string name="cat_restaurants_cafes">Restaurants &amp; Cafés</string>
+    <string name="cat_subscriptions_ai_work">Subscriptions &amp; AI / Work</string>
+    <string name="cat_travel_entertainment">Travel &amp; Entertainment</string>
+    <string name="cat_personal_care_home">Personal Care &amp; Home</string>
+    <string name="cat_bills_utilities">Bills &amp; Utilities</string>
+    <string name="cat_healthcare">Healthcare</string>
+    <string name="cat_education_learning">Education &amp; Learning</string>
+    <string name="cat_family_kids">Family &amp; Kids</string>
+    <string name="cat_charity_giving">Charity &amp; Giving</string>
+    <string name="cat_loan">Loan</string>
+    <string name="cat_debt">Debt</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_salary">Salary</string>
+    <string name="cat_freelance_work">Freelance &amp; Work</string>
+    <string name="cat_business">Business</string>
+    <string name="cat_investment">Investment</string>
+    <string name="cat_gift">Gift</string>
+    <string name="cat_uncategorized">Uncategorized</string>
+    <string name="cat_select">Select category</string>
+
+    <!-- Built-in subcategory names -->
+    <string name="sub_groceries">Groceries</string>
+    <string name="sub_shopping">Shopping</string>
+    <string name="sub_chicken_meat">Chicken &amp; Meat</string>
+    <string name="sub_snacks_sweets">Snacks &amp; Sweets</string>
+    <string name="sub_education">Education</string>
+    <string name="sub_learning">Learning</string>
+    <string name="sub_courses">Courses</string>
+    <string name="sub_books">Books</string>
+    <string name="sub_transportation">Transportation</string>
+    <string name="sub_fuel">Fuel</string>
+    <string name="sub_car">Car</string>
+    <string name="sub_maintenance">Maintenance</string>
+    <string name="sub_restaurants">Restaurants</string>
+    <string name="sub_cafes">Cafés</string>
+    <string name="sub_fast_food">Fast Food</string>
+    <string name="sub_subscriptions">Subscriptions</string>
+    <string name="sub_ai">AI</string>
+    <string name="sub_work">Work</string>
+    <string name="sub_travel">Travel</string>
+    <string name="sub_entertainment">Entertainment</string>
+    <string name="sub_movies">Movies</string>
+    <string name="sub_personal_care">Personal care</string>
+    <string name="sub_cleaning_supplies">Cleaning supplies</string>
+    <string name="sub_home_maintenance">Home maintenance</string>
+    <string name="sub_family">Family</string>
+    <string name="sub_kids">Kids</string>
+    <string name="sub_charity">Charity</string>
+    <string name="sub_giving">Giving</string>
+    <string name="sub_freelance">Freelance</string>
+    <string name="sub_consulting">Consulting</string>
+    <string name="sub_barber_salon">Barber &amp; Salon</string>
+    <string name="sub_skincare_cosmetics">Skincare &amp; Cosmetics</string>
+    <string name="sub_toiletries">Toiletries</string>
+    <string name="sub_perfume">Perfume</string>
+    <string name="sub_kitchenware">Kitchenware</string>
+    <string name="sub_tools_hardware">Tools &amp; Hardware</string>
+    <string name="sub_furniture_decor">Furniture &amp; Décor</string>
+    <string name="sub_appliances_electronics">Appliances &amp; Electronics</string>
+    <string name="sub_laundry">Laundry</string>
+    <string name="sub_garden_plants">Garden &amp; Plants</string>
+    <string name="sub_item">Item</string>
+    <string name="wallet_summary_title">Wallet this year (%1$s)</string>
+    <string name="wallet_summary_subtitle">What stayed in the wallet at the end of each salary month</string>
+    <string name="wallet_summary_open">Open</string>
+    <string name="wallet_summary_closed">Closed</string>
+    <string name="history_all_subcategories">All subcategories</string>
+    <string name="history_subcategory">Subcategory</string>
+    <string name="stats_spike_driver">Mostly from %1$s (up %2$d%%)</string>
+    <string name="stats_spike_top">Up %1$d%%. Biggest: \"%2$s\" (%3$s)</string>
+    <plurals name="stats_spike_purchases">
+        <item quantity="one">Up %1$d%% over %2$d purchase</item>
+        <item quantity="other">Up %1$d%% over %2$d purchases</item>
+    </plurals>
+    <string name="cats_budget_edit_title">Edit budget: %1$s</string>
+    <string name="cats_budget_set_title">Set monthly budget: %1$s</string>
+    <string name="cats_budget_desc">Set a monthly spending limit for %1$s. The app tracks your progress and warns you as you get close.</string>
+    <string name="cats_budget_limit">Monthly budget limit</string>
+    <string name="cats_budget_spent">Spent this month:</string>
+    <string name="cats_budget_save">Save budget</string>
+    <string name="cats_remove">Remove</string>
+    <string name="cats_edit_title">Edit category</string>
+    <string name="cats_new_title">New category</string>
+    <string name="cats_name_label">Category name</string>
+    <string name="cats_translated_label">Name in the other language (optional)</string>
+    <string name="cats_translated_hint">Shown when the app is in the other language</string>
+    <string name="subcategory_translate_title">Translate %1$s</string>
+    <string name="subcategory_translation_failed">Could not save the translation.</string>
+    <string name="cats_pick_color">Pick a color</string>
+    <string name="cats_pick_icon">Pick an icon</string>
+    <string name="cats_update">Update</string>
+    <string name="cats_create">Create</string>
+    <string name="cats_add">Add category</string>
+    <string name="cats_tab_categories">Categories</string>
+    <string name="cats_tab_budgets">Monthly budgets</string>
+    <string name="cats_total_budget">Total monthly budget</string>
+    <string name="cats_all_limits">All expense categories and limits</string>
+    <string name="add_subcategory_label">Subcategory or note</string>
+    <string name="add_subcategory_placeholder">For example Fuel, Groceries, Cafés</string>
+    <string name="add_subcategory_clear">Clear subcategory</string>
+    <string name="add_subcategory_save_as">Save \"%1$s\" as a subcategory for next time</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_title">Mizani</string>
+    <plurals name="widget_days_to_payday">
+        <item quantity="one">%1$d day to payday</item>
+        <item quantity="other">%1$d days to payday</item>
+    </plurals>
+    <string name="widget_liquid_available">Cash + Bank</string>
+    <string name="widget_safe_daily">Safe daily</string>
+    <string name="widget_per_day">%1$s/day</string>
+    <string name="widget_today_spend">Today: %1$s</string>
+    <string name="widget_add_expense">+ Expense</string>
+    <string name="widget_spent_today">Spent today</string>
+    <string name="widget_add">+ Add</string>
+    <string name="stats_base_period">Base period</string>
+    <string name="stats_compare_to">Compare to</string>
+    <string name="stats_this_period">This period</string>
+    <string name="stats_period_current">%1$s (current)</string>
+    <string name="stats_mode_same_days">Same days</string>
+    <string name="stats_mode_full_period">Full period</string>
+    <string name="stats_vs_amount">vs %1$s</string>
+
+    <!-- In-app alerts, built from stored data when shown (see AlertContent) -->
+    <plurals name="inbox_active_alerts">
+        <item quantity="one">%d active alert</item>
+        <item quantity="other">%d active alerts</item>
+    </plurals>
+    <string name="inbox_alert_budget_exceeded_title">Budget exceeded</string>
+    <string name="inbox_alert_budget_exceeded_message">The budget for %1$s is exceeded (%2$s / %3$s).</string>
+    <string name="inbox_alert_budget_warning_title">Budget warning</string>
+    <string name="inbox_alert_budget_warning_message">You are close to the budget limit for %1$s (%2$s / %3$s).</string>
+    <string name="inbox_alert_loan_due_title">Loan payment due</string>
+    <string name="inbox_alert_loan_due_message">You have a loan payment: %1$s (%2$s). Tap to review and pay.</string>
+    <string name="inbox_alert_debt_owed_to_me_title">Debt owed to you</string>
+    <string name="inbox_alert_debt_owed_to_me_message">%1$s owes you %2$s.</string>
+    <string name="inbox_alert_debt_i_owe_title">Debt you owe</string>
+    <string name="inbox_alert_debt_i_owe_message">You owe %1$s %2$s.</string>
+    <string name="inbox_alert_daily_title">No expenses logged today</string>
+    <string name="inbox_alert_daily_message">You haven\'t recorded any expenses today. Keep your budget up to date!</string>
+    <string name="inbox_alert_rollover_title">Roll over open debts</string>
+    <plurals name="inbox_alert_rollover_message">
+        <item quantity="one">A new month has started. You have %d open debt to review and carry forward.</item>
+        <item quantity="other">A new month has started. You have %d open debts to review and carry forward.</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_loan_remaining_desc">%1$s: %2$s remaining of %3$s</string>
+    <string name="notif_prayer_title">Time for %1$s prayer</string>
+    <string name="notif_prayer_desc">It is now %1$s, time to perform %2$s prayer.</string>
+    <string name="notif_prayer_generic_title">Time for prayer</string>
+    <string name="notif_prayer_generic_desc">It is now %1$s, time to pray.</string>
+    <string name="notif_channel_salary">Salary reminders</string>
+    <string name="notif_channel_daily">Daily expense reminder (9 PM)</string>
+    <string name="notif_channel_budget">Budget alerts</string>
+    <string name="notif_channel_loans">Loan payment reminders</string>
+    <string name="notif_channel_prayer">Prayer time reminders</string>
+    <string name="notif_channel_prayer_with_sound">Prayer time reminders (%1$s)</string>
+
+    <!-- Prayer calculation methods (PrayerCalculationMethod) -->
+    <string name="prayer_method_jordan">Jordan (General Iftaa\' Department)</string>
+    <string name="prayer_method_umm_al_qura">Umm al-Qura (Makkah, Saudi Arabia)</string>
+    <string name="prayer_method_egypt">Egyptian General Authority of Survey</string>
+    <string name="prayer_method_turkey">Diyanet (Turkey)</string>
+    <string name="prayer_method_karachi">University of Islamic Sciences (Karachi)</string>
+    <string name="prayer_method_isna">Islamic Society of North America (ISNA)</string>
+    <string name="prayer_method_mwl">Muslim World League (MWL)</string>
+    <string name="prayer_method_dubai">Dubai (UAE Islamic Affairs)</string>
+    <string name="prayer_method_kuwait">Kuwait Ministry of Awqaf</string>
+    <string name="prayer_method_qatar">Qatar Ministry of Awqaf</string>
+    <string name="prayer_method_singapore">MUIS / JAKIM (Southeast Asia: Singapore, Malaysia, Indonesia, Philippines)</string>
+    <string name="prayer_method_tehran">Institute of Geophysics (Tehran)</string>
+    <string name="prayer_method_desc_angles">Fajr: %1$s°, Isha: %2$s°</string>
+    <string name="prayer_method_desc_interval">Fajr: %1$s°, Isha: %2$d min after Maghrib</string>
+    <string name="prayer_method_desc_fajr_only">Fajr: %1$s°</string>
+    <string name="prayer_checklist_title">Daily prayer checklist</string>
+
+    <!-- Default texts the app saves into transactions, shown translated (see StoredTexts) -->
+    <string name="stored_deposit_inflow">Deposit inflow</string>
+    <string name="stored_transfer_to_vault">Transfer to vault</string>
+    <string name="stored_capital_purchase">Capital purchase</string>
+    <string name="stored_vault_to_wallet">Vault to wallet transfer</string>
+    <string name="stored_wallet_to_vault">Wallet to vault transfer</string>
+    <string name="stored_transfer">Transfer</string>
+    <string name="stored_to_wallet">To wallet</string>
+    <string name="stored_from_wallet">From wallet</string>
+    <string name="stored_card_purchase">Card purchase</string>
+    <string name="stored_fully_paid">Fully paid</string>
+    <string name="stored_loan_payment">Loan payment: %1$s</string>
+    <string name="stored_debt_repayment">Debt repayment: %1$s</string>
+    <string name="stored_repayment">Repayment: %1$s</string>
+    <string name="stored_settled_debt">Settled debt #%1$s</string>
+    <string name="stored_murabaha">Murabaha: %1$s</string>
+    <string name="stored_partial">Partial: %1$s</string>
+    <string name="stats_summary_title">%1$s summary</string>
+</resources>

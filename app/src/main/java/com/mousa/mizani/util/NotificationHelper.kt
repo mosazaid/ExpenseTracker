@@ -8,8 +8,10 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import com.mousa.mizani.MainActivity
 import com.mousa.mizani.R
+import com.mousa.mizani.core.launch.recurringLaunchExtras
 import com.mousa.mizani.data.database.entities.RecurringTransaction
 import com.mousa.mizani.core.format.CurrencyUtils
 import com.mousa.mizani.data.preferences.UserPreferences
@@ -112,13 +114,21 @@ class NotificationHelper @Inject constructor(
         }
     }
 
-    fun showSalaryReminderNotification(recurring: RecurringTransaction) {
+    fun showRecurringBlockedNotification(recurring: RecurringTransaction) {
+        showSalaryReminderNotification(recurring, insufficientBalance = true)
+    }
+
+    fun showSalaryReminderNotification(recurring: RecurringTransaction, insufficientBalance: Boolean = false) {
         if (!hasPermission()) return
         createChannels()
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("recurringId", recurring.id)
+            // Extras do not tell PendingIntents apart; this does. Each item and period gets its
+            // own, which no other notification can overwrite.
+            data = "mizani://recurring/${recurring.id}/${recurring.nextDueDate.time}".toUri()
+            recurringLaunchExtras(recurring.id, recurring.nextDueDate.time)
+                .forEach { (key, value) -> putExtra(key, value) }
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -130,8 +140,24 @@ class NotificationHelper @Inject constructor(
         val sticky = isStickySalary()
         val builder = NotificationCompat.Builder(context, CHANNEL_SALARY)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Salary reminder")
-            .setContentText("Record ${CurrencyUtils.formatCurrency(recurring.amount)} salary")
+            .setContentTitle(
+                context.getString(
+                    if (insufficientBalance) {
+                        R.string.notif_recurring_blocked_title
+                    } else if (recurring.type == com.mousa.mizani.data.database.entities.TransactionType.INCOME) {
+                        R.string.notif_recurring_income_due_title
+                    } else {
+                        R.string.notif_recurring_payment_due_title
+                    }
+                )
+            )
+            .setContentText(
+                context.getString(
+                    if (insufficientBalance) R.string.notif_recurring_blocked_desc else R.string.notif_recurring_due_desc,
+                    recurring.description,
+                    CurrencyUtils.formatCurrency(recurring.amount)
+                )
+            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setOngoing(sticky)
@@ -159,7 +185,7 @@ class NotificationHelper @Inject constructor(
         val sticky = isStickySalary()
         val builder = NotificationCompat.Builder(context, CHANNEL_SALARY)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Recurring Expense Auto-Deducted")
+            .setContentTitle(context.getString(R.string.notif_recurring_auto_added_title))
             .setContentText("$description: ${CurrencyUtils.formatCurrency(amount)}")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
@@ -201,7 +227,34 @@ class NotificationHelper @Inject constructor(
         NotificationManagerCompat.from(context).notify(NOTIFICATION_DAILY_ID, builder.build())
     }
 
-    fun showBudgetNotification(categoryName: String, spent: Double, limit: Double, isExceeded: Boolean) {
+    fun showHawlReminderNotification(stage: com.mousa.mizani.domain.islamic.HawlStage, daysLeft: Int) {
+        if (!hasPermission()) return
+        createChannels()
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context, NOTIFICATION_HAWL_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val text = when (stage) {
+            com.mousa.mizani.domain.islamic.HawlStage.WEEK_BEFORE ->
+                context.resources.getQuantityString(R.plurals.notif_hawl_week_desc, daysLeft, daysLeft)
+            com.mousa.mizani.domain.islamic.HawlStage.DUE -> context.getString(R.string.notif_hawl_due_desc)
+        }
+        val builder = NotificationCompat.Builder(context, CHANNEL_SALARY)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notif_hawl_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+        appIconBitmap?.let { builder.setLargeIcon(it) }
+        NotificationManagerCompat.from(context).notify(NOTIFICATION_HAWL_ID, builder.build())
+    }
+
+    fun showBudgetNotification(storedCategoryName: String, spent: Double, limit: Double, isExceeded: Boolean) {
+        val categoryName = com.mousa.mizani.presentation.common.CategoryNames.localize(context, storedCategoryName)
         if (!hasPermission()) return
         createChannels()
 
@@ -273,7 +326,12 @@ class NotificationHelper @Inject constructor(
 
         val title = context.getString(R.string.notif_loan_title, loanName)
         val text = if (remainingAmount != null && remainingAmount < amount && remainingAmount > 0.0) {
-            "$loanName: ${CurrencyUtils.formatCurrency(remainingAmount)} remaining of ${CurrencyUtils.formatCurrency(amount)}"
+            context.getString(
+                R.string.notif_loan_remaining_desc,
+                loanName,
+                CurrencyUtils.formatCurrency(remainingAmount),
+                CurrencyUtils.formatCurrency(amount)
+            )
         } else {
             context.getString(
                 R.string.notif_loan_desc,
@@ -348,7 +406,7 @@ class NotificationHelper @Inject constructor(
                 .build()
             val prayerChannel = NotificationChannel(
                 channelId,
-                "Prayer time reminders (${soundOption.titleEn})",
+                context.getString(R.string.notif_channel_prayer_with_sound, soundTitle(soundOption)),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 if (soundUri != null) {
@@ -358,12 +416,17 @@ class NotificationHelper @Inject constructor(
             manager?.createNotificationChannel(prayerChannel)
         }
 
+        val displayPrayer = localizedPrayerName(prayerName)
+        val prayerTitle = displayPrayer?.let { context.getString(R.string.notif_prayer_title, it) }
+            ?: context.getString(R.string.notif_prayer_generic_title)
+        val prayerText = displayPrayer?.let { context.getString(R.string.notif_prayer_desc, prayerTime, it) }
+            ?: context.getString(R.string.notif_prayer_generic_desc, prayerTime)
         val sticky = isStickyPrayer()
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.mosque)
-            .setContentTitle("Time for $prayerName prayer")
-            .setContentText("It is now $prayerTime, time to perform $prayerName prayer.")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("It is now $prayerTime, time to perform $prayerName prayer."))
+            .setContentTitle(prayerTitle)
+            .setContentText(prayerText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(prayerText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setOngoing(sticky)
@@ -380,37 +443,55 @@ class NotificationHelper @Inject constructor(
         NotificationManagerCompat.from(context).notify(notifId, builder.build())
     }
 
+    /** The prayer name in the app language; the alarm passes the English key ("Fajr", ...). */
+    private fun localizedPrayerName(prayerKey: String): String? {
+        val res = when (prayerKey.lowercase(java.util.Locale.US)) {
+            "fajr" -> R.string.prayer_fajr
+            "dhuhr" -> R.string.prayer_dhuhr
+            "asr" -> R.string.prayer_asr
+            "maghrib" -> R.string.prayer_maghrib
+            "isha" -> R.string.prayer_isha
+            else -> return null
+        }
+        return context.getString(res)
+    }
+
+    private fun soundTitle(option: com.mousa.mizani.domain.prayer.AdhanSoundOption): String {
+        val language = context.resources.configuration.locales[0].language
+        return if (language == "ar") option.titleAr else option.titleEn
+    }
+
     private fun createChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
 
             val salaryChannel = NotificationChannel(
                 CHANNEL_SALARY,
-                "Salary reminders",
+                context.getString(R.string.notif_channel_salary),
                 NotificationManager.IMPORTANCE_DEFAULT
             )
 
             val dailyChannel = NotificationChannel(
                 CHANNEL_DAILY,
-                "Daily expense reminder (9 PM)",
+                context.getString(R.string.notif_channel_daily),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
             val budgetChannel = NotificationChannel(
                 CHANNEL_BUDGET,
-                "Budget alerts",
+                context.getString(R.string.notif_channel_budget),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
             val loansChannel = NotificationChannel(
                 CHANNEL_LOANS,
-                "Loan payment reminders",
+                context.getString(R.string.notif_channel_loans),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
             val prayerChannel = NotificationChannel(
                 CHANNEL_PRAYER,
-                "Prayer time reminders",
+                context.getString(R.string.notif_channel_prayer),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
@@ -428,5 +509,6 @@ class NotificationHelper @Inject constructor(
         const val CHANNEL_PRAYER = "prayer_reminders"
 
         const val NOTIFICATION_DAILY_ID = 10001
+        const val NOTIFICATION_HAWL_ID = 10002
     }
 }

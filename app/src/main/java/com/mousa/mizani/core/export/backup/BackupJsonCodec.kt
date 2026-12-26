@@ -15,6 +15,7 @@ import com.mousa.mizani.data.database.entities.SubCategory
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionSplit
 import com.mousa.mizani.data.database.entities.TransactionType
+import com.mousa.mizani.data.database.entities.SalaryPlanReserve
 import com.mousa.mizani.data.database.entities.Trip
 import org.json.JSONArray
 import org.json.JSONObject
@@ -47,6 +48,7 @@ object BackupJsonCodec {
     private const val KEY_EXCHANGES = "currencyExchanges"
     private const val KEY_PRICES = "itemPriceHistory"
     private const val KEY_PENDING_SMS = "pendingSmsTransactions"
+    private const val KEY_SALARY_PLAN = "salaryPlanReserves"
 
     // ---------------------------------------------------------------- encode
 
@@ -73,15 +75,18 @@ object BackupJsonCodec {
         put(KEY_EXCHANGES, snapshot.currencyExchanges.orEmpty().toJsonArray(::encodeExchange))
         put(KEY_PRICES, snapshot.itemPriceHistory.orEmpty().toJsonArray(::encodePrice))
         put(KEY_PENDING_SMS, snapshot.pendingSmsTransactions.orEmpty().toJsonArray(::encodePendingSms))
+        put(KEY_SALARY_PLAN, snapshot.salaryPlanReserves.orEmpty().toJsonArray(::encodeReserve))
     }
 
     private fun encodeCategory(c: Category) = JSONObject().apply {
         put("id", c.id); put("name", c.name); put("icon", c.icon); put("color", c.color)
         put("type", c.type.name); put("isDefault", c.isDefault); put("createdAt", c.createdAt.time)
+        putNullable("translatedName", c.translatedName)
     }
 
     private fun encodeSubCategory(s: SubCategory) = JSONObject().apply {
         put("id", s.id); put("categoryId", s.categoryId); put("name", s.name); put("createdAt", s.createdAt.time)
+        putNullable("translatedName", s.translatedName)
     }
 
     private fun encodeBudget(b: Budget) = JSONObject().apply {
@@ -106,7 +111,8 @@ object BackupJsonCodec {
         put("id", r.id); put("amount", r.amount); put("description", r.description); put("type", r.type.name)
         putNullable("categoryId", r.categoryId); put("accountType", r.accountType.name)
         put("frequency", r.frequency.name); put("nextDueDate", r.nextDueDate.time)
-        put("isActive", r.isActive); put("createdAt", r.createdAt.time)
+        put("isActive", r.isActive); put("createdAt", r.createdAt.time); put("autoAdd", r.autoAdd)
+        putNullable("anchorDay", r.anchorDay)
     }
 
     private fun encodeTransaction(t: Transaction) = JSONObject().apply {
@@ -167,38 +173,57 @@ object BackupJsonCodec {
 
     // ---------------------------------------------------------------- decode
 
-    /** Parses a backup file. Throws [org.json.JSONException] or [IllegalArgumentException] naming the bad row. */
+    /**
+     * Parses a backup file. Throws [org.json.JSONException] or [IllegalArgumentException] naming the bad row.
+     *
+     * Restore deletes the nine format-1 tables before inserting, so a file without a supported
+     * version and all nine lists (every exporter has written them, even when empty) is rejected.
+     */
     fun decode(json: String): DecodedBackup {
         val root = JSONObject(json)
+        val version = root.requireSupportedVersion()
         val snapshot = BackupSnapshot(
-            categories = root.decodeList(KEY_CATEGORIES, ::decodeCategory),
-            subCategories = root.decodeList(KEY_SUB_CATEGORIES, ::decodeSubCategory),
-            budgets = root.decodeList(KEY_BUDGETS, ::decodeBudget),
-            configuredLoans = root.decodeList(KEY_LOANS, ::decodeLoan),
-            monthlyLoanPayments = root.decodeList(KEY_LOAN_PAYMENTS, ::decodePayment),
-            recurringTransactions = root.decodeList(KEY_RECURRING, ::decodeRecurring),
-            transactions = root.decodeList(KEY_TRANSACTIONS, ::decodeTransaction),
-            transactionSplits = root.decodeList(KEY_SPLITS, ::decodeSplit),
-            appAlerts = root.decodeList(KEY_ALERTS, ::decodeAlert),
+            categories = root.decodeCoreList(KEY_CATEGORIES, ::decodeCategory),
+            subCategories = root.decodeCoreList(KEY_SUB_CATEGORIES, ::decodeSubCategory),
+            budgets = root.decodeCoreList(KEY_BUDGETS, ::decodeBudget),
+            configuredLoans = root.decodeCoreList(KEY_LOANS, ::decodeLoan),
+            monthlyLoanPayments = root.decodeCoreList(KEY_LOAN_PAYMENTS, ::decodePayment),
+            recurringTransactions = root.decodeCoreList(KEY_RECURRING, ::decodeRecurring),
+            transactions = root.decodeCoreList(KEY_TRANSACTIONS, ::decodeTransaction),
+            transactionSplits = root.decodeCoreList(KEY_SPLITS, ::decodeSplit),
+            appAlerts = root.decodeCoreList(KEY_ALERTS, ::decodeAlert),
             trips = root.decodeOptionalList(KEY_TRIPS, ::decodeTrip),
             currencyExchanges = root.decodeOptionalList(KEY_EXCHANGES, ::decodeExchange),
             itemPriceHistory = root.decodeOptionalList(KEY_PRICES, ::decodePrice),
-            pendingSmsTransactions = root.decodeOptionalList(KEY_PENDING_SMS, ::decodePendingSms)
+            pendingSmsTransactions = root.decodeOptionalList(KEY_PENDING_SMS, ::decodePendingSms),
+            salaryPlanReserves = root.decodeOptionalList(KEY_SALARY_PLAN, ::decodeReserve)
         )
         val preferences = root.optJSONObject("preferences")?.let { prefs ->
             prefs.keys().asSequence().associateWith { prefs.optString(it, "") }
         }
-        return DecodedBackup(root.optInt("version", 1), snapshot, preferences)
+        return DecodedBackup(version, snapshot, preferences)
     }
 
     private fun decodeCategory(o: JSONObject) = Category(
         id = o.getLong("id"), name = o.getString("name"), icon = o.getString("icon"),
         color = o.getString("color"), type = TransactionType.valueOf(o.getString("type")),
-        isDefault = o.optBoolean("isDefault", false), createdAt = o.dateOrNow("createdAt")
+        isDefault = o.optBoolean("isDefault", false), createdAt = o.dateOrNow("createdAt"),
+        translatedName = o.stringOrNull("translatedName")
     )
 
     private fun decodeSubCategory(o: JSONObject) = SubCategory(
         id = o.getLong("id"), categoryId = o.getLong("categoryId"), name = o.getString("name"),
+        createdAt = o.dateOrNow("createdAt"), translatedName = o.stringOrNull("translatedName")
+    )
+
+    private fun encodeReserve(r: SalaryPlanReserve) = JSONObject().apply {
+        put("id", r.id); put("periodStart", r.periodStart.time); put("categoryId", r.categoryId)
+        put("subCategoryName", r.subCategoryName); put("amount", r.amount); put("createdAt", r.createdAt.time)
+    }
+
+    private fun decodeReserve(o: JSONObject) = SalaryPlanReserve(
+        id = o.getLong("id"), periodStart = Date(o.getLong("periodStart")), categoryId = o.getLong("categoryId"),
+        subCategoryName = o.getString("subCategoryName"), amount = o.getDouble("amount"),
         createdAt = o.dateOrNow("createdAt")
     )
 
@@ -229,7 +254,8 @@ object BackupJsonCodec {
         accountType = AccountType.valueOf(o.optString("accountType", "BANK")),
         frequency = RecurrenceFrequency.valueOf(o.optString("frequency", "MONTHLY")),
         nextDueDate = Date(o.getLong("nextDueDate")), isActive = o.optBoolean("isActive", true),
-        createdAt = o.dateOrNow("createdAt")
+        createdAt = o.dateOrNow("createdAt"), autoAdd = o.optBoolean("autoAdd", false),
+        anchorDay = o.longOrNull("anchorDay")?.toInt()
     )
 
     private fun decodeTransaction(o: JSONObject) = Transaction(
@@ -304,8 +330,19 @@ object BackupJsonCodec {
     private fun <T> List<T>.toJsonArray(encode: (T) -> JSONObject): JSONArray =
         JSONArray().also { array -> forEach { array.put(encode(it)) } }
 
-    private fun <T> JSONObject.decodeList(key: String, decode: (JSONObject) -> T): List<T> =
-        decodeOptionalList(key, decode).orEmpty()
+    private fun JSONObject.requireSupportedVersion(): Int {
+        // Compared as a Double so that fractions and huge numbers cannot truncate into the range.
+        val number = (opt("version") as? Number)?.toDouble()
+        require(number != null && number % 1.0 == 0.0 && number >= 1 && number <= FORMAT_VERSION) {
+            "Not a supported Mizani backup: 'version' must be a number from 1 to $FORMAT_VERSION"
+        }
+        return number.toInt()
+    }
+
+    private fun <T> JSONObject.decodeCoreList(key: String, decode: (JSONObject) -> T): List<T> =
+        requireNotNull(decodeOptionalList(key, decode)) {
+            "Not a Mizani backup: '$key' is missing or is not a list"
+        }
 
     private fun <T> JSONObject.decodeOptionalList(key: String, decode: (JSONObject) -> T): List<T>? {
         val array = optJSONArray(key) ?: return null

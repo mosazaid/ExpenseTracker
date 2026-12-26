@@ -1,6 +1,7 @@
 ﻿package com.mousa.mizani
 
 import com.mousa.mizani.domain.calculator.AccountBalances
+import com.mousa.mizani.domain.calculator.MonthRemaining
 import com.mousa.mizani.presentation.feature.overview.model.MonthSummaryUiState
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -23,7 +24,7 @@ class MonthSummaryRemainingTest {
             monthNet = 38.98,
             walletBalance = 0.0,
             previousMonthRemaining = previousMonthRemaining,
-            monthRemaining = currentRemainingIncome,
+            remaining = MonthRemaining(net = currentRemainingIncome),
             totalRemaining = totalCurrentBalances,
             currentBalances = AccountBalances(cash = 50.8, bank = 4.22)
         )

@@ -14,6 +14,7 @@ import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
 import com.mousa.mizani.domain.model.MonthlyLoanItem
 import com.mousa.mizani.domain.repository.ILoanRepository
+import com.mousa.mizani.domain.repository.TransactionRunner
 import kotlinx.coroutines.flow.Flow
 import java.util.Date
 import javax.inject.Inject
@@ -25,7 +26,8 @@ class LoanRepositoryImpl @Inject constructor(
     private val monthlyLoanPaymentDao: MonthlyLoanPaymentDao,
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
-    private val appAlertDao: AppAlertDao
+    private val appAlertDao: AppAlertDao,
+    private val transactionRunner: TransactionRunner
 ) : ILoanRepository {
 
     override fun getAllConfiguredLoans(): Flow<List<ConfiguredLoan>> =
@@ -56,14 +58,18 @@ class LoanRepositoryImpl @Inject constructor(
     override fun getUnpaidPaymentsForMonthFlow(monthKey: String): Flow<List<MonthlyLoanPayment>> =
         monthlyLoanPaymentDao.getUnpaidPaymentsForMonthFlow(monthKey)
 
-    override suspend fun ensureMonthlyPaymentsCreated(monthKey: String): List<MonthlyLoanPayment> {
+    // One transaction: Overview and the Salary Plan ask at the same time, and only one may create a row.
+    override suspend fun ensureMonthlyPaymentsCreated(monthKey: String): List<MonthlyLoanPayment> = transactionRunner.run {
         val activeLoans = configuredLoanDao.getActiveLoans()
         activeLoans.forEach { loan ->
             val existing = monthlyLoanPaymentDao.getPaymentForLoanAndMonth(loan.id, monthKey)
             if (existing == null) {
-                // If monthKey is salary-aware (e.g. "salary-2026-09-25"), check if an existing payment
-                // was previously recorded under the calendar month ("2026-09") for this loan.
-                val fallbackPayment = if (monthKey.startsWith("salary-")) {
+                // The same salary period under a start date that moved a few days (the salary was
+                // recorded or edited to another day): keep that row, so a paid month stays paid.
+                // Otherwise, for a salary-aware key (e.g. "salary-2026-09-25"), check if an existing
+                // payment was previously recorded under the calendar month ("2026-09") for this loan.
+                val movedPayment = samePeriodPayment(monthKey, monthlyLoanPaymentDao.getPaymentsForLoan(loan.id))
+                val fallbackPayment = movedPayment ?: if (monthKey.startsWith("salary-")) {
                     val datePart = monthKey.removePrefix("salary-")
                     val calKey = datePart.take(7)
                     monthlyLoanPaymentDao.getPaymentForLoanAndMonth(loan.id, calKey)
@@ -84,7 +90,7 @@ class LoanRepositoryImpl @Inject constructor(
                 }
             }
         }
-        return monthlyLoanPaymentDao.getPaymentsForMonthSnapshot(monthKey)
+        monthlyLoanPaymentDao.getPaymentsForMonthSnapshot(monthKey)
     }
 
     override suspend fun getMonthlyLoanItems(monthKey: String): List<MonthlyLoanItem> {
@@ -119,8 +125,24 @@ class LoanRepositoryImpl @Inject constructor(
         accountType: AccountType,
         customDate: Date,
         customDescription: String?
+    ): Transaction? = transactionRunner.run {
+        // Read and write in one transaction: two taps (or the reminder sheet and the Loans screen)
+        // must not both see the month as unpaid and record the payment twice.
+        val payment = monthlyLoanPaymentDao.getPaymentById(paymentId)
+        if (payment == null || payment.isPaid) {
+            null
+        } else {
+            payNow(payment, accountType, customDate, customDescription)
+        }
+    }
+
+    private suspend fun payNow(
+        payment: MonthlyLoanPayment,
+        accountType: AccountType,
+        customDate: Date,
+        customDescription: String?
     ): Transaction? {
-        val payment = monthlyLoanPaymentDao.getPaymentById(paymentId) ?: return null
+        val paymentId = payment.id
         val loanConfig = configuredLoanDao.getLoanById(payment.loanConfigId) ?: return null
 
         // Find or create 'Loan' category

@@ -1,6 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.wallet
 
 import androidx.lifecycle.ViewModel
+import com.mousa.mizani.presentation.common.MessageText
+import com.mousa.mizani.R
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Transaction
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -18,10 +20,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import com.mousa.mizani.domain.calculator.SalaryWalletPeriodSummary
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import java.util.Date
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class WalletDirection {
@@ -35,7 +39,7 @@ class WalletViewModel @Inject constructor(
     private val balanceCalculator: BalanceCalculator,
     private val walletCalculator: WalletCalculator,
     private val periodCalculator: PeriodCalculator,
-    userPreferences: UserPreferences
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WalletUiState())
@@ -43,8 +47,29 @@ class WalletViewModel @Inject constructor(
     private val _events = MutableSharedFlow<WalletUiEvent>()
     val events = _events.asSharedFlow()
 
+    private var originalMove: Transaction? = null
+
     val monthMode = userPreferences.monthMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MonthMode.CALENDAR)
+
+    /** Wallet left at the end of each salary month this year (salary mode only). */
+    private val _yearSummary = MutableStateFlow<List<SalaryWalletPeriodSummary>>(emptyList())
+    val yearSummary: StateFlow<List<SalaryWalletPeriodSummary>> = _yearSummary.asStateFlow()
+    val summaryYear: Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+
+    init {
+        viewModelScope.launch {
+            try {
+                if (userPreferences.monthMode.first() == MonthMode.SALARY) {
+                    _yearSummary.value = walletCalculator.getSalaryPeriodSummariesForYear(summaryYear)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("WalletViewModel", "Wallet year summary not loaded", e)
+            }
+        }
+    }
 
     suspend fun loadWalletMoveForEdit(id: Long): Boolean {
         val transaction = transactionRepository.getTransactionById(id) ?: return false
@@ -59,19 +84,20 @@ class WalletViewModel @Inject constructor(
         } else {
             transaction.toAccountType ?: AccountType.CASH
         }
+        originalMove = transaction
         _uiState.value = WalletUiState(
             editingTransactionId = transaction.id,
             amount = transaction.amount.toString(),
             description = transaction.description,
             selectedDate = transaction.date,
             direction = direction,
-            liquidAccount = liquidAccount,
-            createdAt = transaction.createdAt
+            liquidAccount = liquidAccount
         )
         return true
     }
 
-    suspend fun isSalaryMode(): Boolean = monthMode.first() == MonthMode.SALARY
+    /** Reads the stored setting: [monthMode] says CALENDAR until a screen has collected it. */
+    suspend fun isSalaryMode(): Boolean = userPreferences.monthMode.first() == MonthMode.SALARY
 
     suspend fun isSelectedDateInOpenPeriod(): Boolean {
         return walletCalculator.isDateInOpenSalaryPeriod(_uiState.value.selectedDate)
@@ -101,34 +127,36 @@ class WalletViewModel @Inject constructor(
 
     suspend fun validateWalletMove(): WalletMoveValidation {
         if (!isSalaryMode()) {
-            return WalletMoveValidation.Invalid("Wallet is only available in salary month mode.")
+            return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_salary_only))
         }
         if (!isSelectedDateInOpenPeriod()) {
-            return WalletMoveValidation.Invalid("This salary month is closed.")
+            return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_month_closed))
         }
         val state = _uiState.value
         val amount = state.amount.toDoubleOrNull()
-            ?: return WalletMoveValidation.Invalid("Enter a valid amount.")
+            ?: return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_invalid_amount))
         if (amount <= 0) {
-            return WalletMoveValidation.Invalid("Amount must be greater than zero.")
+            return WalletMoveValidation.Invalid(MessageText(R.string.wallet_err_amount_zero))
         }
         return when (state.direction) {
             WalletDirection.TO_WALLET -> {
                 val available = getAvailableLiquidBalance(state.liquidAccount)
-                if (amount > available) {
-                    WalletMoveValidation.Invalid(
-                        "Not enough in ${state.liquidAccount.name.lowercase()}. " +
-                            "Available: ${formatAmount(available)}."
-                    )
+                if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, available)) {
+                    val messageRes = if (state.liquidAccount == AccountType.BANK) {
+                        R.string.wallet_err_not_enough_bank
+                    } else {
+                        R.string.wallet_err_not_enough_cash
+                    }
+                    WalletMoveValidation.Invalid(MessageText(messageRes, listOf(formatAmount(available))))
                 } else {
                     WalletMoveValidation.Valid
                 }
             }
             WalletDirection.FROM_WALLET -> {
                 val walletAvailable = getWalletBalanceForSelectedPeriod()
-                if (amount > walletAvailable) {
+                if (com.mousa.mizani.domain.calculator.exceedsBalance(amount, walletAvailable)) {
                     WalletMoveValidation.Invalid(
-                        "Not enough in wallet. Available: ${formatAmount(walletAvailable)}."
+                        MessageText(R.string.wallet_err_not_enough_wallet, listOf(formatAmount(walletAvailable)))
                     )
                 } else {
                     WalletMoveValidation.Valid
@@ -156,21 +184,28 @@ class WalletViewModel @Inject constructor(
         }
         if (!walletCalculator.validateWalletMove(from, to)) return -1L
 
-        val transaction = Transaction(
-            id = state.editingTransactionId ?: 0L,
+        val edited = Transaction(
             amount = amount,
             description = state.description.ifBlank {
                 if (state.direction == WalletDirection.TO_WALLET) "To wallet" else "From wallet"
             },
             date = state.selectedDate,
             type = TransactionType.WALLET_MOVE,
-            categoryId = null,
             accountType = from,
             toAccountType = to,
-            allowNegativeBalance = false,
-            excludeFromMonthExpenses = true,
-            createdAt = state.createdAt ?: Date()
+            excludeFromMonthExpenses = true
         )
+        // Fix (2026-12-26): an edit reset every field this form does not show. Only the form's own
+        // fields are copied onto the stored entry.
+        val transaction = originalMove?.copy(
+            amount = edited.amount,
+            description = edited.description,
+            date = edited.date,
+            accountType = edited.accountType,
+            toAccountType = edited.toAccountType,
+            allowNegativeBalance = edited.allowNegativeBalance,
+            excludeFromMonthExpenses = edited.excludeFromMonthExpenses
+        ) ?: edited
         return if (transaction.id == 0L) {
             transactionRepository.insertTransaction(transaction)
         } else {
@@ -200,6 +235,7 @@ class WalletViewModel @Inject constructor(
     }
 
     fun resetForm() {
+        originalMove = null
         _uiState.value = WalletUiState()
     }
 
@@ -214,7 +250,7 @@ class WalletViewModel @Inject constructor(
 
 sealed interface WalletMoveValidation {
     data object Valid : WalletMoveValidation
-    data class Invalid(val message: String) : WalletMoveValidation
+    data class Invalid(val message: MessageText) : WalletMoveValidation
 }
 
 data class WalletUiState(
@@ -223,8 +259,7 @@ data class WalletUiState(
     val description: String = "",
     val selectedDate: Date = Date(),
     val direction: WalletDirection = WalletDirection.TO_WALLET,
-    val liquidAccount: AccountType = AccountType.CASH,
-    val createdAt: Date? = null
+    val liquidAccount: AccountType = AccountType.CASH
 )
 
 sealed interface WalletUiEvent {

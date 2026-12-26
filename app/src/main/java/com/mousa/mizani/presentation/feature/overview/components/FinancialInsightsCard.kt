@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,9 +48,10 @@ import kotlin.math.roundToInt
 fun FinancialInsightsCard(
     totalIncome: Double,
     totalExpense: Double,
+    recurringExpense: Double = 0.0,
     totalWallet: Double = 0.0,
     carriedForwardBalance: Double = 0.0,
-    currentAvailableBalance: Double = 0.0,
+    currentAvailableBalance: Double? = null,
     periodStartDate: Date? = null,
     periodEndDate: Date? = null,
     cycleLabel: String? = null,
@@ -59,12 +61,13 @@ fun FinancialInsightsCard(
     var showInfoDialog by remember { mutableStateOf(false) }
 
     val effectiveCarriedForward = if (calcPrefs.includeCarriedForwardInInsights) carriedForwardBalance else 0.0
-    val analysis = remember(totalIncome, totalExpense, totalWallet, effectiveCarriedForward, currentAvailableBalance, periodStartDate, periodEndDate, cycleLabel, calcPrefs) {
+    val analysis = remember(totalIncome, totalExpense, recurringExpense, totalWallet, effectiveCarriedForward, currentAvailableBalance, periodStartDate, periodEndDate, cycleLabel, calcPrefs) {
         SpendingPacingCalculator.analyze(
             totalIncome = totalIncome + effectiveCarriedForward,
             totalExpense = totalExpense,
             walletReserved = totalWallet,
             currentAvailableBalance = currentAvailableBalance,
+            fixedExpense = recurringExpense,
             periodStartDate = periodStartDate,
             periodEndDate = periodEndDate,
             cycleLabel = cycleLabel,
@@ -74,12 +77,13 @@ fun FinancialInsightsCard(
     }
 
     val (accentColor, statusIcon, statusLabel) = when (analysis.status) {
-        PacingStatus.DEFICIT_CRITICAL -> Triple(FinanceNegative, Icons.Outlined.Warning, "Deficit Alert")
-        PacingStatus.HIGH_BURN -> Triple(FinanceWarning, Icons.Outlined.Speed, "High Velocity")
-        PacingStatus.MODERATE_BURN -> Triple(Color(0xFFF59E0B), Icons.Outlined.Speed, "Elevated")
-        PacingStatus.OPTIMAL -> Triple(MaterialTheme.colorScheme.primary, Icons.Outlined.CheckCircle, "On Track")
-        PacingStatus.SUPER_SAVER -> Triple(FinancePositive, Icons.Outlined.TrendingDown, "Super Saver")
+        PacingStatus.DEFICIT_CRITICAL -> Triple(FinanceNegative, Icons.Outlined.Warning, stringResource(R.string.pacing_badge_deficit))
+        PacingStatus.HIGH_BURN -> Triple(FinanceWarning, Icons.Outlined.Speed, stringResource(R.string.pacing_badge_high))
+        PacingStatus.MODERATE_BURN -> Triple(Color(0xFFF59E0B), Icons.Outlined.Speed, stringResource(R.string.pacing_badge_elevated))
+        PacingStatus.OPTIMAL -> Triple(MaterialTheme.colorScheme.primary, Icons.Outlined.CheckCircle, stringResource(R.string.pacing_badge_on_track))
+        PacingStatus.SUPER_SAVER -> Triple(FinancePositive, Icons.Outlined.TrendingDown, stringResource(R.string.pacing_badge_super_saver))
     }
+    val adviceText = pacingAdvice(analysis)
 
     val animatedSpentProgress by animateFloatAsState(
         targetValue = analysis.budgetConsumedRatio.coerceIn(0f, 1f),
@@ -183,9 +187,9 @@ fun FinancialInsightsCard(
                         )
                         Text(
                             text = if (!analysis.cycleLabel.isNullOrBlank()) {
-                                "${analysis.cycleLabel} • Day ${analysis.dayOfPeriod}/${analysis.totalPeriodDays}"
+                                stringResource(R.string.pacing_cycle_day, analysis.cycleLabel, analysis.dayOfPeriod, analysis.totalPeriodDays)
                             } else {
-                                "Day ${analysis.dayOfPeriod} of ${analysis.totalPeriodDays} • ${analysis.daysRemaining} days left"
+                                stringResource(R.string.pacing_day_of, analysis.dayOfPeriod, analysis.totalPeriodDays)
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
@@ -228,13 +232,13 @@ fun FinancialInsightsCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Budget Consumed: ${(analysis.budgetConsumedRatio * 100).roundToInt()}%",
+                        text = stringResource(R.string.pacing_budget_used, (analysis.budgetConsumedRatio * 100).roundToInt()),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = if (analysis.budgetConsumedRatio > analysis.timeElapsedRatio + 0.15f) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Time Elapsed: ${(analysis.timeElapsedRatio * 100).roundToInt()}%",
+                        text = stringResource(R.string.pacing_time_passed, (analysis.timeElapsedRatio * 100).roundToInt()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -281,7 +285,7 @@ fun FinancialInsightsCard(
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text(
-                            text = "Safe Daily Spend",
+                            text = stringResource(R.string.pacing_info_safe_spend_title),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -292,7 +296,7 @@ fun FinancialInsightsCard(
                             color = accentColor
                         )
                         Text(
-                            text = "For next ${analysis.daysRemaining} days",
+                            text = pluralStringResource(R.plurals.pacing_days_left_incl_today, analysis.daysRemaining, analysis.daysRemaining),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -310,7 +314,9 @@ fun FinancialInsightsCard(
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text(
-                            text = if (analysis.projectedDifference >= 0) "Projected Surplus" else "Projected Deficit",
+                            text = stringResource(
+                                if (analysis.projectedDifference >= 0) R.string.pacing_projected_surplus else R.string.pacing_projected_deficit
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -321,7 +327,7 @@ fun FinancialInsightsCard(
                             color = if (analysis.projectedDifference >= 0) FinancePositive else FinanceNegative
                         )
                         Text(
-                            text = "At current pace",
+                            text = stringResource(R.string.pacing_at_current_pace),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -349,7 +355,7 @@ fun FinancialInsightsCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = analysis.adviceMessage,
+                        text = adviceText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium
@@ -357,6 +363,28 @@ fun FinancialInsightsCard(
                 }
             }
         }
+    }
+}
+
+/** One localized tip that always agrees with the status and numbers shown on the card. */
+@Composable
+private fun pacingAdvice(analysis: PacingAnalysis): String {
+    val daily = CurrencyUtils.formatCurrency(analysis.safeDailySpendRemaining)
+    val shortBy = CurrencyUtils.formatCurrency(kotlin.math.abs(analysis.projectedDifference))
+    return when {
+        analysis.status == PacingStatus.DEFICIT_CRITICAL ->
+            stringResource(R.string.pacing_advice_deficit)
+        analysis.isCappedByAvailableBalance ->
+            stringResource(R.string.pacing_advice_capped, CurrencyUtils.formatCurrency(analysis.availableShortfall), daily)
+        analysis.isEarlyCycle && analysis.projectedDifference < 0 ->
+            stringResource(R.string.pacing_advice_early, daily)
+        analysis.status == PacingStatus.HIGH_BURN ->
+            stringResource(R.string.pacing_advice_high, shortBy, daily)
+        analysis.status == PacingStatus.MODERATE_BURN ->
+            stringResource(R.string.pacing_advice_moderate, shortBy, daily)
+        analysis.status == PacingStatus.SUPER_SAVER ->
+            stringResource(R.string.pacing_advice_super_saver, shortBy)
+        else -> stringResource(R.string.pacing_advice_optimal, shortBy)
     }
 }
 
@@ -428,7 +456,12 @@ fun FinancialInsightsInfoDialog(
                         iconTint = MaterialTheme.colorScheme.primary,
                         title = stringResource(R.string.pacing_info_cycle_title),
                         description = stringResource(R.string.pacing_info_cycle_desc),
-                        valueHighlight = "Day ${analysis.dayOfPeriod} of ${analysis.totalPeriodDays} (${(analysis.timeElapsedRatio * 100).roundToInt()}% elapsed)"
+                        valueHighlight = stringResource(
+                            R.string.pacing_info_cycle_value,
+                            analysis.dayOfPeriod,
+                            analysis.totalPeriodDays,
+                            (analysis.timeElapsedRatio * 100).roundToInt()
+                        )
                     )
 
                     // 2. Spending Velocity
@@ -437,7 +470,11 @@ fun FinancialInsightsInfoDialog(
                         iconTint = Color(0xFFF59E0B),
                         title = stringResource(R.string.pacing_info_velocity_title),
                         description = stringResource(R.string.pacing_info_velocity_desc),
-                        valueHighlight = "Current Velocity: ${String.format(java.util.Locale.US, "%.1fx", analysis.velocityRatio)} (Spent ${(analysis.budgetConsumedRatio * 100).roundToInt()}% of budget)"
+                        valueHighlight = stringResource(
+                            R.string.pacing_info_velocity_value,
+                            String.format(java.util.Locale.getDefault(), "%.1f", analysis.velocityRatio),
+                            (analysis.budgetConsumedRatio * 100).roundToInt()
+                        )
                     )
 
                     // 3. Early Cycle Note
@@ -446,7 +483,9 @@ fun FinancialInsightsInfoDialog(
                         iconTint = MaterialTheme.colorScheme.secondary,
                         title = stringResource(R.string.pacing_info_early_cycle_title),
                         description = stringResource(R.string.pacing_info_early_cycle_desc),
-                        valueHighlight = if (analysis.isEarlyCycle) "Active Now: Early Cycle Damping Engaged" else "Past Early Window"
+                        valueHighlight = stringResource(
+                            if (analysis.isEarlyCycle) R.string.pacing_info_early_active else R.string.pacing_info_early_inactive
+                        )
                     )
 
                     // 4. Safe Daily Spend
@@ -455,7 +494,10 @@ fun FinancialInsightsInfoDialog(
                         iconTint = FinancePositive,
                         title = stringResource(R.string.pacing_info_safe_spend_title),
                         description = stringResource(R.string.pacing_info_safe_spend_desc),
-                        valueHighlight = "Recommended Allowance: ${CurrencyUtils.formatCurrency(analysis.safeDailySpendRemaining)} / day"
+                        valueHighlight = stringResource(
+                            R.string.pacing_info_safe_value,
+                            CurrencyUtils.formatCurrency(analysis.safeDailySpendRemaining)
+                        )
                     )
 
                     // 5. Projected Outcome
@@ -465,9 +507,9 @@ fun FinancialInsightsInfoDialog(
                         title = stringResource(R.string.pacing_info_projection_title),
                         description = stringResource(R.string.pacing_info_projection_desc),
                         valueHighlight = if (analysis.projectedDifference >= 0)
-                            "Surplus: +${CurrencyUtils.formatCurrency(analysis.projectedDifference)}"
+                            stringResource(R.string.pacing_info_surplus_value, CurrencyUtils.formatCurrency(analysis.projectedDifference))
                         else
-                            "Deficit: -${CurrencyUtils.formatCurrency(kotlin.math.abs(analysis.projectedDifference))}"
+                            stringResource(R.string.pacing_info_deficit_value, CurrencyUtils.formatCurrency(kotlin.math.abs(analysis.projectedDifference)))
                     )
 
                     HorizontalDivider(

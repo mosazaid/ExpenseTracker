@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Show and hide features (ADR-010) -->
+    <string name="features_title">Show and hide features</string>
+    <string name="features_settings_summary">Overview cards, tools in More and motivation</string>
+    <string name="features_setup_title">Make Mizani yours</string>
+    <string name="features_setup_done">Done</string>
+    <string name="features_intro">Pick what you want to see. Hiding something never deletes it, and you can bring it back any time from Settings.</string>
+    <string name="features_preset_simple">Simple</string>
+    <string name="features_preset_everything">Everything</string>
+    <string name="features_group_cards">Overview cards</string>
+    <string name="features_group_tools">Tools in More</string>
+
+    <string name="features_card_month">Monthly summary</string>
+    <string name="features_card_month_summary">Income, spending and what is left this month</string>
+    <string name="features_card_health">Health score</string>
+    <string name="features_card_health_summary">A score for how this month is going</string>
+    <string name="features_card_plan">Plan and budgets</string>
+    <string name="features_card_plan_summary">What is free after the Salary Plan, and the tightest budget</string>
+    <string name="features_card_insights">Smart insights</string>
+    <string name="features_card_insights_summary">Spending pace and tips for this period</string>
+    <string name="features_card_sms">Bank message inbox</string>
+    <string name="features_card_sms_summary">Payments read from bank messages, waiting for you to confirm</string>
+    <string name="features_card_recent">Recent activity</string>
+    <string name="features_card_recent_summary">Your latest entries</string>
+    <string name="features_card_loans">Loan banners</string>
+    <string name="features_card_loans_summary">Money kept for loans and loans paid this month</string>
+
+    <string name="features_tool_islamic">Islamic tools</string>
+    <string name="features_tool_islamic_summary">Zakah, Sadaqah, Prayer and Qibla, Murabaha. Hiding them also stops hawl and prayer notifications.</string>
+    <string name="features_tool_travel">Travel</string>
+    <string name="features_tool_travel_summary">Trips and currency exchange</string>
+    <string name="features_tool_planning">Planning extras</string>
+    <string name="features_tool_planning_summary">Payday calendar, goals, emergency runway and price memory</string>
+</resources>

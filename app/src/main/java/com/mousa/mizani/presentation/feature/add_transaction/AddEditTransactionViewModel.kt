@@ -1,7 +1,9 @@
 ﻿package com.mousa.mizani.presentation.feature.add_transaction
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mousa.mizani.core.time.DateUtils
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.Category
 import com.mousa.mizani.data.database.entities.RecurrenceFrequency
@@ -26,8 +28,10 @@ import com.mousa.mizani.domain.repository.ICategoryRepository
 import com.mousa.mizani.domain.repository.IRecurringRepository
 import com.mousa.mizani.domain.repository.ITransactionRepository
 import com.mousa.mizani.domain.repository.ITripRepository
+import com.mousa.mizani.domain.usecase.RecordRecurringOccurrenceUseCase
 import com.mousa.mizani.util.NotificationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,22 +47,13 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
-data class BudgetWarningInfo(
-    val categoryName: String,
-    val currentSpent: Double,
-    val projectedSpent: Double,
-    val limit: Double,
-    val isExceeded: Boolean,
-    val transactionAmount: Double = 0.0
-)
-
 @HiltViewModel
 class AddEditTransactionViewModel @Inject constructor(
     private val transactionRepository: ITransactionRepository,
     private val categoryRepository: ICategoryRepository,
     private val recurringRepository: IRecurringRepository,
+    private val budgetAlert: com.mousa.mizani.domain.usecase.BudgetAlertUseCase,
     private val tripRepository: ITripRepository,
-    private val itemPriceRepository: com.mousa.mizani.domain.repository.IItemPriceRepository,
     private val userPreferences: UserPreferences,
     private val periodCalculator: PeriodCalculator,
     private val balanceCalculator: BalanceCalculator,
@@ -67,8 +62,13 @@ class AddEditTransactionViewModel @Inject constructor(
     private val budgetProgressCalculator: BudgetProgressCalculator,
     private val alertRepository: IAlertRepository,
     private val notificationHelper: NotificationHelper,
-    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
-) : ViewModel() {
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val recordRecurringOccurrence: RecordRecurringOccurrenceUseCase,
+    private val loadEntryContext: com.mousa.mizani.domain.usecase.LoadEntryContextUseCase
+) : ViewModel(), AddTransactionFormActions {
+
+    /** Recent entries and this salary's plan, loaded once for ordering and the after-save line. */
+    private val entryContext = MutableStateFlow(com.mousa.mizani.domain.usecase.EntryContext())
 
     private val _uiState = MutableStateFlow(AddEditTransactionUiState())
     val uiState: StateFlow<AddEditTransactionUiState> = _uiState.asStateFlow()
@@ -77,7 +77,13 @@ class AddEditTransactionViewModel @Inject constructor(
 
     private var originalTransaction: Transaction? = null
 
+    private var prefilledRecurringId: Long? = null
+
+    /** True from the first Save of a prefilled recurring form: it records one period only. */
+    private var isRecurringFormSaved = false
+
     init {
+        viewModelScope.launch { loadEntryContextSafely() }
         viewModelScope.launch {
             tripRepository.getAllTrips().collect { trips ->
                 _uiState.value = _uiState.value.copy(availableTrips = trips)
@@ -97,8 +103,16 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    val monthMode: StateFlow<MonthMode> = userPreferences.monthMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MonthMode.CALENDAR)
+    /** Only ordering and the after-save line depend on it, so the form works without it. */
+    private suspend fun loadEntryContextSafely() {
+        try {
+            entryContext.value = loadEntryContext()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("AddEditTransaction", "Entry history not loaded", e)
+        }
+    }
 
     val timeFormat: StateFlow<com.mousa.mizani.data.preferences.TimeFormatPreference> = userPreferences.timeFormat
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.mousa.mizani.data.preferences.TimeFormatPreference.H12)
@@ -164,8 +178,28 @@ class AddEditTransactionViewModel @Inject constructor(
         return true
     }
 
-    suspend fun loadRecurringForPrefill(recurringId: Long): Boolean {
+    /**
+     * Fills the form from a recurring item, once. A rotation asks again, and reloading then
+     * could offer the following period right after this one was saved.
+     *
+     * [expectedDueMillis] is the period the sender meant, as in an old notification or a form
+     * restored after the process ended. If the item has moved past it, the form stays empty.
+     * Returns whether the form was filled.
+     */
+    suspend fun prefillRecurring(recurringId: Long, expectedDueMillis: Long? = null): Boolean {
+        if (prefilledRecurringId == recurringId) return _uiState.value.pendingRecurringId != null
+        resetForm()
+        return loadRecurringForPrefill(recurringId, expectedDueMillis)
+    }
+
+    private suspend fun loadRecurringForPrefill(recurringId: Long, expectedDueMillis: Long?): Boolean {
         val recurring = recurringRepository.getRecurringById(recurringId) ?: return false
+        if (expectedDueMillis != null && recurring.nextDueDate.time != expectedDueMillis) {
+            // Remembered, so a rotation neither repeats the message nor clears what was typed.
+            prefilledRecurringId = recurringId
+            _events.emit(AddEditUiEvent.RecurringAlreadyHandled)
+            return false
+        }
         val category = recurring.categoryId?.let { categoryRepository.getCategoryById(it) }
         _uiState.value = AddEditTransactionUiState(
             amount = recurring.amount.toString(),
@@ -174,12 +208,15 @@ class AddEditTransactionViewModel @Inject constructor(
             transactionType = recurring.type,
             accountType = recurring.accountType,
             selectedDate = Date(),
-            pendingRecurringId = recurring.id
+            pendingRecurringId = recurring.id,
+            pendingRecurringDueMillis = recurring.nextDueDate.time
         )
+        prefilledRecurringId = recurring.id
+        isRecurringFormSaved = false
         return true
     }
 
-    fun setSplitMode(enabled: Boolean) {
+    override fun setSplitMode(enabled: Boolean) {
         _uiState.value = _uiState.value.copy(isSplitMode = enabled)
         if (enabled && _uiState.value.splits.isEmpty()) {
             val mainAmount = _uiState.value.amount
@@ -194,16 +231,16 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun setReceiptImagePath(path: String?) {
+    override fun setReceiptImagePath(path: String?) {
         _uiState.value = _uiState.value.copy(receiptImagePath = path)
     }
 
-    fun addSplitItem(split: TransactionSplitItem = TransactionSplitItem()) {
+    override fun addSplitItem(split: TransactionSplitItem) {
         val current = _uiState.value.splits
         _uiState.value = _uiState.value.copy(splits = current + split)
     }
 
-    fun updateSplitItem(index: Int, split: TransactionSplitItem) {
+    override fun updateSplitItem(index: Int, split: TransactionSplitItem) {
         val current = _uiState.value.splits.toMutableList()
         if (index in current.indices) {
             current[index] = split
@@ -211,7 +248,7 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun removeSplitItem(index: Int) {
+    override fun removeSplitItem(index: Int) {
         val current = _uiState.value.splits.toMutableList()
         if (index in current.indices) {
             current.removeAt(index)
@@ -234,7 +271,7 @@ class AddEditTransactionViewModel @Inject constructor(
     }
 
     suspend fun getUnreimbursedExpensesForCurrentMonth(): List<Transaction> {
-        val mode = monthMode.first()
+        val mode = currentMonthMode()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, Date(), mode)
         return transactionRepository.getUnreimbursedExpenses(bounds.start, bounds.end)
     }
@@ -242,7 +279,7 @@ class AddEditTransactionViewModel @Inject constructor(
     suspend fun checkBudgetWarning(category: Category?, amountStr: String): BudgetWarningInfo? {
         if (category == null || uiState.value.transactionType != TransactionType.EXPENSE) return null
         val amount = amountStr.toDoubleOrNull() ?: return null
-        val mode = monthMode.first()
+        val mode = currentMonthMode()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, uiState.value.selectedDate, mode)
         val progress = budgetProgressCalculator.getProgressForCategory(category.id, bounds.start, bounds.end)
             ?: return null
@@ -262,14 +299,24 @@ class AddEditTransactionViewModel @Inject constructor(
         return null
     }
 
-    suspend fun saveTransaction(transaction: Transaction): Long {
-        val recurringId = _uiState.value.pendingRecurringId
+    /**
+     * From a recurring item's form this also advances the item, so no other call is needed.
+     * [dueItem]: the due item the user said this hand-typed entry is; it is recorded the same way.
+     */
+    suspend fun saveTransaction(transaction: Transaction, dueItem: RecurringTransaction? = null): SaveTransactionResult {
+        // Checked before anything suspends, so a second tap on Save sees it.
+        if (isRecurringFormSaved) return SaveTransactionResult.Ignored
+        val recurringId = dueItem?.id ?: _uiState.value.pendingRecurringId
+        val recurringDueMillis = dueItem?.nextDueDate?.time ?: _uiState.value.pendingRecurringDueMillis
         val receiptPath = _uiState.value.receiptImagePath
         val isExcluded = _uiState.value.excludeFromMonthExpenses
                 || transaction.accountType == AccountType.DEPOSIT
                 || transaction.accountType == AccountType.WALLET
         val txn = transaction.copy(
-            recurringId = recurringId ?: transaction.recurringId,
+            // Fix (2026-12-26): editing an entry removed its link to the recurring item. The form does
+            // not hold that link, so an edit takes it from the stored entry. Without it, deleting the
+            // edited entry could not make its period due again.
+            recurringId = recurringId ?: transaction.recurringId ?: originalTransaction?.recurringId,
             receiptImagePath = receiptPath,
             excludeFromMonthExpenses = isExcluded,
             currency = _uiState.value.currency,
@@ -297,50 +344,27 @@ class AddEditTransactionViewModel @Inject constructor(
             }
         } else emptyList()
 
-        val savedId = if (txn.id == 0L) {
-            if (splitEntities.isNotEmpty()) {
-                transactionRepository.insertTransactionWithSplits(txn, splitEntities)
-            } else {
-                transactionRepository.insertTransaction(txn)
+        val savedId = if (recurringId != null && recurringDueMillis != null) {
+            val result = saveRecurringPeriod(recurringId, recurringDueMillis) {
+                writeTransaction(txn, splitEntities)
             }
+            // A hand-typed form is not tied to one period: it may be saved again or reused.
+            if (dueItem != null) isRecurringFormSaved = false
+            if (result !is SaveTransactionResult.Saved) {
+                // The typed entry was not saved, so its form must stay.
+                val losesEntry = dueItem != null && result == SaveTransactionResult.AlreadyHandled
+                return if (losesEntry) SaveTransactionResult.Failed else result
+            }
+            result.id
         } else {
-            val preserved = originalTransaction
-            val updatedTxn = txn.copy(
-                createdAt = preserved?.createdAt ?: txn.createdAt,
-                updatedAt = Date()
-            )
-            if (splitEntities.isNotEmpty()) {
-                transactionRepository.updateTransactionWithSplits(updatedTxn, splitEntities)
-            } else {
-                transactionRepository.updateTransaction(updatedTxn)
-            }
-            txn.id
+            writeTransaction(txn, splitEntities)
         }
 
         // Trigger home screen widget updates in real time
         com.mousa.mizani.glance.WidgetUpdateHelper.updateAllWidgets(context)
 
-        // Auto-record item prices from split items into price memory
-        if (_uiState.value.isSplitMode) {
-            _uiState.value.splits.forEach { item ->
-                val amt = item.amount.toDoubleOrNull() ?: 0.0
-                val name = item.note.takeIf { it.isNotBlank() } ?: item.subCategoryName
-                if (amt > 0 && !name.isNullOrBlank()) {
-                    runCatching {
-                        itemPriceRepository.recordItemPrice(
-                            itemName = name,
-                            unitPrice = amt,
-                            currency = txn.currency,
-                            subCategoryId = item.subCategoryId,
-                            transactionId = savedId
-                        )
-                    }
-                }
-            }
-        }
-
-        // Optional micro-charity Sadaqah Round-Up
-        if (transaction.type == TransactionType.EXPENSE) {
+        // Optional micro-charity Sadaqah Round-Up (new expenses only, so edits don't add it again)
+        if (transaction.type == TransactionType.EXPENSE && transaction.id == 0L) {
             val isRoundUpEnabled = userPreferences.sadaqahRoundUpEnabled.first()
             if (isRoundUpEnabled && txn.amount > 0) {
                 val ceiling = kotlin.math.ceil(txn.amount)
@@ -353,64 +377,64 @@ class AddEditTransactionViewModel @Inject constructor(
 
         // Post-save checks for Budget notifications & alert records
         if (transaction.type == TransactionType.EXPENSE && transaction.categoryId != null) {
-            val mode = monthMode.first()
-            val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, transaction.date, mode)
-            val progress = budgetProgressCalculator.getProgressForCategory(
-                transaction.categoryId,
-                bounds.start,
-                bounds.end
-            )
-            if (progress != null) {
-                val category = categoryRepository.getCategoryById(transaction.categoryId)
-                val catName = category?.name ?: "Category"
-                val monthKey = SimpleDateFormat("yyyy-MM", Locale.US).format(transaction.date)
-
-                if (progress.isOverBudget) {
-                    notificationHelper.showBudgetNotification(
-                        catName,
-                        progress.spent,
-                        progress.limit,
-                        isExceeded = true
-                    )
-                    alertRepository.postBudgetAlert(
-                        transaction.categoryId,
-                        catName,
-                        progress.spent,
-                        progress.limit,
-                        isExceeded = true,
-                        periodKey = monthKey
-                    )
-                } else if (progress.isNearLimit) {
-                    notificationHelper.showBudgetNotification(
-                        catName,
-                        progress.spent,
-                        progress.limit,
-                        isExceeded = false
-                    )
-                    alertRepository.postBudgetAlert(
-                        transaction.categoryId,
-                        catName,
-                        progress.spent,
-                        progress.limit,
-                        isExceeded = false,
-                        periodKey = monthKey
-                    )
-                }
-            }
+            budgetAlert(transaction)
 
             // Dismiss daily expense alert if an expense was recorded today
             val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
             alertRepository.dismissDailyAlertIfExpenseRecorded(todayKey)
         }
 
-        return savedId
+        return SaveTransactionResult.Saved(savedId)
     }
 
-    suspend fun advanceRecurringAfterSave(recurringId: Long) {
-        recurringRepository.getRecurringById(recurringId)?.let {
-            recurringRepository.advanceRecurringDueDate(it)
-            userPreferences.clearDismissedRecurring(it.id)
+    private suspend fun writeTransaction(
+        txn: Transaction,
+        splits: List<com.mousa.mizani.data.database.entities.TransactionSplit>
+    ): Long {
+        if (txn.id == 0L) {
+            return if (splits.isNotEmpty()) {
+                transactionRepository.insertTransactionWithSplits(txn, splits)
+            } else {
+                transactionRepository.insertTransaction(txn)
+            }
         }
+        val updatedTxn = txn.copy(
+            createdAt = originalTransaction?.createdAt ?: txn.createdAt,
+            updatedAt = Date()
+        )
+        // Fix (2026-12-26): removing the split items in an edit left the old ones stored. An empty
+        // list must be written too, because this call is what deletes them.
+        transactionRepository.updateTransactionWithSplits(updatedTxn, splits)
+        return txn.id
+    }
+
+    /** [write] runs in one database transaction with the item's advance. */
+    private suspend fun saveRecurringPeriod(
+        recurringId: Long,
+        dueMillis: Long,
+        write: suspend () -> Long
+    ): SaveTransactionResult {
+        isRecurringFormSaved = true
+        val savedId = try {
+            recordRecurringOccurrence(recurringId, dueMillis, write)
+        } catch (e: CancellationException) {
+            // If the save had already committed, the due date has moved and a retry is refused.
+            isRecurringFormSaved = false
+            throw e
+        } catch (e: Exception) {
+            // The database transaction was rolled back, so Save may be tried again.
+            isRecurringFormSaved = false
+            Log.e("AddEditTransaction", "Saving a recurring period failed", e)
+            _events.emit(AddEditUiEvent.RecurringSaveFailed)
+            return SaveTransactionResult.Failed
+        }
+        if (savedId == null) {
+            _events.emit(AddEditUiEvent.RecurringAlreadyHandled)
+            return SaveTransactionResult.AlreadyHandled
+        }
+        // A preference write, so it stays outside the database transaction.
+        userPreferences.clearDismissedRecurring(recurringId)
+        return SaveTransactionResult.Saved(savedId)
     }
 
     suspend fun createSalaryReminder(
@@ -437,7 +461,8 @@ class AddEditTransactionViewModel @Inject constructor(
         categoryId: Long?,
         accountType: AccountType,
         frequency: RecurrenceFrequency,
-        nextDueDate: java.util.Date
+        nextDueDate: java.util.Date,
+        anchorDay: Int? = null
     ): Long {
         return recurringRepository.insertRecurringTransaction(
             RecurringTransaction(
@@ -448,21 +473,16 @@ class AddEditTransactionViewModel @Inject constructor(
                 accountType = accountType,
                 frequency = frequency,
                 nextDueDate = nextDueDate,
-                isActive = true
+                isActive = true,
+                anchorDay = anchorDay
             )
         )
     }
 
     suspend fun getPreviousPeriodSavedAmount(beforeNewSalaryDate: Date): Double {
-        val mode = monthMode.first()
+        val mode = currentMonthMode()
         val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, beforeNewSalaryDate, mode)
-        val financials = balanceCalculator.buildMonthFinancialSummary(bounds.start, bounds.end)
-        val walletBalance = if (mode == MonthMode.SALARY) {
-            walletCalculator.getWalletBalance(bounds.start, bounds.end)
-        } else {
-            0.0
-        }
-        return financials.periodNet - walletBalance
+        return balanceCalculator.buildMonthFinancialSummary(bounds.start, bounds.end).remaining.amount
     }
 
     suspend fun isSalaryCategory(category: Category?): Boolean {
@@ -473,46 +493,70 @@ class AddEditTransactionViewModel @Inject constructor(
         return category.isDept()
     }
 
-    fun shouldPromptSalaryMonth(category: Category?, isEdit: Boolean): Boolean {
-        if (!isEdit) return true
-        val original = originalTransaction ?: return true
-        val state = _uiState.value
-        return original.startsNewPeriod != state.startsNewPeriod ||
-            original.carriedForwardBalance != state.carriedForwardBalance ||
-            original.date != state.selectedDate ||
-            original.categoryId != category?.id ||
-            original.accountType != state.accountType
+    /** Read from the stored setting: a StateFlow that no screen collects only ever holds its default. */
+    private suspend fun currentMonthMode(): MonthMode = userPreferences.monthMode.first()
+
+    /** A new salary in salary-month mode: does it start a new salary month? An edit keeps its answer. */
+    suspend fun asksForNewSalaryMonth(transaction: Transaction): Boolean {
+        val category = _uiState.value.selectedCategory
+        return transaction.id == 0L &&
+            transaction.type == TransactionType.INCOME &&
+            isSalaryCategory(category) &&
+            currentMonthMode() == MonthMode.SALARY
     }
 
-    fun updateAmount(amount: String) {
+    /**
+     * The recurring salary due by the end of today that a hand-typed salary may be, oldest first.
+     * Null for edits, other income and a form opened from a recurring item.
+     */
+    suspend fun dueSalaryFor(transaction: Transaction): RecurringTransaction? {
+        val isNewSalary = transaction.id == 0L &&
+            transaction.type == TransactionType.INCOME &&
+            _uiState.value.pendingRecurringId == null &&
+            isSalaryCategory(_uiState.value.selectedCategory)
+        if (!isNewSalary) return null
+        return recurringRepository.getDueReminders(DateUtils.getEndOfDay(Date()))
+            .filter { it.type == TransactionType.INCOME && it.categoryId == transaction.categoryId }
+            .minByOrNull { it.nextDueDate }
+    }
+
+    /** A salary recorded from its recurring item already has a monthly reminder. */
+    fun offersSalaryReminder(): Boolean = _uiState.value.pendingRecurringId == null
+
+    override fun updateAmount(amount: String) {
         _uiState.value = _uiState.value.copy(amount = amount)
     }
 
-    fun updateDescription(description: String) {
+    override fun updateDescription(description: String) {
         _uiState.value = _uiState.value.copy(description = description)
     }
 
-    fun updateSubDescription(subDescription: String) {
+    override fun updateSubDescription(subDescription: String) {
         _uiState.value = _uiState.value.copy(subDescription = subDescription)
     }
 
-    fun updateSelectedCategory(category: Category?) {
+    override fun updateSelectedCategory(category: Category?) {
         val isDeptCat = category.isDept()
         val defaultAwaiting = if (isDeptCat && _uiState.value.transactionType == TransactionType.EXPENSE) true else _uiState.value.awaitingReimbursement
         val defaultDebtType = if (isDeptCat) {
             if (_uiState.value.transactionType == TransactionType.EXPENSE) "LENT" else "REPAYMENT"
         } else null
 
-        _uiState.value = _uiState.value.copy(
+        val state = _uiState.value
+        val account = DebtDefaults.accountFor(isDeptCat, state.transactionType, state.isIncomeBorrowedDebt, state.accountType)
+        _uiState.value = state.copy(
             selectedCategory = category,
             awaitingReimbursement = defaultAwaiting,
             debtType = defaultDebtType
         )
+        if (account != state.accountType) updateAccountType(account)
     }
 
-    fun updateTransactionType(type: TransactionType) {
+    override fun updateTransactionType(type: TransactionType) {
         _uiState.value = _uiState.value.copy(
             transactionType = type,
+            // Only expenses can be split.
+            isSplitMode = _uiState.value.isSplitMode && type == TransactionType.EXPENSE,
             selectedCategory = null,
             linkedExpenseId = null,
             awaitingReimbursement = false,
@@ -521,7 +565,7 @@ class AddEditTransactionViewModel @Inject constructor(
         )
     }
 
-    fun updateAccountType(type: AccountType) {
+    override fun updateAccountType(type: AccountType) {
         // Wallet and Deposit expenses are always excluded from monthly operational expenses.
         // The manual toggle is only relevant for CASH/BANK transactions.
         val shouldExclude = when (type) {
@@ -538,15 +582,15 @@ class AddEditTransactionViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(excludeFromMonthExpenses = exclude)
     }
 
-    fun updateSelectedDate(date: Date) {
+    override fun updateSelectedDate(date: Date) {
         _uiState.value = _uiState.value.copy(selectedDate = date)
     }
 
-    fun updateDebtorNote(note: String) {
+    override fun updateDebtorNote(note: String) {
         _uiState.value = _uiState.value.copy(debtorNote = note)
     }
 
-    fun updateAwaitingReimbursement(awaiting: Boolean) {
+    override fun updateAwaitingReimbursement(awaiting: Boolean) {
         _uiState.value = _uiState.value.copy(
             awaitingReimbursement = awaiting,
             debtType = if (awaiting) "LENT" else null,
@@ -554,19 +598,22 @@ class AddEditTransactionViewModel @Inject constructor(
         )
     }
 
-    fun updateIncomeDebtType(isBorrowed: Boolean) {
+    override fun updateIncomeDebtType(isBorrowed: Boolean) {
         _uiState.value = _uiState.value.copy(
             isIncomeBorrowedDebt = isBorrowed,
             debtType = if (isBorrowed) "BORROWED" else "REPAYMENT",
             linkedExpenseId = if (isBorrowed) null else _uiState.value.linkedExpenseId
         )
+        val state = _uiState.value
+        val account = DebtDefaults.accountFor(state.selectedCategory.isDept(), state.transactionType, isBorrowed, state.accountType)
+        if (account != state.accountType) updateAccountType(account)
     }
 
-    fun updateLinkedExpenseId(expenseId: Long?) {
+    override fun updateLinkedExpenseId(expenseId: Long?) {
         _uiState.value = _uiState.value.copy(linkedExpenseId = expenseId)
     }
 
-    fun updateCurrency(newCurrency: String) {
+    override fun updateCurrency(newCurrency: String) {
         val oldCurrency = _uiState.value.currency
         val rate = CurrencyRates.getDefaultRate(newCurrency, "JOD")
         _uiState.value = _uiState.value.copy(
@@ -583,7 +630,7 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun updateOriginalAmount(amountStr: String) {
+    override fun updateOriginalAmount(amountStr: String) {
         _uiState.value = _uiState.value.copy(originalAmount = amountStr)
         val foreign = amountStr.toDoubleOrNull()
         val curr = _uiState.value.currency
@@ -597,7 +644,7 @@ class AddEditTransactionViewModel @Inject constructor(
         }
     }
 
-    fun updateTripId(tripId: Long?) {
+    override fun updateTripId(tripId: Long?) {
         _uiState.value = _uiState.value.copy(tripId = tripId)
         val matchedTrip = _uiState.value.availableTrips.find { it.id == tripId }
         if (matchedTrip != null && _uiState.value.currency == "JOD") {
@@ -622,6 +669,79 @@ class AddEditTransactionViewModel @Inject constructor(
         return true
     }
 
+    /** [categories] in the order the user usually picks them at this hour and weekday (A2, A4). */
+    fun rankCategories(categories: List<Category>, now: Date = Date()): List<Category> {
+        val calendar = java.util.Calendar.getInstance().apply { time = now }
+        val order = com.mousa.mizani.domain.calculator.EntryRanker.rankCategories(
+            entryContext.value.history,
+            categories.map { it.id },
+            hour = calendar.get(java.util.Calendar.HOUR_OF_DAY),
+            weekday = calendar.get(java.util.Calendar.DAY_OF_WEEK)
+        )
+        val byId = categories.associateBy { it.id }
+        return order.mapNotNull { byId[it] }
+    }
+
+    /** Saved subcategories of [categoryId], most used first. */
+    fun rankSubcategories(categoryId: Long, subCategories: List<SubCategory>): List<SubCategory> {
+        val order = com.mousa.mizani.domain.calculator.EntryRanker.rankSubcategories(
+            entryContext.value.history, categoryId, subCategories.map { it.name }
+        )
+        val byName = subCategories.associateBy { it.name }
+        return order.mapNotNull { byName[it] }
+    }
+
+    /** The form as a [Transaction], or null without an amount or category. */
+    fun buildTransaction(): Transaction? {
+        val state = _uiState.value
+        val amount = TransactionFormMapper.resolveAmount(state) ?: return null
+        return TransactionFormMapper.toTransaction(state, amount, state.selectedCategory.isDept(), Date())
+    }
+
+    /**
+     * Where the category of a new month expense stands once [transaction] is saved (A7).
+     * Null for edits, income, money kept out of the month, or a category with no plan or budget.
+     */
+    suspend fun feedbackFor(transaction: Transaction): com.mousa.mizani.domain.calculator.SaveNote? {
+        val categoryId = transaction.categoryId ?: return null
+        val isNewMonthExpense = transaction.id == 0L &&
+            transaction.type == TransactionType.EXPENSE &&
+            !transaction.excludeFromMonthExpenses
+        if (!isNewMonthExpense) return null
+        val bounds = periodCalculator.getBounds(HistoryPeriod.MONTH, transaction.date, currentMonthMode())
+        val budget = budgetProgressCalculator.getProgressForCategory(categoryId, bounds.start, bounds.end)
+        val standing = com.mousa.mizani.domain.calculator.SaveFeedback.forCategory(
+            categoryId,
+            entryContext.value.planRows,
+            budget?.let { it.limit to it.spent },
+            extraSpent = transaction.amount
+        )
+        val price = priceChangeFor(transaction, categoryId)
+        return com.mousa.mizani.domain.calculator.SaveNote(standing, price).takeUnless { it.isEmpty }
+    }
+
+    /** A single entry against the last expense of the same thing (C6). A split holds several, so it says nothing. */
+    private suspend fun priceChangeFor(transaction: Transaction, categoryId: Long): com.mousa.mizani.domain.calculator.PriceChange? {
+        if (_uiState.value.isSplitMode) return null
+        val history = transactionRepository.getTransactionsByCategory(categoryId).first()
+        return com.mousa.mizani.domain.calculator.PriceMemory.compare(transaction, history)
+    }
+
+    /** After "Save and add another": a fresh form that keeps the type, account and date (A8). */
+    fun prepareNextEntry() {
+        val kept = _uiState.value
+        resetForm()
+        _uiState.value = _uiState.value.copy(
+            entryNumber = kept.entryNumber + 1,
+            transactionType = kept.transactionType,
+            accountType = kept.accountType,
+            selectedDate = kept.selectedDate,
+            excludeFromMonthExpenses = kept.accountType == AccountType.WALLET || kept.accountType == AccountType.DEPOSIT
+        )
+        // The entry just saved counts in the plan and the ordering of the next one.
+        viewModelScope.launch { loadEntryContextSafely() }
+    }
+
     fun resetForm() {
         val trips = _uiState.value.availableTrips
         val active = _uiState.value.activeTrip
@@ -634,54 +754,18 @@ class AddEditTransactionViewModel @Inject constructor(
         )
     }
 
+    /** Moves the last salary's leftover to the vault or the Wallet (C4). */
+    suspend fun recordLeftoverMove(move: Transaction) {
+        transactionRepository.insertTransaction(move)
+    }
+
+    /** Opens the receipt's prices, leaving the form first unless it stays for another entry. */
+    suspend fun emitReadReceipt(transactionId: Long, leavesForm: Boolean) {
+        _events.emit(AddEditUiEvent.ReadReceipt(transactionId, leavesForm))
+    }
+
     suspend fun emitNavigateHistory() {
         _events.emit(AddEditUiEvent.NavigateHistory)
     }
 }
 
-data class TransactionSplitItem(
-    val id: Long = 0,
-    val subCategoryId: Long? = null,
-    val subCategoryName: String? = null,
-    val amount: String = "",
-    val note: String = "",
-    val isDebt: Boolean = false,
-    val debtPersonName: String = "",
-    val isDebtSettled: Boolean = false
-)
-
-data class AddEditTransactionUiState(
-    val editingTransactionId: Long? = null,
-    val amount: String = "",
-    val description: String = "",
-    val subDescription: String = "",
-    val selectedCategory: Category? = null,
-    val transactionType: TransactionType = TransactionType.EXPENSE,
-    val accountType: AccountType = AccountType.BANK,
-    val selectedDate: Date = Date(),
-    val debtorNote: String = "",
-    val linkedExpenseId: Long? = null,
-    val awaitingReimbursement: Boolean = false,
-    val debtType: String? = null,
-    val isIncomeBorrowedDebt: Boolean = false,
-    val isDebtSettled: Boolean = false,
-    val startsNewPeriod: Boolean = false,
-    val carriedForwardBalance: Double? = null,
-    val allowNegativeBalance: Boolean = false,
-    val createdAt: Date? = null,
-    val pendingRecurringId: Long? = null,
-    val receiptImagePath: String? = null,
-    val isSplitMode: Boolean = false,
-    val splits: List<TransactionSplitItem> = emptyList(),
-    val excludeFromMonthExpenses: Boolean = false,
-    val currency: String = "JOD",
-    val originalAmount: String = "",
-    val exchangeRateUsed: Double? = null,
-    val tripId: Long? = null,
-    val availableTrips: List<Trip> = emptyList(),
-    val activeTrip: Trip? = null
-)
-
-sealed interface AddEditUiEvent {
-    data object NavigateHistory : AddEditUiEvent
-}

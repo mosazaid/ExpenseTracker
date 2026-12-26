@@ -45,8 +45,9 @@ fun SubscriptionScreen(
     var ownerTapCount by remember { mutableStateOf(0) }
     var lastTapTime by remember { mutableStateOf(0L) }
 
-    LaunchedEffect(uiState.feedbackMessage) {
-        uiState.feedbackMessage?.let {
+    val feedbackText = uiState.feedbackMessage?.asString()
+    LaunchedEffect(feedbackText) {
+        feedbackText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearFeedback()
         }
@@ -55,7 +56,7 @@ fun SubscriptionScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Mizani Pro",
+                title = stringResource(R.string.sub_pro_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -96,7 +97,7 @@ fun SubscriptionScreen(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = if (status.isOwnerBypass) Icons.Outlined.Verified else Icons.Outlined.WorkspacePremium,
-                        contentDescription = "Owner Bypass Trigger (tap 5x)",
+                        contentDescription = stringResource(R.string.sub_pro_owner_trigger_desc),
                         tint = if (status.isOwnerBypass) FinancePositive else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(38.dp)
                     )
@@ -117,8 +118,8 @@ fun SubscriptionScreen(
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = FinancePositive, modifier = Modifier.size(22.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Owner Lifetime Access Active", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = FinancePositive)
-                            Text("All Pro+ features unlocked permanently. Tap crown icon 5 times to toggle.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.sub_pro_owner_active_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = FinancePositive)
+                            Text(stringResource(R.string.sub_pro_owner_active_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -129,13 +130,13 @@ fun SubscriptionScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Upgrade to Mizani Pro",
+                    text = stringResource(R.string.sub_pro_upgrade_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "Unlock Islamic financial tools, multi-currency travel mode, and protected vaults.",
+                    text = stringResource(R.string.sub_pro_upgrade_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -182,9 +183,11 @@ fun SubscriptionScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = if (status.isSubscribed) "Active Subscription"
-                                else if (status.isTrialActive) "3-Month Free Device Trial"
-                                else "Free Trial Expired",
+                                text = stringResource(
+                                    if (status.isSubscribed) R.string.sub_pro_status_active
+                                    else if (status.isTrialActive) R.string.sub_pro_status_trial
+                                    else R.string.sub_pro_status_expired
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -196,7 +199,7 @@ fun SubscriptionScreen(
                                 color = FinancePositive.copy(alpha = 0.15f)
                             ) {
                                 Text(
-                                    text = "${status.trialDaysRemaining} days left",
+                                    text = stringResource(R.string.sub_pro_days_left, status.trialDaysRemaining),
                                     style = MaterialTheme.typography.labelMedium.withTabularNums(),
                                     fontWeight = FontWeight.Bold,
                                     color = FinancePositive,
@@ -208,7 +211,7 @@ fun SubscriptionScreen(
 
                     if (status.isTrialActive) {
                         Text(
-                            text = "Every feature in Pro+ is 100% free and unlocked on this device for 90 days. No account or credit card required.",
+                            text = stringResource(R.string.sub_pro_trial_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -223,13 +226,13 @@ fun SubscriptionScreen(
                         )
                     } else if (status.isSubscribed) {
                         Text(
-                            text = "Thank you for supporting Mizani! All current and future Pro features are permanently enabled.",
+                            text = stringResource(R.string.sub_pro_thanks),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         Text(
-                            text = "Your 90-day device trial has concluded. Subscribe below to restore access to your Vault, Multi-Currency, and advanced insights.",
+                            text = stringResource(R.string.sub_pro_trial_ended),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -263,7 +266,7 @@ fun SubscriptionScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Annual (Save 30%)",
+                                text = stringResource(R.string.sub_pro_cycle_annual),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (uiState.isAnnualBilling) FontWeight.Bold else FontWeight.Medium,
                                 color = if (uiState.isAnnualBilling) FinancePositive else MaterialTheme.colorScheme.onSurfaceVariant
@@ -285,7 +288,7 @@ fun SubscriptionScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Monthly",
+                                text = stringResource(R.string.sub_pro_cycle_monthly),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (!uiState.isAnnualBilling) FontWeight.Bold else FontWeight.Medium,
                                 color = if (!uiState.isAnnualBilling) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -302,18 +305,24 @@ fun SubscriptionScreen(
             ) {
                 PlanCard(
                     tier = PlanTier.PRO,
-                    priceText = if (uiState.isAnnualBilling) "$24.99/yr" else "$2.99/mo",
+                    priceText = stringResource(
+                        if (uiState.isAnnualBilling) R.string.sub_pro_price_year else R.string.sub_pro_price_month,
+                        if (uiState.isAnnualBilling) "24.99" else "2.99"
+                    ),
                     isSelected = uiState.selectedTier == PlanTier.PRO,
-                    badgeText = "Popular",
+                    badgeText = stringResource(R.string.sub_pro_badge_popular),
                     onSelect = { viewModel.selectTier(PlanTier.PRO) },
                     modifier = Modifier.weight(1f)
                 )
 
                 PlanCard(
                     tier = PlanTier.PRO_PLUS,
-                    priceText = if (uiState.isAnnualBilling) "$39.99/yr" else "$4.99/mo",
+                    priceText = stringResource(
+                        if (uiState.isAnnualBilling) R.string.sub_pro_price_year else R.string.sub_pro_price_month,
+                        if (uiState.isAnnualBilling) "39.99" else "4.99"
+                    ),
                     isSelected = uiState.selectedTier == PlanTier.PRO_PLUS,
-                    badgeText = "Full Suite",
+                    badgeText = stringResource(R.string.sub_pro_badge_full),
                     onSelect = { viewModel.selectTier(PlanTier.PRO_PLUS) },
                     modifier = Modifier.weight(1f)
                 )
@@ -333,29 +342,21 @@ fun SubscriptionScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "What's Included in ${uiState.selectedTier.displayName}",
+                        text = stringResource(R.string.sub_pro_included_title, uiState.selectedTier.displayName),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
                     val features = if (uiState.selectedTier == PlanTier.PRO) {
                         listOf(
-                            "Unlimited Categories & Subcategories",
-                            "Biometrically Protected Deposit Vault",
-                            "Multi-Split Items & Receipt Attachment",
-                            "Day-Normalized Spending Pacing Engine",
-                            "Detailed Subcategory Comparison Tree",
-                            "Executive 1-Page PDF & Excel Reports"
+                            R.string.sub_pro_f1, R.string.sub_pro_f2, R.string.sub_pro_f3,
+                            R.string.sub_pro_f4, R.string.sub_pro_f5, R.string.sub_pro_f6
                         )
                     } else {
                         listOf(
-                            "Everything in Pro Tier",
-                            "Multi-Currency & Travel Trip Pacing",
-                            "Smart Inflation Memory & Split Prices",
-                            "Financial Runway Stress-Tester",
-                            "Murabaha Islamic Loan Simulator",
-                            "Virtual Sadaqah Jar & Friday Reminders",
-                            "Auto-Sync Zakah & 354-Day Hawl Tracker"
+                            R.string.sub_pro_p1, R.string.sub_pro_p2, R.string.sub_pro_p3,
+                            R.string.sub_pro_p4, R.string.sub_pro_p5, R.string.sub_pro_p6,
+                            R.string.sub_pro_p7
                         )
                     }
 
@@ -371,7 +372,7 @@ fun SubscriptionScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = feature,
+                                text = stringResource(feature),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -394,9 +395,9 @@ fun SubscriptionScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (status.isSubscribed) "Switch to ${uiState.selectedTier.displayName}"
-                    else if (status.isTrialActive) "Subscribe Now • Keep Access After Trial"
-                    else "Subscribe to ${uiState.selectedTier.displayName}",
+                    text = if (status.isSubscribed) stringResource(R.string.sub_pro_switch, uiState.selectedTier.displayName)
+                    else if (status.isTrialActive) stringResource(R.string.sub_pro_subscribe_keep)
+                    else stringResource(R.string.sub_pro_subscribe, uiState.selectedTier.displayName),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -408,14 +409,14 @@ fun SubscriptionScreen(
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    text = "Restore Purchases",
+                    text = stringResource(R.string.sub_pro_restore),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Text(
-                text = "Subscriptions auto-renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel subscriptions in your Google Play Store account settings.",
+                text = stringResource(R.string.sub_pro_disclaimer),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
                 textAlign = TextAlign.Center

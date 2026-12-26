@@ -130,6 +130,10 @@ class LocationHelper @Inject constructor(
         )
     }
 
+    /** The country of the nearest listed city, without asking the phone's geocoder. */
+    fun countryCodeNear(lat: Double, lng: Double): String =
+        mapCityToCountryCode(findNearestPresetCity(lat, lng).nameEn)
+
     fun findNearestPresetCity(lat: Double, lng: Double): CityLocation {
         return PrayerTimesCalculator.PRESET_CITIES.minByOrNull { city ->
             haversineDistanceKm(lat, lng, city.latitude, city.longitude)

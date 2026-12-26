@@ -1,5 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.statistics.components
 
+import com.mousa.mizani.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
@@ -114,12 +117,12 @@ fun CategoryPieChart(
             ) {
                 Column {
                     Text(
-                        text = "Category Expense Comparison",
+                        text = stringResource(R.string.stats_pie_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Compare spending share across the last 3 months",
+                        text = stringResource(R.string.stats_pie_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -139,7 +142,7 @@ fun CategoryPieChart(
                         selectedMonthTab = 0
                         selectedCategoryId = null
                     },
-                    label = { Text("All 3 Months", style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(stringResource(R.string.stats_pie_all_months), style = MaterialTheme.typography.labelSmall) }
                 )
                 months.forEachIndexed { index, m ->
                     val tabIdx = index + 1
@@ -178,7 +181,7 @@ fun CategoryPieChart(
                             tint = MaterialTheme.colorScheme.outlineVariant
                         )
                         Text(
-                            text = "No expenses recorded for this period",
+                            text = stringResource(R.string.stats_pie_no_expenses),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -274,7 +277,7 @@ fun CategoryPieChart(
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = selectedCategoryShare.categoryName,
+                                text = com.mousa.mizani.presentation.common.localizedCategoryName(selectedCategoryShare.categoryName),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -294,7 +297,7 @@ fun CategoryPieChart(
                             )
                         } else {
                             Text(
-                                text = "Total Spent",
+                                text = stringResource(R.string.stats_pie_total_spent),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.outline
                             )
@@ -305,7 +308,7 @@ fun CategoryPieChart(
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "${currentBreakdown.size} categories",
+                                text = pluralStringResource(R.plurals.stats_categories_count, currentBreakdown.size, currentBreakdown.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.outline
                             )
@@ -365,7 +368,7 @@ fun CategoryPieChart(
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                     Text(
-                                        text = share.categoryName,
+                                        text = com.mousa.mizani.presentation.common.localizedCategoryName(share.categoryName),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                         maxLines = 1,
@@ -404,7 +407,7 @@ fun CategoryPieChart(
                             onClick = { isExpandedList = !isExpandedList },
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         ) {
-                            Text(if (isExpandedList) "Show Less" else "Show All (${currentBreakdown.size})")
+                            Text(if (isExpandedList) stringResource(R.string.stats_show_less) else stringResource(R.string.stats_show_all, currentBreakdown.size))
                             Icon(
                                 imageVector = if (isExpandedList) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                 contentDescription = null,

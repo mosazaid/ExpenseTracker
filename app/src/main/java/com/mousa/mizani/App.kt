@@ -23,6 +23,9 @@ import com.mousa.mizani.domain.prayer.PrayerTimesCalculator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import com.mousa.mizani.presentation.common.CategoryTranslations
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -37,6 +40,14 @@ class App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var userPreferences: com.mousa.mizani.data.preferences.UserPreferences
+
+    @Inject
+    lateinit var categoryDao: com.mousa.mizani.data.database.dao.CategoryDao
+
+    @Inject
+    lateinit var subCategoryDao: com.mousa.mizani.data.database.dao.SubCategoryDao
+
+    private val appScope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocaleHelper.onAttach(base))
@@ -53,34 +64,38 @@ class App : Application(), Configuration.Provider {
         scheduleSalaryReminderWorker()
         scheduleDailyExpenseReminderWorker()
         scheduleLoanReminderWorker()
+        scheduleHawlReminderWorker()
         scheduleAutoDeductRecurringWorker()
         syncPrayerAlarms()
+        keepCategoryTranslationsInSync()
+    }
+
+    /** Fills the display cache of user-entered translated names (ADR-005) and keeps it current. */
+    private fun keepCategoryTranslationsInSync() {
+        appScope.launch {
+            combine(
+                categoryDao.getAllCategories(),
+                subCategoryDao.getAllSubCategories()
+            ) { categories, subCategories ->
+                categories.map { it.name to it.translatedName } +
+                    subCategories.map { it.name to it.translatedName }
+            }
+                .catch { e -> android.util.Log.e("App", "Category translations not loaded", e) }
+                .collect { CategoryTranslations.update(it) }
+        }
     }
 
     private fun syncPrayerAlarms() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 if (userPreferences.prayerAlertsEnabled.first()) {
-                    val locationHelper = LocationHelper(this@App)
-                    val detected = locationHelper.detectLocationInfo()
-                    val city = detected?.nearestPresetCity ?: PrayerTimesCalculator.PRESET_CITIES.first()
-                    val methodKey = userPreferences.prayerCalculationMethod.first()
-                    val method = if (methodKey != null) {
-                        try {
-                            PrayerCalculationMethod.valueOf(methodKey)
-                        } catch (_: Exception) {
-                            PrayerCalculationMethod.autoDetect(detected?.countryCode)
-                        }
-                    } else {
-                        PrayerCalculationMethod.autoDetect(detected?.countryCode)
-                    }
-                    val schedule = PrayerTimesCalculator.calculateDaySchedule(city, Date(), method, true)
+                    val setup = com.mousa.mizani.util.loadPrayerSetup(this@App, userPreferences)
 
-                    if (userPreferences.fajrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Fajr", schedule.fajr24)
-                    if (userPreferences.dhuhrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Dhuhr", schedule.dhuhr24)
-                    if (userPreferences.asrAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Asr", schedule.asr24)
-                    if (userPreferences.maghribAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Maghrib", schedule.maghrib24)
-                    if (userPreferences.ishaAlertEnabled.first()) alarmScheduler.schedulePrayerAlarm("Isha", schedule.isha24)
+                    if (userPreferences.fajrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Fajr", setup)
+                    if (userPreferences.dhuhrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Dhuhr", setup)
+                    if (userPreferences.asrAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Asr", setup)
+                    if (userPreferences.maghribAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Maghrib", setup)
+                    if (userPreferences.ishaAlertEnabled.first()) alarmScheduler.scheduleNextPrayer("Isha", setup)
                 }
             } catch (_: Exception) {}
         }
@@ -116,6 +131,11 @@ class App : Application(), Configuration.Provider {
             ExistingPeriodicWorkPolicy.KEEP,
             request
         )
+    }
+
+    private fun scheduleHawlReminderWorker() {
+        val request = PeriodicWorkRequestBuilder<com.mousa.mizani.data.worker.HawlReminderWorker>(24, TimeUnit.HOURS).build()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork("hawl_reminder_daily", ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
     private fun scheduleLoanReminderWorker() {

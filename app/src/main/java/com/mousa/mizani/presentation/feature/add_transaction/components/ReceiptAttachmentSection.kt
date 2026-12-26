@@ -181,7 +181,7 @@ fun ReceiptAttachmentSection(
                     ) {
                         Image(
                             bitmap = receiptBitmap,
-                            contentDescription = "Receipt photo",
+                            contentDescription = stringResource(R.string.addtx_receipt_photo),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -354,8 +354,8 @@ fun ReceiptAttachmentSection(
     if (showFullscreenDialog && receiptBitmap != null) {
         ZoomableImageDialog(
             bitmap = receiptBitmap,
-            contentDescription = "Full receipt",
-            title = "Receipt Photo",
+            contentDescription = stringResource(R.string.addtx_receipt_full),
+            title = stringResource(R.string.addtx_receipt_title),
             onDismissRequest = { showFullscreenDialog = false }
         )
     }

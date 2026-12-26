@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Streak (B1) -->
+    <plurals name="game_streak_days">
+        <item quantity="one">%d-day recording streak</item>
+        <item quantity="other">%d-day recording streak</item>
+    </plurals>
+    <string name="game_streak_start">Start a recording streak</string>
+    <string name="game_streak_today_done">Today is recorded. Keep it going!</string>
+    <string name="game_streak_today_open">Add an entry today, or mark a day without spending.</string>
+    <string name="game_streak_free_day_used">This week\'s free day is used. Don\'t miss another.</string>
+    <string name="game_no_spend_today">No spending today</string>
+
+    <!-- Scorecard (B2) -->
+    <string name="game_scorecard_title">Last salary\'s scorecard</string>
+    <string name="game_scorecard_kept">%1$d of %2$d categories kept within plan</string>
+    <string name="game_scorecard_open">Open</string>
+    <string name="game_scorecard_kept_label">Categories within plan</string>
+    <string name="game_scorecard_spent_vs_plan">Spent / planned</string>
+    <string name="game_scorecard_saved">Left from the income</string>
+    <string name="game_scorecard_best">Best category</string>
+    <string name="game_scorecard_worst">Most over plan</string>
+    <string name="game_scorecard_start_plan">Start this salary\'s plan</string>
+    <string name="game_scorecard_later">Later</string>
+    <string name="game_tip_make_plan">Plan this salary so the next scorecard can compare.</string>
+    <string name="game_tip_all_kept">Every category stayed within plan. Well done!</string>
+    <string name="game_tip_raise_or_cut">%1$s went %2$s over. Raise its plan or cut back this salary.</string>
+
+    <!-- Health trend (B7) -->
+    <string name="game_health_trend_up">+%d since last period</string>
+    <string name="game_health_trend_down">−%d since last period</string>
+
+    <!-- Celebration and badges (B3, B6) -->
+    <string name="game_new_badge">New badge!</string>
+    <string name="game_badges_title">Badges</string>
+    <string name="game_badges_count">%1$d of %2$d earned</string>
+    <string name="badge_full_month">First full month</string>
+    <string name="badge_full_month_how">Record entries on 20 days of one month.</string>
+    <string name="badge_three_plans">Three salaries planned</string>
+    <string name="badge_three_plans_how">Save a Salary Plan for three salaries.</string>
+    <string name="badge_streak_30">30-day streak</string>
+    <string name="badge_streak_30_how">Record every day for 30 days.</string>
+    <string name="badge_runway_1">One month covered</string>
+    <string name="badge_runway_1_how">The vault covers one month of spending.</string>
+    <string name="badge_runway_3">Three months covered</string>
+    <string name="badge_runway_3_how">The vault covers three months of spending.</string>
+    <string name="badge_runway_6">Six months covered</string>
+    <string name="badge_runway_6_how">The vault covers six months of spending.</string>
+    <string name="badge_debt_settled">Debt settled</string>
+    <string name="badge_debt_settled_how">Settle a debt fully.</string>
+    <string name="badge_loan_12">A year of loan payments</string>
+    <string name="badge_loan_12_how">Pay 12 payments of a loan.</string>
+    <string name="badge_sadaqah_4">Generous giver</string>
+    <string name="badge_sadaqah_4_how">Give the Sadaqah jar 4 times.</string>
+    <string name="badge_zakah">Zakah worked out</string>
+    <string name="badge_zakah_how">Set your hawl date in the Zakah calculator.</string>
+    <string name="badge_goal_25">Goal 25%</string>
+    <string name="badge_goal_50">Goal halfway</string>
+    <string name="badge_goal_75">Goal 75%</string>
+    <string name="badge_goal_100">Goal reached</string>
+    <string name="badge_goal_how">Save towards a savings goal.</string>
+
+    <!-- Settings -->
+    <string name="game_settings_title">Motivation</string>
+    <string name="game_feature_streak">Recording streak</string>
+    <string name="game_feature_streak_desc">Days in a row with an entry, on Overview.</string>
+    <string name="game_feature_scorecard">Salary scorecard</string>
+    <string name="game_feature_scorecard_desc">How the last salary went, in the first week of a new one.</string>
+    <string name="game_feature_badges">Badges</string>
+    <string name="game_feature_badges_desc">Show new badges when you earn them.</string>
+    <string name="game_feature_celebrations">Celebrations</string>
+    <string name="game_feature_celebrations_desc">A short animation and vibration for milestones.</string>
+    <string name="game_feature_health_trend">Health score trend</string>
+    <string name="game_feature_health_trend_desc">Points gained or lost since the last period.</string>
+    <string name="game_feature_challenges">Monthly challenge</string>
+    <string name="game_feature_challenges_desc">One challenge at a time, suggested from your spending.</string>
+    <string name="more_item_goals">Goals</string>
+    <string name="goals_title">Savings goals</string>
+    <string name="goals_vault_line">Vault: %1$s · not set aside yet: %2$s</string>
+    <string name="goals_empty">What are you saving for? Pick one to start, or add your own.</string>
+    <string name="goal_suggest_car">Car</string>
+    <string name="goal_suggest_travel">Travel</string>
+    <string name="goal_suggest_umrah">Umrah</string>
+    <string name="goal_suggest_home">Something new for the home</string>
+    <string name="goal_new">New goal</string>
+    <string name="goal_edit">Edit</string>
+    <string name="goal_delete">Delete</string>
+    <string name="goal_name">Name</string>
+    <string name="goal_target">Target amount</string>
+    <string name="goal_pick_date">Pick a target date (optional)</string>
+    <string name="goal_by_date">By %1$s</string>
+    <string name="goal_amount">Amount</string>
+    <string name="goal_free_in_vault">%1$s in the vault is not set aside yet.</string>
+    <string name="goal_set_aside">Set aside</string>
+    <string name="goal_take_back">Take back</string>
+    <string name="goal_progress">%1$s of %2$s · %3$d%%</string>
+    <string name="goal_per_salary">%1$s a salary to reach it by %2$s</string>
+    <string name="goal_no_date">Add a date to see how much a salary it needs.</string>
+    <string name="goal_reached">Goal reached!</string>
+    <string name="widget_plan_title">Salary plan</string>
+    <string name="widget_plan_desc">What is free until the next salary</string>
+    <string name="widget_plan_free_label">Free until salary</string>
+    <string name="widget_plan_none">No plan yet</string>
+    <plurals name="widget_plan_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="widget_plan_overspent">
+        <item quantity="one">%d category over plan</item>
+        <item quantity="other">%d categories over plan</item>
+    </plurals>
+    <string name="notif_hawl_title">Zakah hawl</string>
+    <string name="notif_hawl_due_desc">A lunar year has passed on your savings. Open Zakah to work out what is due.</string>
+    <plurals name="notif_hawl_week_desc">
+        <item quantity="one">Your hawl ends in %d day. Get ready to work out your zakah.</item>
+        <item quantity="other">Your hawl ends in %d days. Get ready to work out your zakah.</item>
+    </plurals>
+    <string name="challenge_try">Try a challenge this salary</string>
+    <string name="challenge_accept">Accept</string>
+    <string name="challenge_not_now">Not now</string>
+    <string name="challenge_done">Done</string>
+    <string name="challenge_cap_title">Keep %1$s under %2$s this salary</string>
+    <string name="challenge_no_spend_title">Mark %1$d no-spend days this salary</string>
+    <string name="challenge_cap_progress">%1$s of %2$s spent</string>
+    <string name="challenge_no_spend_progress">%1$d of %2$d days</string>
+    <string name="challenge_won">You did it! Challenge complete.</string>
+    <string name="challenge_lost">Not this time. A new salary, a new try.</string>
+    <string name="more_item_calendar">Payday calendar</string>
+    <string name="calendar_title">Payday calendar</string>
+    <string name="calendar_next_month">Next 30 days</string>
+    <string name="calendar_loans_this_month">Loans still due this month</string>
+    <string name="calendar_loan_unpaid">Not paid yet</string>
+    <string name="calendar_overdue">Overdue</string>
+    <string name="calendar_empty">Nothing recurring is due in the next 30 days.</string>
+    <string name="bank_notif_service_label">Mizani bank notifications</string>
+    <string name="bank_notif_setting_title">Read bank notifications</string>
+    <string name="bank_notif_setting_on">On: bank payments wait on Overview for you to confirm</string>
+    <string name="bank_notif_setting_off">Off: tap to allow notification access</string>
+</resources>

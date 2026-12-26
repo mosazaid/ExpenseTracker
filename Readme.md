@@ -8,6 +8,27 @@ Mizani helps you track personal money with salary-aware months, Cash/Bank/Wallet
 
 ---
 
+## Latest Changes (Unreleased — December 2026)
+
+- **Remaining income fixed**: it is now the real change in cash and bank, and Overview and Statistics show how it adds up.
+- **Salary Plan**: suggested amounts to set aside, fixed costs, and plan against actual.
+- **Goals, Payday calendar, badges and challenges**, plus a "Free until salary" widget.
+- **Prices from receipt photos**, read on the phone without internet, including draft Arabic names. Split items no longer add prices.
+- **Bank notifications** can fill the inbox (optional).
+- **Show and hide features**: choose which Overview cards and tools appear.
+
+## Earlier Changes (Unreleased — November 2026)
+
+- **Grouped More and Settings screens**: tool tiles on More; focused Settings pages, in English and Arabic.
+- **Safer data handling**: balance correction with a preview, restore that rejects non-Mizani files, App lock only on phones that can unlock it, and a blank CSV import template.
+- **Recurring items**: automatic recording is opt-in per item; a panel asks about other due items when the app opens.
+- **Working alert switches and language choice**.
+- **Mizani Pro is hidden** for now.
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for details, install precautions and what has not been tested. The sections below describe earlier releases.
+
+---
+
 ## What's New (Version 2.0 — Master Product & Architecture Program)
 
 ### 1. Advanced Category & Subcategory Comparison Engine
@@ -26,13 +47,15 @@ Mizani helps you track personal money with salary-aware months, Cash/Bank/Wallet
 - **Dedicated Travel Mode**: Track vacations and business trips (`Trip` entity) with individual budgets, travel dates, trip-scoped pacing, and total spend breakdown.
 
 ### 4. Differentiating Market & Islamic Finance Features
-- **Item Price History & Inflation Tracker**: Automatically records unit prices from receipts/split descriptions, tracking price changes over time (e.g., *"+16.6% price increase since last month"*).
+- **Item Price History & Inflation Tracker**: Records unit prices from reviewed receipt photos or typed by hand (no longer from split items), tracking price changes over time (e.g., *"+16.6% price increase since last month"*).
 - **Virtual Sadaqah Jar (حصّالة الصدقة)**: Optional micro-savings that rounds up daily purchases to the nearest integer and pools spare change into a virtual charity jar with an automated Friday morning reminder.
 - **Financial Runway & Emergency Stress-Tester**: Evaluates liquid reserves (`Cash + Bank + Vault`) against monthly essential burn rate to calculate financial survival runway in months.
 - **Islamic Murabaha & Loan Simulator**: Computes bank profit rates, principal repayment, and installment schedules for Islamic financing, with direct import into Configured Loans.
 - **Zakah Auto-Sync & Hawl Lunar Tracker**: Auto-syncs liquid bank/cash balances and gold holdings against live Nisab thresholds.
 
 ### 5. Freemium Monetization, 90-Day Pro Trial & Owner VIP Bypass
+> **Current status:** hidden. No control opens the Pro screen, no feature requires Pro, and there is no billing integration. The code below is kept.
+
 - **Transparent 3-Tier Architecture**: `FREE`, `PRO`, and `PRO_PLUS` feature gates with rich comparison matrix in `SubscriptionScreen`.
 - **Automatic 90-Day Local Pro Trial**: New installs automatically enjoy 90 days of full Pro access with zero login, zero credit card, and local DataStore tracking.
 - **Secret Owner VIP Bypass**: Tapping the Crown Hero icon **5 times** in `SubscriptionScreen` activates permanent lifetime VIP access (`PRO_PLUS`), bypassing Play Billing while allowing full testing of trial flows.
@@ -41,7 +64,7 @@ Mizani helps you track personal money with salary-aware months, Cash/Bank/Wallet
 - **Regional Bank SMS Parser**: High-accuracy regex parser supporting Arab Bank, Bank al Etihad, Jordan Kuwait Bank, Cairo Amman Bank, Al Rajhi, Emirates NBD, ADCB, and FAB in Arabic & English.
 - **Unreviewed Bank Inbox**: Unreviewed incoming SMS transactions appear in an actionable card on `OverviewScreen` for one-tap confirmation.
 - **"Paste Bank SMS" Fast Fill**: Dedicated paste button in `AddTransactionScreen` that auto-fills amount, merchant, and category in seconds.
-- **Background Recurring Auto-Deductions**: Configured recurring expenses set for auto-deduction run automatically daily via WorkManager (`AutoDeductRecurringWorker`), posting transactions and sending confirmation notifications.
+- **Background Recurring Auto-Deductions**: Only items with **Add transaction automatically** switched on (off by default) are recorded daily via WorkManager (`AutoDeductRecurringWorker`), with confirmation notifications. An expense the account cannot cover is not recorded and stays due.
 
 ### 7. Notification Management Overhaul
 - **Clear All Active Notifications**: Added "Clear All" with confirmation dialog to `AlertsScreen` and `AppTopBar`, instantly clearing all active alert inbox items.
@@ -232,7 +255,7 @@ Mizani helps you track personal money with salary-aware months, Cash/Bank/Wallet
 - **Three tabs**: Overview | Transactions | Filters
 - **Overview**:
   - Detailed balance cards: Cash, Bank, and total available (centered amounts and currency)
-  - **Remaining Breakdown**: Clarifies **Remaining This Month** vs **Remaining Carried Over from Last Month** totaling **Total Remaining**
+  - **Remaining Breakdown**: Clarifies **Remaining This Month** (the real change in cash and bank) vs **Remaining Carried Over from Last Month** totaling **Total Remaining**
   - Collapsible month summary, salary reminder, wallet year timeline (salary mode)
   - **Financial Health Score Card** & **AI Spending Insights Card**
   - **Category Budgets Card** with interactive progress and direct navigation to budget manager
@@ -251,7 +274,7 @@ Mizani helps you track personal money with salary-aware months, Cash/Bank/Wallet
 - **3-Month Category Expense Pie Charts**:
   - Independent interactive donut/pie charts for the last 3 months
   - Top category spend comparison with percentage labels and legends
-- Totals: Income, Expense, **Wallet**, Balance
+- Totals: Income, Expense, moves to or from the wallet and vault, **Remaining Income**, Balance
 
 ### Debts & Loans
 - **Debt Tracking & Directional Separation**:
@@ -273,7 +296,7 @@ The app utilizes **Type-Safe Jetpack Compose Navigation** powered by `kotlinx.se
 | History | `History` | Transaction list, overview breakdown & filters |
 | **Add** (FAB) | `AddTransaction(...)` | Add/edit income & expense with optional params (`transactionId`, `recurringId`) |
 | Stats | `Statistics` | Interactive multi-charts & 3-month category pie charts |
-| More | `More` | Hub for Debts, Loans, Categories, Database Browser, Settings, Zakah & Prayer |
+| More | `More` | Grouped tool tiles plus Settings and Help rows |
 
 Secondary & Push Destinations:
 - `Transfer`: Cash ↔ Bank transfer screen
@@ -283,16 +306,20 @@ Secondary & Push Destinations:
 - `Debts`: Debt tracking & settlements
 - `Recurring`: Recurring transaction templates
 - `Categories`: Category and subcategory management
-- `Settings`: Preferences, themes, exports, notification toggles, and security lock
+- `Settings`: Grouped settings list with the app lock switch and version
+- `AppearanceSettings`, `LanguageRegionSettings`, `AccountBalancesSettings`, `MonthCalculationSettings`, `BackupSettings`, `ImportExportSettings`: Settings pages
 - `NotificationSettings`: Granular alert channel toggles
 - `PrayerQiblah`: Offline prayer times & Qiblah compass
 - `ZakahCalculator`: 85g gold Nisab & wealth calculator
+- `SalaryPlan`, `SavingsGoals`, `PaydayCalendar`, `Badges`: Planning and motivation
+- `ReceiptPrices`: Review of item prices read from a receipt photo
+- `FeatureSettings`: Show and hide features
 - `DatabaseBrowser`: In-app Room database inspector
 - `Onboarding`: Multi-step onboarding carousel
 
 ---
 
-## Database (Room v17)
+## Database (Room v25)
 
 ### Entities
 - `Transaction` — amount, description, subDescription, date, type, categoryId, subCategoryId, accountType, toAccountType, startsNewPeriod, carriedForwardBalance, receiptImagePath, debt fields, etc.
@@ -301,6 +328,7 @@ Secondary & Push Destinations:
 - `SubCategory` — name, categoryId, isDefault
 - `Budget` — id, categoryId, amount, periodStart, periodEnd
 - `ConfiguredLoan`, `MonthlyLoanPayment`, `AppAlert`, `RecurringTransaction`
+- `SalaryPlanReserve` — changed Salary Plan amounts per salary period
 
 ### Key migrations
 | Version | Change |
@@ -311,6 +339,9 @@ Secondary & Push Destinations:
 | 14→15 | Added `debtType` and `isDebtSettled` to `transactions` |
 | 15→16 | Added default shopping subcategories (`Chicken & Meat`, `Snacks & Sweets`) |
 | 16→17 | Added `transaction_splits` table and `receiptImagePath` column |
+| 17→21 | Later additions, including trips, currency exchanges, price history and the bank SMS inbox (see `Migrations.kt`) |
+| 21→23 | Added `autoAdd` and `anchorDay` to `recurring_transactions` |
+| 23→25 | Added `salary_plan_reserves`, `translatedName` for categories and subcategories, and more subcategories |
 
 ---
 
@@ -368,7 +399,7 @@ Secondary & Push Destinations:
 - **UI / Presentation Layer**: Jetpack Compose, Material 3, Clean MVVM, Kotlin Coroutines, and `StateFlow` unidirectional data flow.
 - **Type-Safe Routing**: Jetpack Navigation Compose 2.8.8 using `@Serializable` Kotlin objects and classes.
 - **Dependency Injection**: Google Hilt (`@HiltAndroidApp`, `@HiltViewModel`, `@Singleton`).
-- **Offline Persistence**: Room Database (v17) with SQLite, Kotlin Symbol Processing (KSP), foreign key cascade deletion, and AndroidX DataStore for user preferences.
+- **Offline Persistence**: Room Database (v25) with SQLite, Kotlin Symbol Processing (KSP), foreign key cascade deletion, and AndroidX DataStore for user preferences.
 - **Background Scheduling**: Dual-engine architecture with Android `AlarmManager` (`setExactAndAllowWhileIdle`) for exact time reminders and `WorkManager` for guaranteed background execution.
 - **Centralized Security**: AndroidX `BiometricPrompt` supporting strong biometrics & device credentials, with automatic background re-locking (`ON_STOP`) and `FLAG_SECURE` window shielding.
 - **Hardware-Accelerated Visualizations**: Native Compose `Canvas` rendering cubic Bézier curves, gradient area fills, and touch-coordinate geometry without third-party chart libraries.
@@ -377,13 +408,14 @@ Secondary & Push Destinations:
 
 ## Testing & Verification
 
-### Unit Tests (`app/src/test/java/com/example/expensetracker/`)
+### Unit Tests (`app/src/test/java/com/mousa/mizani/`)
 Run all unit tests via Gradle:
 ```bash
 ./gradlew testDebugUnitTest
 ```
 - **`PeriodCalculatorTest`**: Calendar and salary-month interval calculations, salary period keys.
 - **`BalanceCalculatorTest`**: Internal transfers, carried-forward balances, cash/bank balances.
+- **`MonthRemainingTest`**, **`MonthSummaryRemainingTest`**: Remaining income as the real change in cash and bank, and the carried amount.
 - **`BudgetProgressCalculatorTest`**: Budget limits, percentages, fallback to latest budget.
 - **`SpendingPacingCalculatorTest`**: Daily burn rate, safe daily allowance, and pacing status.
 - **`PrayerTimesCalculatorTest`**: Astronomical solar coordinates, 5 prayer times, and Kaaba bearing.
@@ -391,8 +423,8 @@ Run all unit tests via Gradle:
 - **`LocationHelperTest`**: Nearest preset city resolution and country code to currency mapping.
 - **`ThemeContrastTest`**: Automated WCAG contrast across all 12 themes.
 
-### Instrumented UI Tests (`app/src/androidTest/java/com/example/expensetracker/`)
-Run on connected device/emulator:
+### Instrumented UI Tests (`app/src/androidTest/java/com/mousa/mizani/`)
+Run on an emulator with test data only. Do not run them on a phone with real data: the run can uninstall the app and erase it.
 ```bash
 ./gradlew connectedDebugAndroidTest
 ```

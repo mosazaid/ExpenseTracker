@@ -1,5 +1,6 @@
 ﻿package com.mousa.mizani.presentation.feature.financial_tools
 
+import com.mousa.mizani.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -43,7 +44,7 @@ fun FinancialRunwayScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Emergency Runway Stress-Tester",
+                title = stringResource(R.string.tools_runway_title),
                 navController = navController,
                 canNavigateBack = true
             )
@@ -55,10 +56,10 @@ fun FinancialRunwayScreen(
             }
         } else {
             val (statusText, statusColor) = when (runway.vulnerability) {
-                RunwayVulnerability.CRITICAL -> "CRITICAL VULNERABILITY" to Color(0xFFEF4444)
-                RunwayVulnerability.VULNERABLE -> "FRAGILE BUFFER" to Color(0xFFF59E0B)
-                RunwayVulnerability.STABLE -> "STABLE RUNWAY" to Color(0xFF0284C7)
-                RunwayVulnerability.FORTIFIED -> "ROCK-SOLID CUSHION" to Color(0xFF10B981)
+                RunwayVulnerability.CRITICAL -> stringResource(R.string.tools_runway_status_critical) to Color(0xFFEF4444)
+                RunwayVulnerability.VULNERABLE -> stringResource(R.string.tools_runway_status_fragile) to Color(0xFFF59E0B)
+                RunwayVulnerability.STABLE -> stringResource(R.string.tools_runway_status_stable) to Color(0xFF0284C7)
+                RunwayVulnerability.FORTIFIED -> stringResource(R.string.tools_runway_status_fortified) to Color(0xFF10B981)
             }
 
             Column(
@@ -101,14 +102,14 @@ fun FinancialRunwayScreen(
                         }
 
                         Text(
-                            text = String.format(Locale.US, "%.1f Months", runway.runwayMonths),
+                            text = stringResource(R.string.tools_runway_months_value, String.format(Locale.US, "%.1f", runway.runwayMonths)),
                             style = MaterialTheme.typography.displayMedium,
                             fontWeight = FontWeight.Bold,
                             color = statusColor
                         )
 
                         Text(
-                            text = "You can survive without income for ~${runway.daysOfSurvival} days based on your actual 90-day essential burn rate.",
+                            text = stringResource(R.string.tools_runway_survival, runway.daysOfSurvival),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp)
@@ -130,7 +131,7 @@ fun FinancialRunwayScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Runway Fundamentals",
+                            text = stringResource(R.string.tools_runway_fundamentals),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -140,7 +141,7 @@ fun FinancialRunwayScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Total Liquid Wealth", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.tools_runway_liquid_wealth), style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 text = CurrencyRates.formatAmount(runway.liquidWealth, "JOD"),
                                 style = MaterialTheme.typography.titleMedium,
@@ -156,9 +157,9 @@ fun FinancialRunwayScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Monthly Essential Burn", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.tools_runway_monthly_burn), style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                text = CurrencyRates.formatAmount(runway.monthlyEssentialBurn, "JOD") + " / mo",
+                                text = stringResource(R.string.tools_runway_per_month, CurrencyRates.formatAmount(runway.monthlyEssentialBurn, "JOD")),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -171,7 +172,7 @@ fun FinancialRunwayScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Recommended 3-Mo Cushion", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.tools_runway_cushion), style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 text = CurrencyRates.formatAmount(runway.recommendedSafetyBuffer, "JOD"),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -201,20 +202,20 @@ fun FinancialRunwayScreen(
                         ) {
                             Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Text(
-                                text = "Emergency Shock Simulator",
+                                text = stringResource(R.string.tools_runway_shock_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                         }
 
                         Text(
-                            text = "Test your financial resilience against a sudden emergency expense (e.g. car breakdown, dental surgery, urgent travel):",
+                            text = stringResource(R.string.tools_runway_shock_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         Text(
-                            text = "Simulated Emergency Expense: " + CurrencyRates.formatAmount(state.emergencySimulatedExpense, "JOD"),
+                            text = stringResource(R.string.tools_runway_shock_expense, CurrencyRates.formatAmount(state.emergencySimulatedExpense, "JOD")),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error
@@ -238,9 +239,9 @@ fun FinancialRunwayScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Post-Shock Runway:", style = MaterialTheme.typography.bodyMedium)
+                                    Text(stringResource(R.string.tools_runway_post_shock), style = MaterialTheme.typography.bodyMedium)
                                     Text(
-                                        text = String.format(Locale.US, "%.1f Months", simMonths),
+                                        text = stringResource(R.string.tools_runway_months_value, String.format(Locale.US, "%.1f", simMonths)),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = if (simMonths < 1.0) Color(0xFFEF4444) else MaterialTheme.colorScheme.primary

@@ -1,6 +1,7 @@
 ﻿package com.mousa.mizani.presentation.feature.loans.components
 
 import androidx.compose.foundation.BorderStroke
+import com.mousa.mizani.presentation.common.accountTypeLabelRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -124,7 +125,7 @@ fun LoanHistoryBottomSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "Default: ${CurrencyUtils.formatCurrency(loan.defaultAmount)}",
+                            text = stringResource(R.string.loans_default_amount_short, CurrencyUtils.formatCurrency(loan.defaultAmount)),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.outline
@@ -295,7 +296,7 @@ fun LoanHistoryBottomSheet(
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                                     ) {
                                         Text(
-                                            text = item.accountType.name,
+                                            text = stringResource(accountTypeLabelRes(item.accountType)),
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -311,12 +312,13 @@ fun LoanHistoryBottomSheet(
     }
 }
 
+@Composable
 private fun formatLoanMonthKey(monthKey: String): String {
     return if (monthKey.startsWith("salary-")) {
         val datePart = monthKey.removePrefix("salary-")
         val parsed = DateUtils.parse(datePart, "yyyy-MM-dd")
         if (parsed != null) {
-            "Salary: ${DateUtils.formatDate(parsed)}"
+            stringResource(R.string.loans_salary_period, DateUtils.formatDate(parsed))
         } else {
             monthKey
         }

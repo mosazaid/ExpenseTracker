@@ -1,6 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.loans
 
 import androidx.lifecycle.ViewModel
+import com.mousa.mizani.presentation.common.MessageText
+import com.mousa.mizani.R
 import androidx.lifecycle.viewModelScope
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.ConfiguredLoan
@@ -15,10 +17,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -47,8 +51,27 @@ class LoansViewModel @Inject constructor(
     private val _monthlyItems = MutableStateFlow<List<MonthlyLoanItem>>(emptyList())
     val monthlyItems: StateFlow<List<MonthlyLoanItem>> = _monthlyItems.asStateFlow()
 
+    /** Payments being saved right now; touched only on the main thread. */
+    private val paymentsInProgress = mutableSetOf<Long>()
+
     private val _preservedAmount = MutableStateFlow(0.0)
     val preservedAmount: StateFlow<Double> = _preservedAmount.asStateFlow()
+
+    private val hasLoadedMonthlyData = MutableStateFlow(false)
+
+    /**
+     * Whether today's loan payment sheet is still to come. Null until the loans and the last
+     * shown date are read, so another opening question cannot slip in ahead of it.
+     */
+    val isLoanSheetDue: StateFlow<Boolean?> = combine(
+        hasLoadedMonthlyData, _monthlyItems, userPreferences.lastLoanSheetDate
+    ) { isLoaded, items, lastShownDate ->
+        if (!isLoaded) {
+            null
+        } else {
+            items.any { !it.payment.isPaid } && lastShownDate != LocalDate.now().toString()
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     init {
         viewModelScope.launch {
@@ -65,6 +88,7 @@ class LoansViewModel @Inject constructor(
             val items = loanRepository.getMonthlyLoanItems(monthKey)
             _monthlyItems.value = items
             _preservedAmount.value = items.filter { !it.payment.isPaid }.sumOf { it.payment.amount }
+            hasLoadedMonthlyData.value = true
         }
     }
 
@@ -76,13 +100,19 @@ class LoansViewModel @Inject constructor(
         id: Long = 0L
     ) {
         viewModelScope.launch {
-            val loan = ConfiguredLoan(
-                id = id,
+            // Fix (2026-12-26): an edit reset the loan's status and creation date, so it starts from
+            // the stored loan.
+            val existing = if (id == 0L) null else loanRepository.getLoanById(id)
+            val loan = existing?.copy(
                 name = name,
                 defaultAmount = amount,
                 accountType = accountType,
-                deductFromIncome = deductFromIncome,
-                isActive = true
+                deductFromIncome = deductFromIncome
+            ) ?: ConfiguredLoan(
+                name = name,
+                defaultAmount = amount,
+                accountType = accountType,
+                deductFromIncome = deductFromIncome
             )
             loanRepository.saveConfiguredLoan(loan)
             loadMonthlyData()
@@ -111,44 +141,74 @@ class LoansViewModel @Inject constructor(
         paymentId: Long,
         customAmount: Double? = null,
         accountType: AccountType? = null,
-        onComplete: (success: Boolean, errorMessage: String?) -> Unit = { _, _ -> }
+        onComplete: (success: Boolean, errorMessage: MessageText?) -> Unit = { _, _ -> }
     ) {
+        // A second tap while the first payment is being saved is ignored.
+        if (!paymentsInProgress.add(paymentId)) return
         viewModelScope.launch {
-            val payment = loanRepository.getPaymentById(paymentId)
-            if (payment == null) {
-                onComplete(false, "Loan payment not found")
-                return@launch
+            try {
+                payLoan(paymentId, customAmount, accountType, onComplete)
+            } finally {
+                paymentsInProgress.remove(paymentId)
             }
-            val loanConfig = loanRepository.getLoanById(payment.loanConfigId)
-            val targetAccount = accountType ?: loanConfig?.accountType ?: payment.accountType
-            val finalAmount = customAmount ?: payment.amount
+        }
+    }
 
-            if (finalAmount <= 0.0) {
-                onComplete(false, "Amount must be greater than zero")
-                return@launch
-            }
-
-            val currentBalance = balanceCalculator.getAvailableBalance(targetAccount)
-            if (finalAmount > currentBalance) {
-                val accName = if (targetAccount == AccountType.BANK) "Bank" else "Cash"
-                onComplete(
-                    false,
-                    "Insufficient $accName balance. Available: ${CurrencyUtils.formatCurrency(currentBalance)}, Required: ${CurrencyUtils.formatCurrency(finalAmount)}"
-                )
-                return@launch
-            }
-
-            if (finalAmount != payment.amount) {
-                loanRepository.updateMonthlyPaymentAmount(paymentId, finalAmount)
-            }
-
-            val result = loanRepository.deductAndPayLoan(paymentId, targetAccount)
+    private suspend fun payLoan(
+        paymentId: Long,
+        customAmount: Double?,
+        accountType: AccountType?,
+        onComplete: (success: Boolean, errorMessage: MessageText?) -> Unit
+    ) {
+        val payment = loanRepository.getPaymentById(paymentId)
+        if (payment == null) {
+            onComplete(false, MessageText(R.string.loans_err_payment_not_found))
+            return
+        }
+        if (payment.isPaid) {
+            // Already paid (from the reminder or another screen): nothing to record again.
             loadMonthlyData()
-            if (result != null) {
-                onComplete(true, null)
-            } else {
-                onComplete(false, "Failed to deduct loan")
-            }
+            onComplete(true, null)
+            return
+        }
+        val loanConfig = loanRepository.getLoanById(payment.loanConfigId)
+        val targetAccount = accountType ?: loanConfig?.accountType ?: payment.accountType
+        val finalAmount = customAmount ?: payment.amount
+
+        if (finalAmount <= 0.0) {
+            onComplete(false, MessageText(R.string.loans_err_amount_zero))
+            return
+        }
+
+        val currentBalance = balanceCalculator.getAvailableBalance(targetAccount)
+        if (com.mousa.mizani.domain.calculator.exceedsBalance(finalAmount, currentBalance)) {
+            val accName = MessageText(
+                if (targetAccount == AccountType.BANK) R.string.account_bank else R.string.account_cash
+            )
+            onComplete(
+                false,
+                MessageText(
+                    R.string.loan_insufficient_balance,
+                    listOf(
+                        accName,
+                        CurrencyUtils.formatCurrency(currentBalance),
+                        CurrencyUtils.formatCurrency(finalAmount)
+                    )
+                )
+            )
+            return
+        }
+
+        if (finalAmount != payment.amount) {
+            loanRepository.updateMonthlyPaymentAmount(paymentId, finalAmount)
+        }
+
+        val result = loanRepository.deductAndPayLoan(paymentId, targetAccount)
+        loadMonthlyData()
+        if (result != null) {
+            onComplete(true, null)
+        } else {
+            onComplete(false, MessageText(R.string.loans_err_deduct_failed))
         }
     }
 

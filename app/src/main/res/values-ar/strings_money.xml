@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Travel mode -->
+    <string name="travel_title">وضع السفر والرحلات</string>
+    <string name="travel_new_trip_cd">رحلة جديدة</string>
+    <string name="travel_empty_title">لا توجد رحلات</string>
+    <string name="travel_empty_desc">يفصل وضع السفر ميزانية الإجازات والرحلات عن مصاريف المعيشة الشهرية المعتادة، مع تتبع العملات المتعددة.</string>
+    <string name="travel_create_vacation_trip">إنشاء رحلة إجازة</string>
+    <string name="travel_all_trips">كل الرحلات</string>
+    <string name="travel_status_on_track">ضمن الخطة</string>
+    <string name="travel_status_caution">تنبيه</string>
+    <string name="travel_status_overspending">إنفاق زائد</string>
+    <string name="travel_status_exceeded">تجاوز الميزانية</string>
+    <string name="travel_active_badge">✈️ رحلة نشطة</string>
+    <string name="travel_spent_value">المصروف: %1$s</string>
+    <string name="travel_budget_value">الميزانية: %1$s</string>
+    <string name="travel_days_left">الأيام المتبقية</string>
+    <plurals name="travel_days_count">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <string name="travel_safe_daily_spend">الإنفاق اليومي الآمن</string>
+    <string name="travel_log_expense">تسجيل مصروف الرحلة</string>
+    <string name="travel_deactivate">إيقاف</string>
+    <string name="travel_delete_cd">حذف الرحلة</string>
+    <string name="travel_active_tap_pause">نشطة (اضغط للإيقاف المؤقت)</string>
+    <string name="travel_set_active">تعيين كرحلة نشطة</string>
+    <string name="travel_delete_title">حذف الرحلة؟</string>
+    <string name="travel_delete_message">سيتم حذف سجل الرحلة. ستبقى المعاملات المسجلة سابقًا في سجلك.</string>
+    <string name="travel_create_title">إنشاء رحلة سفر / إجازة</string>
+    <string name="travel_field_title">عنوان الرحلة</string>
+    <string name="travel_field_title_hint">مثال: إجازة الصيف في دبي</string>
+    <string name="travel_field_destination">بلد / مدينة الوجهة</string>
+    <string name="travel_field_destination_hint">مثال: الإمارات العربية المتحدة</string>
+    <string name="travel_field_budget">ميزانية الرحلة</string>
+    <string name="travel_field_budget_hint">مثال: 5000</string>
+    <string name="travel_set_active_now">تعيين كرحلة نشطة الآن</string>
+    <string name="travel_field_notes">ملاحظات (اختياري)</string>
+    <string name="travel_create_btn">إنشاء الرحلة</string>
+
+    <!-- Currency exchange -->
+    <string name="fx_title">صرف العملات</string>
+    <string name="fx_add_cd">إضافة عملية صرف</string>
+    <string name="fx_empty_title">لا توجد عمليات صرف</string>
+    <string name="fx_empty_desc">تتبع عمليات تبديل العملات بين الدينار والدولار والدرهم والريال ومحلات الصرافة.</string>
+    <string name="fx_record_first">تسجيل أول عملية صرف</string>
+    <string name="fx_history">سجل الصرف</string>
+    <string name="fx_total_exchanges">إجمالي عمليات الصرف</string>
+    <plurals name="fx_transactions_count">
+        <item quantity="zero">لا توجد معاملات</item>
+        <item quantity="one">معاملة واحدة</item>
+        <item quantity="two">معاملتان</item>
+        <item quantity="few">%1$d معاملات</item>
+        <item quantity="many">%1$d معاملة</item>
+        <item quantity="other">%1$d معاملة</item>
+    </plurals>
+    <string name="fx_total_fees">إجمالي الرسوم المدفوعة</string>
+    <string name="fx_sold">المباع</string>
+    <string name="fx_bought">المشترى</string>
+    <string name="fx_fee_value">الرسوم: %1$s</string>
+    <string name="fx_delete_title">حذف عملية الصرف؟</string>
+    <string name="fx_delete_message">سيتم حذف عملية الصرف هذه نهائيًا.</string>
+    <string name="fx_dialog_title">تسجيل عملية صرف</string>
+    <string name="fx_sold_section">العملة والمبلغ المباع</string>
+    <string name="fx_bought_section">العملة والمبلغ المشترى</string>
+    <string name="fx_sold_amount_hint">مثال: 500</string>
+    <string name="fx_received">المبلغ المستلم</string>
+    <string name="fx_received_hint">مثال: 705</string>
+    <string name="fx_rate_preview">سعر الصرف: 1 %1$s = %2$s %3$s</string>
+    <string name="fx_fee_optional">الرسوم (اختياري)</string>
+    <string name="fx_location_label">مكتب الصرافة / البنك / الصراف الآلي</string>
+    <string name="fx_location_hint">مثال: العلمي للصرافة (عمّان)</string>
+    <string name="fx_notes_optional">ملاحظات (اختياري)</string>
+
+    <!-- Deposit vault -->
+    <string name="deposit_toggle_balance_cd">إظهار أو إخفاء الرصيد</string>
+    <string name="deposit_wallet_available">المتاح في محفظة الجيب: %1$s</string>
+    <string name="deposit_transactions_title">معاملات الخزنة</string>
+    <string name="deposit_filter_all">الكل</string>
+    <string name="deposit_filter_purchases">المشتريات</string>
+    <string name="deposit_filter_deposits">الإيداعات</string>
+    <string name="deposit_filter_transfers">التحويلات</string>
+    <string name="deposit_empty_title">لا توجد معاملات في الخزنة بعد</string>
+    <string name="deposit_empty_desc">أودع أموالك في الخزنة الكبرى لبناء احتياطي بعيدًا عن الإنفاق اليومي.</string>
+    <string name="deposit_txn_default">معاملة الخزنة</string>
+    <string name="deposit_type_purchase">شراء رأسمالي</string>
+    <string name="deposit_type_inflow">إيداع وارد</string>
+    <string name="deposit_type_transfer">تحويل الخزنة</string>
+    <string name="deposit_source_account">حساب المصدر</string>
+    <string name="deposit_source_direct">إيداع مباشر</string>
+    <string name="deposit_note_label">الوصف / ملاحظة المصدر</string>
+    <string name="deposit_note_hint">مثال: مخصصات الادخار، مكافأة</string>
+    <string name="deposit_confirm_deposit">تأكيد الإيداع</string>
+    <string name="deposit_asset_name">اسم الأصل / المشترى</string>
+    <string name="deposit_asset_hint">مثال: حصة عقارية، ذهب، حاسوب محمول</string>
+    <string name="deposit_confirm_purchase">تأكيد الشراء</string>
+    <string name="deposit_transfer_title">تحويل الأموال</string>
+    <string name="deposit_vault_to_wallet">الخزنة ← المحفظة</string>
+    <string name="deposit_wallet_to_vault">المحفظة ← الخزنة</string>
+    <string name="deposit_available_in_vault">المتاح في الخزنة: %1$s</string>
+    <string name="deposit_available_in_wallet">المتاح في المحفظة: %1$s</string>
+    <string name="deposit_note_optional">ملاحظة (اختياري)</string>
+
+    <!-- Transfer -->
+    <string name="transfer_insufficient_title">الرصيد غير كافٍ</string>
+    <string name="transfer_insufficient_message">رصيد %1$s غير كافٍ. المتاح: %2$s. هل تسمح بالرصيد السالب؟</string>
+    <string name="transfer_allow_negative">السماح بالسالب</string>
+    <string name="transfer_available">المتاح في %1$s: %2$s</string>
+    <string name="transfer_note_optional">ملاحظة (اختياري)</string>
+    <string name="transfer_from">من</string>
+    <string name="transfer_to">إلى</string>
+    <string name="transfer_date_value">التاريخ: %1$s</string>
+    <string name="transfer_update">تحديث التحويل</string>
+</resources>

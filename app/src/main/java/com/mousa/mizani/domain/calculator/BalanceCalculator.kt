@@ -35,7 +35,13 @@ data class MonthFinancialSummary(
     val currentBalances: AccountBalances,
     val periodLoansDeducted: Double = 0.0,
     val totalPaidLoans: Double = 0.0,
-    val paidLoans: List<com.mousa.mizani.data.database.dao.PaidLoanInfo> = emptyList()
+    val paidLoans: List<com.mousa.mizani.data.database.dao.PaidLoanInfo> = emptyList(),
+    /** The part of [periodExpense] recorded from recurring items (rent, bills, subscriptions). */
+    val periodRecurringExpense: Double = 0.0,
+    /** Income before paid loans are taken off it; [periodIncome] is what is left after them. */
+    val grossIncome: Double = 0.0,
+    /** What the period left in cash and bank, and why it differs from [periodNet]. */
+    val remaining: MonthRemaining = MonthRemaining()
 ) {
     val hasTransfers: Boolean get() =
         transferImpact.cash != 0.0 || transferImpact.bank != 0.0
@@ -97,6 +103,7 @@ class BalanceCalculator @Inject constructor(
     ): MonthFinancialSummary {
         var rawIncome = 0.0
         var periodExpense = 0.0
+        var periodRecurringExpense = 0.0
         var cashIncome = 0.0
         var bankIncome = 0.0
         var cashExpense = 0.0
@@ -137,6 +144,7 @@ class BalanceCalculator @Inject constructor(
                         // Excluded: deducts from respective account balance only
                     } else {
                         periodExpense += transaction.amount
+                        if (transaction.recurringId != null) periodRecurringExpense += transaction.amount
                         when (transaction.accountType) {
                             AccountType.CASH -> cashExpense += transaction.amount
                             AccountType.BANK -> bankExpense += transaction.amount
@@ -189,7 +197,10 @@ class BalanceCalculator @Inject constructor(
             currentBalances = currentBalances,
             periodLoansDeducted = totalLoansDeducted,
             totalPaidLoans = totalPaidLoans,
-            paidLoans = paidLoans
+            paidLoans = paidLoans,
+            periodRecurringExpense = periodRecurringExpense,
+            grossIncome = rawIncome,
+            remaining = MonthRemaining.of(periodTransactions, periodIncome, periodExpense)
         )
     }
 
@@ -227,7 +238,7 @@ class BalanceCalculator @Inject constructor(
         val transferIn = transactionRepository.getTotalTransferInExcluding(account, excludeTransactionId)
         val walletOut = transactionRepository.getTotalWalletMoveOutExcluding(account, excludeTransactionId)
         val walletIn = transactionRepository.getTotalWalletMoveInExcluding(account, excludeTransactionId)
-        return opening + income - expense - transferOut + transferIn - walletOut + walletIn
+        return withoutRoundingNoise(opening + income - expense - transferOut + transferIn - walletOut + walletIn)
     }
 
     private suspend fun computeBalance(account: AccountType): Double {
@@ -239,7 +250,7 @@ class BalanceCalculator @Inject constructor(
         val transferIn = transactionRepository.getTotalTransferIn(account)
         val walletOut = transactionRepository.getTotalWalletMoveOut(account)
         val walletIn = transactionRepository.getTotalWalletMoveIn(account)
-        return opening + income - expense - transferOut + transferIn - walletOut + walletIn
+        return withoutRoundingNoise(opening + income - expense - transferOut + transferIn - walletOut + walletIn)
     }
 
     private suspend fun getOpeningBalance(account: AccountType): Double {

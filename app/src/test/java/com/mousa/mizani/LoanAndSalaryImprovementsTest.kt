@@ -1,5 +1,6 @@
 ﻿package com.mousa.mizani
 
+import com.mousa.mizani.presentation.common.MessageText
 import com.mousa.mizani.data.database.dao.MonthlyLoanPaymentDao
 import com.mousa.mizani.data.database.dao.TransactionDao
 import com.mousa.mizani.data.database.entities.AccountType
@@ -168,7 +169,7 @@ class LoanAndSalaryImprovementsTest {
         Mockito.`when`(balanceCalculator.getAvailableBalance(AccountType.BANK)).thenReturn(200.0)
 
         var callbackSuccess: Boolean? = null
-        var callbackError: String? = null
+        var callbackError: MessageText? = null
 
         viewModel.deductAndPayLoan(10L, customAmount = 500.0) { success, errorMsg ->
             callbackSuccess = success
@@ -179,7 +180,24 @@ class LoanAndSalaryImprovementsTest {
 
         assertFalse(callbackSuccess == true)
         assertNotNull(callbackError)
-        assertTrue(callbackError!!.contains("Insufficient Bank balance"))
+        assertEquals(R.string.loan_insufficient_balance, callbackError?.resId)
+        assertEquals(MessageText(R.string.account_bank), callbackError?.args?.firstOrNull())
+        assertNull(fakeLoanRepository.deductedPaymentId)
+    }
+
+    @Test
+    fun deductAndPayLoan_alreadyPaidMonth_isNotPaidAgain() = runTest {
+        val viewModel = LoansViewModel(fakeLoanRepository, userPreferences, balanceCalculator, periodCalculator)
+        fakeLoanRepository.paymentById = MonthlyLoanPayment(
+            id = 10L, loanConfigId = 1L, monthKey = "2026-09", amount = 500.0,
+            accountType = AccountType.BANK, isPaid = true
+        )
+        var callbackSuccess: Boolean? = null
+
+        viewModel.deductAndPayLoan(10L, customAmount = 450.0) { success, _ -> callbackSuccess = success }
+        testScheduler.advanceUntilIdle()
+
+        assertTrue(callbackSuccess == true)
         assertNull(fakeLoanRepository.deductedPaymentId)
     }
 
@@ -206,7 +224,7 @@ class LoanAndSalaryImprovementsTest {
         Mockito.`when`(balanceCalculator.getAvailableBalance(AccountType.BANK)).thenReturn(1000.0)
 
         var callbackSuccess: Boolean? = null
-        var callbackError: String? = null
+        var callbackError: MessageText? = null
 
         viewModel.deductAndPayLoan(10L, customAmount = 500.0) { success, errorMsg ->
             callbackSuccess = success

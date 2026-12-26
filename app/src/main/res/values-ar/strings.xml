@@ -16,6 +16,17 @@
     <string name="cancel">إلغاء</string>
     <string name="delete">حذف</string>
     <string name="ok">موافق</string>
+    <string name="subcategories_manage">التصنيفات الفرعية</string>
+    <string name="subcategories_title">%1$s: التصنيفات الفرعية</string>
+    <string name="subcategories_empty">لا توجد تصنيفات فرعية لهذا التصنيف.</string>
+    <string name="subcategories_delete_unused">حذف غير المستخدمة (%1$d)</string>
+    <string name="subcategory_used">مستخدم في معاملات</string>
+    <string name="subcategory_not_used">غير مستخدم</string>
+    <string name="subcategory_delete_title">حذف %1$s؟</string>
+    <string name="subcategory_delete_message">ستتم إزالته من القائمة.</string>
+    <string name="subcategory_delete_used_message">توجد معاملات محفوظة تستخدمه. ستحتفظ باسمه ومبالغها وتصنيفها، لكن لن تتمكن من اختياره من قائمة هذا التصنيف.</string>
+    <string name="subcategory_delete_failed">تعذّر حذف التصنيف الفرعي.</string>
+    <string name="subcategory_load_failed">تعذّر تحميل التصنيفات الفرعية.</string>
     <string name="settings">الإعدادات</string>
     <string name="no_transactions">لا توجد معاملات.</string>
     <string name="amount">المبلغ</string>
@@ -41,6 +52,9 @@
     <string name="export_saved">تم حفظ الملف</string>
     <string name="export_view_failed">لا يوجد تطبيق لفتح هذا الملف. جرّب حفظ في التنزيلات.</string>
     <string name="export_save_failed">تعذّر حفظ الملف. حاول مرة أخرى.</string>
+    <string name="export_failed">تعذّر إنشاء الملف. حاول مرة أخرى.</string>
+    <string name="balance_correction_failed">تعذّر تصحيح الرصيد. حاول مرة أخرى.</string>
+    <string name="balance_load_failed">تعذّر تحميل الأرصدة. حاول مرة أخرى.</string>
     <string name="export_format">صيغة التصدير</string>
     <string name="export">تصدير</string>
     <string name="import_csv">استيراد CSV</string>
@@ -129,14 +143,11 @@
 
     <!-- Navigation & Tabs -->
     <string name="nav_more">المزيد</string>
-    <string name="more_financial_tools">الأدوات المالية</string>
-    <string name="more_system_tools">النظام والإعدادات</string>
     <string name="account_bank">بنك</string>
     <string name="account_cash">نقد</string>
 
     <!-- Loans & Preserved Balance -->
     <string name="loans_title">القروض والالتزامات</string>
-    <string name="loans_subtitle">تهيئة القروض الثابتة وحجز الراتب وسداد الالتزامات</string>
     <string name="add_loan_config">إضافة قرض</string>
     <string name="preserved_for_loans_label">المحجوز للقروض</string>
     <string name="preserved_for_loans_hint">مبلغ محجوز تلقائياً من راتبك لتغطية أقساط قروض هذا الشهر.</string>
@@ -167,6 +178,10 @@
     <string name="pay_loans_btn">سداد القروض</string>
     <string name="loan_insufficient_balance">رصيد %1$s غير كافٍ. المتاح: %2$s، المطلوب: %3$s</string>
     <string name="deducting_from_account_label">سيتم الخصم من حساب: %1$s</string>
+    <string name="due_salary_question_title">هل هذا راتبك المتكرر؟</string>
+    <string name="due_salary_question_desc">%1$s (%2$s) مستحق بتاريخ %3$s. إذا كان هذا هو الراتب نفسه فسينتقل التذكير إلى موعده التالي، وإذا كان راتبًا آخر فسيبقى التذكير كما هو.</string>
+    <string name="due_salary_question_same">نعم، الراتب نفسه</string>
+    <string name="due_salary_question_different">لا، راتب آخر</string>
     <string name="start_new_month_title">بدء شهر جديد؟</string>
     <string name="start_new_month_desc">هل تريد بدء شهر راتب جديد اعتباراً من %1$s؟</string>
     <string name="bring_previous_balance">ترحيل رصيد الشهر السابق إلى الشهر الجديد</string>
@@ -201,7 +216,6 @@
 
     <!-- Debts & Receivables -->
     <string name="debts_tracker_title">سجل الديون</string>
-    <string name="debts_subtitle">متابعة الأموال التي أقرَضتها والأموال التي استدَنتها</string>
     <string name="debt_lent_header">دَين (مال أقرضته للغير)</string>
     <string name="debt_lent_explanation">أنت دفعت مالاً لشخص ما وهو مدين به لك.</string>
     <string name="debtor_name_label">اسم المدين (من يدين لك؟)</string>
@@ -245,7 +259,6 @@
 
     <!-- Categories & Budgets -->
     <string name="categories_budgets_title">التصنيفات والميزانية</string>
-    <string name="categories_budgets_subtitle">إدارة التصنيفات وحدود الصرف الشهرية</string>
     <string name="budget_warning_exceeded_title">تجاوزت الميزانية!</string>
     <string name="budget_warning_near_title">اقتراب من حد الميزانية</string>
     <string name="budget_warning_exceeded_desc">هذه المعاملة بمبلغ %1$s ستتجاوز ميزانية %2$s (%3$s من %4$s).</string>
@@ -263,7 +276,6 @@
     <string name="notif_budget_warning_desc">مصروفك في %1$s وصل إلى %2$s (يقترب من الحد %3$s).</string>
     <string name="notif_loan_title">تذكير بالقرض: %1$s</string>
     <string name="notif_loan_desc">لديك قسط قرض شهري بمبلغ %1$s (%2$s) في انتظار الخصم والسداد.</string>
-    <string name="settings_desc">اللغة، قفل التطبيق، الأرصدة والتصدير</string>
     <string name="time_optional">الوقت (اختياري)</string>
     <string name="notifications_disabled_desc">الإشعارات معطّلة. قم بتفعيلها لاستلام تذكيرات المصروفات اليومية وأقساط القروض وتنبيهات الميزانية.</string>
     <string name="enable_notifications_btn">تفعيل الإشعارات</string>
@@ -285,9 +297,24 @@
     <string name="add_transaction">إضافة</string>
     <string name="empty_transactions_desc">لم يتم العثور على أي معاملات للفترة أو الفلاتر المحددة. ابدأ بتسجيل مصروف أو دخل جديد.</string>
     <string name="add_new_transaction">إضافة معاملة</string>
-    <string name="more_screen_hub_title">مركز المال والأدوات</string>
-    <string name="more_screen_hub_desc">إدارة القروض، الديون، الفئات، وإعدادات النظام</string>
-    <string name="app_version_label">ميزاني • الإصدار 1.0.0</string>
+    <string name="more_group_everyday">المال اليومي</string>
+    <string name="more_group_plan_travel">التخطيط والسفر</string>
+    <string name="more_group_islamic">الأدوات الإسلامية</string>
+    <string name="more_group_app">التطبيق</string>
+    <string name="more_item_recurring">المتكررة</string>
+    <string name="more_item_budgets">الميزانيات والتصنيفات</string>
+    <string name="more_item_loans">القروض</string>
+    <string name="more_item_debts">الديون</string>
+    <string name="more_item_vault">خزنة الادخار</string>
+    <string name="more_item_trips">الرحلات</string>
+    <string name="more_item_exchange">صرف العملات</string>
+    <string name="more_item_price_memory">ذاكرة الأسعار</string>
+    <string name="more_item_runway">المدى المالي</string>
+    <string name="more_item_zakah">الزكاة</string>
+    <string name="more_item_sadaqah">حصالة الصدقة</string>
+    <string name="more_item_prayer">الصلاة والقبلة</string>
+    <string name="more_item_murabaha">المرابحة</string>
+    <string name="more_item_help">المساعدة والدليل</string>
     <string name="offline_storage_secure">تخزين محلي آمن وبدون إنترنت</string>
     <string name="financial_insights_title">رؤى مالية ذكية</string>
     <string name="insight_high_spending">إنفاق مرتفع: لقد استخدمت %1$d%% من دخلك هذا الشهر. يُنصح بترشيد المصاريف غير الضرورية.</string>
@@ -319,16 +346,15 @@
     <string name="delete_recurring_confirm_desc">هل أنت متأكد من حذف هذه المعاملة المتكررة؟ المعاملات المسجلة سابقاً في السجل لن تتأثر.</string>
     <string name="net_surplus_label">فائض شهري صافي</string>
     <string name="net_deficit_label">عجز شهري صافي</string>
-    <string name="onboarding_title_1">تتبع النقد والحسابات البنكية</string>
-    <string name="onboarding_desc_1">حافظ على دقة أرصدتك النقدية والبنكية في مكان واحد وبشكل فوري بكل سهولة.</string>
-    <string name="onboarding_title_2">رؤى مالية ذكية</string>
-    <string name="onboarding_desc_2">احصل على تنبيهات عجز مسبقة، حدود الميزانيات، وإرشادات إنفاق ذكية.</string>
-    <string name="onboarding_title_3">خاص ومحلي بنسبة 100%</string>
-    <string name="onboarding_desc_3">لا توجد خوادم سحابية. بياناتك مشفرة ومحمية بالبصمة على جهازك فقط.</string>
+    <string name="onboarding_title_1">أموالك في مكان واحد</string>
+    <string name="onboarding_desc_1">اعرف رصيدك النقدي والبنكي كما هو فعلاً، مع فصل المال المخصص جانباً.</string>
+    <string name="onboarding_title_2">اعرف موقفك</string>
+    <string name="onboarding_desc_2">تخبرك النظرة العامة كل يوم إن كنت تسير بالوتيرة الصحيحة هذا الشهر.</string>
+    <string name="onboarding_title_3">خاص وآمن</string>
+    <string name="onboarding_desc_3">كل شيء يبقى على هاتفك. لا حساب ولا سحابة.</string>
     <string name="onboarding_skip">تخطي</string>
     <string name="onboarding_next">التالي</string>
     <string name="onboarding_get_started">ابدأ الآن</string>
-    <string name="onboarding_app_guide">دليل التطبيق والترحيب</string>
     <string name="monthly_comparison_title">مقارنة شهرية</string>
     <string name="comparison_this_month">هذا الشهر</string>
     <string name="comparison_last_month">الشهر الماضي</string>
@@ -368,14 +394,13 @@
     <string name="alert_loan_desc">تذكيرات عند استحقاق دفعات القروض الشهرية بحسب دورة الراتب أو الشهر الميلادي.</string>
     <string name="alert_debt_title">الديون والالتزامات</string>
     <string name="alert_debt_desc">تنبيهات للمبالغ المستدانة وتواريخ السداد المحددة.</string>
-    <string name="alert_salary_title">الراتب والفواتير المتكررة</string>
-    <string name="alert_salary_desc">تذكيرات تسجيل نزول الراتب الشهري والاشتراكات الدورية.</string>
+    <string name="alert_salary_title">إشعارات الهاتف للراتب والمعاملات المتكررة</string>
+    <string name="alert_salary_desc">تذكيرات على الهاتف لجميع المعاملات المتكررة، ومنها الراتب والفواتير والاشتراكات. سيظل التطبيق يسألك من داخله حتى عند إيقاف هذا الخيار. ستظل تظهر إشعارات القيود المضافة تلقائيًا أو التي تعذّرت إضافتها.</string>
     <string name="alert_budget_title">تحذيرات الميزانية</string>
     <string name="alert_budget_desc">تحذيرات ذكية عند الاقتراب من الحد الأقصى لميزانية الفئة أو تجاوزه.</string>
     <string name="alert_daily_title">تذكير التسجيل اليومي</string>
     <string name="alert_daily_desc">تذكير مسائي هادئ في حال لم تسجل أي مصروف خلال اليوم للحفاظ على عاداتك المالية.</string>
     <string name="manage_notifications_btn">إعدادات التنبيهات والإشعارات</string>
-    <string name="manage_notifications_desc">التحكم في كافة تنبيهات التطبيق، التذكيرات الدورية والتسجيل اليومي</string>
 
     <!-- Split Transactions & Receipt Attachment -->
     <string name="split_transaction_title">تقسيم المعاملة</string>
@@ -406,16 +431,13 @@
     <string name="camera_permission_required">إذن الكاميرا مطلوب لالتقاط صور الفواتير</string>
 
     <!-- Islamic Finance & Tools -->
-    <string name="more_islamic_tools">المالية الإسلامية والأدوات</string>
     <string name="zakah_calculator_title">حاسبة الزكاة الشرعية</string>
-    <string name="zakah_calculator_subtitle">حساب زكاة المال بنسبة 2.5% ومقارنتها بالنصاب</string>
     <string name="zakah_due_label">مقدار الزكاة الواجب إخراجها</string>
     <string name="zakah_below_nisab_label">دون حد النصاب (لا تجب الزكاة)</string>
     <string name="zakah_nisab_threshold_info">حد النصاب الشرعي (85غ ذهب): %1$s</string>
     <string name="record_zakah_payment_btn">تسجيل إخراج الزكاة</string>
     <string name="zakah_breakdown_header">تفاصيل الأموال والالتزامات</string>
     <string name="prayer_qiblah_title">مواقيت الصلاة والقبلة</string>
-    <string name="prayer_qiblah_subtitle">مواقيت دقيقة وبوصلة الكعبة دون إنترنت</string>
     <string name="select_city_label">تحديد المدينة / الموقع</string>
     <string name="upcoming_prayer_label">الصلاة القادمة</string>
     <string name="daily_prayer_schedule">مواقيت الصلوات اليومية</string>
@@ -463,35 +485,35 @@
     <string name="pacing_info_early_cycle_title">المصاريف الكبيرة في بداية الدورة</string>
     <string name="pacing_info_early_cycle_desc">في الأيام الأولى من الدورة (مثل الأيام 1 إلى 5)، تكون المصاريف الكبيرة مقدماً مثل الإيجار أو الفواتير شائعة وطبيعية. يتعرف النظام على هذه المدفوعات ويحسب المخصص اليومي الآمن للأيام المتبقية دون إصدار توقعات خطية غير واقعية.</string>
     <string name="pacing_info_safe_spend_title">المصروف اليومي الآمن</string>
-    <string name="pacing_info_safe_spend_desc">الحد الموصى به يومياً لما تبقى من أيام الدورة: (الميزانية المتبقية ÷ الأيام المتبقية). الإنفاق ضمن هذا المعدل يضمن إنهاء الدورة بفائض مالي إيجابي.</string>
+    <string name="pacing_info_safe_spend_desc">المبلغ الذي يمكنك صرفه كل يوم حتى نهاية الفترة: المال المتبقي ÷ الأيام المتبقية مع اليوم. لا يزيد المال المتبقي أبداً عمّا هو موجود فعلاً في النقد والبنك، لذلك يقلّ إذا انتهى الشهر الماضي بعجز.</string>
     <string name="pacing_info_projection_title">الفائض أو العجز المتوقع</string>
-    <string name="pacing_info_projection_desc">الرصيد الصافي المتوقع عند انتهاء الدورة المالية، ويُحسب بمقارنة الميزانية بالمصروفات الحالية والمعدل الواقعي للأيام المتبقية.</string>
+    <string name="pacing_info_projection_desc">ما يُتوقع أن يتبقى لديك عند نهاية الفترة إذا استمر صرفك اليومي بالمعدل الحالي. الفواتير المتكررة المدفوعة لا تُكرَّر في التوقع.</string>
     <string name="pacing_info_close">فهمت ذلك</string>
 
     <!-- Pacing Status Details Guide -->
     <string name="pacing_guide_title">دليل حالات وتيرة الصرف والمعادلات</string>
     <string name="pacing_guide_subtitle">الشروط الرياضية الدقيقة والتوجيهات المالية لكل حالة</string>
     <string name="pacing_status_super_saver">توفير فائق (Super Saver)</string>
-    <string name="pacing_status_super_saver_condition">السرعة &lt; 0.50x • الصرف بأقل من نصف المعدل الزمني</string>
+    <string name="pacing_status_super_saver_condition" formatted="false">يُتوقع أن تنهي الفترة ومعك 20% أو أكثر من الميزانية</string>
     <string name="pacing_status_super_saver_desc">تظهر عندما تكون المصاريف منخفضة جداً مقارنة بالأيام المنقضية. متوقع فائض مالي ممتاز بنهاية الدورة.</string>
     <string name="pacing_status_optimal">إيقاع صحي ومثالي (Optimal)</string>
-    <string name="pacing_status_optimal_condition">السرعة بين 0.50x و 1.10x • الصرف متوافق مع الأيام المنقضية (±10%)</string>
+    <string name="pacing_status_optimal_condition" formatted="false">يُتوقع أن تنهي الفترة ومعك من 0% إلى 20% من الميزانية</string>
     <string name="pacing_status_optimal_desc">تظهر عندما تسير المصاريف بتوازن تام مع الجدول الزمني. لا حاجة لتعديلات لإنهاء الدورة ضمن الميزانية.</string>
     <string name="pacing_status_moderate">وتيرة مرتفعة قليلاً (Moderate Burn)</string>
-    <string name="pacing_status_moderate_condition">السرعة بين 1.10x و 1.35x (أو &gt;1.25x ببداية الدورة) • تسبق الوقت الزمني</string>
+    <string name="pacing_status_moderate_condition" formatted="false">عجز متوقع حتى 15% من الميزانية (أو أي عجز في الأيام 1–5)</string>
     <string name="pacing_status_moderate_desc" formatted="false">تظهر عندما يسبق الإنفاق الوقت بنسبة 10% إلى 35%. التزم بالحد اليومي الآمن لاستعادة التوازن بسهولة.</string>
     <string name="pacing_status_high">سرعة إنفاق عالية (High Burn)</string>
-    <string name="pacing_status_high_condition">السرعة &gt; 1.35x • وتيرة الإنفاق أسرع بـ 35% من المعدل الآمن</string>
+    <string name="pacing_status_high_condition" formatted="false">عجز متوقع أكثر من 15% من الميزانية</string>
     <string name="pacing_status_high_desc">تظهر عند تسارع الصرف بشكل ملحوظ عن الزمن. أجّل المشتريات غير الضرورية والتزم بالحد اليومي لتجنب العجز.</string>
     <string name="pacing_status_deficit">تنبيه عجز حرج (Deficit Alert)</string>
-    <string name="pacing_status_deficit_condition">المصروف المستهلك ≥ 100% • المصاريف تجاوزت الميزانية المتاحة</string>
+    <string name="pacing_status_deficit_condition">نفدت الميزانية، أو لم يتبقَّ شيء في النقد والبنك</string>
     <string name="pacing_status_deficit_desc">تظهر عند وصول المصاريف إلى 100% أو أكثر من الميزانية المتاحة. يجب حصر المصاريف القادمة في الضروريات القصوى فقط.</string>
     <string name="pacing_status_active_now">الحالة الحالية الآن</string>
 
-    <string name="onboarding_title_4">تحليلات ومقارنات تفصيلية</string>
-    <string name="onboarding_desc_4">قارن المصاريف شهراً بشهر، واستكشف محركات التصنيفات الفرعية، وقم بفلترة سجل المعاملات السنوي حسب أي شهر محدد.</string>
-    <string name="onboarding_title_5">وتيرة ذكية وحد يومي آمن</string>
-    <string name="onboarding_desc_5">تعرف على مخصصك اليومي الآمن للصرف باستمرار، مع موازنة المدفوعات المبكرة وتنبيهات وتيرة الصرف الاستباقية.</string>
+    <string name="onboarding_title_4">السجل والإحصاءات</string>
+    <string name="onboarding_desc_4">قارن بين الأشهر واكتشف ما يرفع مصروفك.</string>
+    <string name="onboarding_title_5">خطة الراتب والميزانيات</string>
+    <string name="onboarding_desc_5">اعرف ما يجب أن يغطيه كل راتب، وما بقي لك لتنفقه بحرية.</string>
 
     <!-- Expanded Onboarding & App Guide (Arabic) -->
     <string name="onboarding_step_format">خطوة %1$d من %2$d</string>
@@ -499,68 +521,73 @@
     <string name="onboarding_pro_tip_label">نصيحة ذكية</string>
 
     <!-- Page 1: Accounts & Vault -->
-    <string name="onboarding_tag_1">الحسابات والخزائن</string>
-    <string name="onboarding_h1_1">محفظة الكاش اليومي: تتبع النقود الفعلية في يدك بشكل منفصل عن البنوك</string>
-    <string name="onboarding_h1_2">الخزينة المحمية: احفظ المدخرات طويلة الأجل؛ والسحب منها لا يقلل ميزانيتك الشهرية</string>
-    <string name="onboarding_h1_3">تحويلات فورية: انقل الأموال بين الحسابات بسهولة وبدون أي تعقيد</string>
-    <string name="onboarding_tip_1">احفظ الفوائض المالية في الخزينة لحمايتها من المصاريف الاندفاعية اليومية.</string>
+    <string name="onboarding_tag_1">الحسابات</string>
+    <string name="onboarding_h1_1">النقد والبنك: يتحدث الرصيد مع كل عملية</string>
+    <string name="onboarding_h1_2">المحفظة: مال مخصص لوقت لاحق، خارج مصروفك الشهري</string>
+    <string name="onboarding_h1_3">خزنة الادخار والتحويل: احفظ مدخراتك وانقل المال بين حساباتك</string>
+    <string name="onboarding_tip_1">اضبط رصيدك الافتتاحي للنقد والبنك من الإعدادات، أرصدة الحسابات، لتبدأ كل المجاميع صحيحة.</string>
 
     <!-- Page 2: Financial Insights -->
-    <string name="onboarding_tag_2">الذكاء المالي</string>
-    <string name="onboarding_h2_1">المصروف اليومي الآمن: مخصص يومي حي ومحدد وفقاً للأيام المتبقية في دورتك</string>
-    <string name="onboarding_h2_2">محرك وتيرة الصرف الخماسي: تنبيهات استباقية من التوفير الفائق حتى العجز الحرج</string>
-    <string name="onboarding_h2_3">موازنة بداية الدورة: المدفوعات الكبيرة المبكرة (الإيجار، الفواتير) لا تسبب إنذارات زائفة</string>
-    <string name="onboarding_tip_2">اضغط على زر المعلومات في بطاقة الذكاء المالي للاطلاع على معادلات حالات وتيرة الصرف الخمس.</string>
+    <string name="onboarding_tag_2">رؤى</string>
+    <string name="onboarding_h2_1">الإنفاق اليومي الآمن: ما يمكنك إنفاقه كل يوم حتى راتبك القادم</string>
+    <string name="onboarding_h2_2">حالة الوتيرة: خمسة مستويات، من التوفير الجيد إلى العجز، مع تحذير مبكر</string>
+    <string name="onboarding_h2_3">الدفعات الكبيرة في بداية الشهر، كالإيجار، لا تطلق تحذيرات خاطئة</string>
+    <string name="onboarding_tip_2">اضغط زر المعلومات في بطاقة الرؤى لترى كيف تُحسب كل حالة.</string>
 
     <!-- Page 3: Comparisons & Analytics -->
-    <string name="onboarding_tag_3">التحليلات العميقة</string>
-    <string name="onboarding_h3_1">الشجرة التوسعية: افتح أي تصنيف رئيسي لرؤية كافة التصنيفات الفرعية وأشرطة النسب</string>
-    <string name="onboarding_h3_2">فلترة السجل السنوي بالشهور: حدد معاملات أي شهر محدد ضمن السجل السنوي فوراً</string>
-    <string name="onboarding_h3_3" formatted="false">تشخيص القفزات المالية: تمييز تلقائي للتصنيفات التي تقفز >30% مع إظهار المتاجر المسؤولة</string>
-    <string name="onboarding_tip_3">اضغط على أي تصنيف فرعي في المقارنة لاستعراض تفاصيل المعاملات وصور الإيصالات المكبرة.</string>
+    <string name="onboarding_tag_3">التحليل</string>
+    <string name="onboarding_h3_1">كل فئة تتفرع إلى فئاتها الفرعية</string>
+    <string name="onboarding_h3_2">شهر مقابل شهر: اعرف ما الذي ارتفع ولماذا</string>
+    <string name="onboarding_h3_3">ابحث في سجلك وصفّه، وصدّره إلى Excel أو PDF أو CSV</string>
+    <string name="onboarding_tip_3">اضغط على فئة فرعية في المقارنة لترى المشتريات وراءها.</string>
 
     <!-- Page 4: Split Receipts & Debts -->
-    <string name="onboarding_title_6">تقسيم الفواتير والقروض</string>
-    <string name="onboarding_desc_6">قسّم الفاتورة الواحدة بين تصنيفات متعددة وتتبع من يدين لك بالمال بسهولة تامة.</string>
-    <string name="onboarding_tag_4">التقسيم والديون</string>
-    <string name="onboarding_h4_1">تقسيم الإيصالات متعددة البنود: فاتورة واحدة تتوزع بين البقالة، والمنزل، والشخصي</string>
-    <string name="onboarding_h4_2">تخصيص الديون: المبالغ المُقرضة تُسجل لجهات الاتصال دون تلويث تقارير مصاريفك</string>
-    <string name="onboarding_h4_3">تمويل المرابحة الإسلامية: حساب نسب الأرباح البنكية وجداول الأقساط ومواعيد السداد</string>
-    <string name="onboarding_tip_4">فعّل خيار \'تقسيم المعاملة\' في شاشة الإضافة لتقسيم أي دفعة بين تصنيفات أو جهات متعددة.</string>
+    <string name="onboarding_title_6">سجّل في ثوانٍ</string>
+    <string name="onboarding_desc_6">أضف مصروفاً أو دخلاً مع فئته، وأرفق الإيصال إن شئت.</string>
+    <string name="onboarding_tag_4">التسجيل</string>
+    <string name="onboarding_h4_1">الفئات والفئات الفرعية: اعرف أين يذهب مالك بالضبط</string>
+    <string name="onboarding_h4_2">قسّم دفعة واحدة على عدة فئات</string>
+    <string name="onboarding_h4_3">رسائل البنك: الصق رسالة البنك لتعبئة التفاصيل</string>
+    <string name="onboarding_tip_4">استخدم زر + في الشاشات الرئيسية، أو أداة الإضافة السريعة على شاشة الهاتف الرئيسية.</string>
 
     <!-- Page 5: Bank SMS & Auto Deductions -->
-    <string name="onboarding_title_7">رسائل البنوك والمصاريف الدورية</string>
-    <string name="onboarding_desc_7">التقط حركات البطاقات مباشرة من رسائل البنك النصية ودع المصاريف الدورية تُسجل تلقائياً.</string>
-    <string name="onboarding_tag_5">الأتمتة الذكية</string>
-    <string name="onboarding_h5_1">محلل رسائل بنوك الأردن والخليج: استيراد بنقرة واحدة من البنك العربي، الاتحاد، الإسكان، الراجحي وغيرها</string>
-    <string name="onboarding_h5_2">الخصم التلقائي بالخلفية: تسجيل الإيجار والاشتراكات آلياً فور حلول موعد استحقاقها</string>
-    <string name="onboarding_h5_3">إشعارات مثبتة بالواجهة: تثبيت التنبيهات المهمة حتى لا يتم مسحها بالخطأ</string>
-    <string name="onboarding_tip_5">الصق أي رسالة نصية من البنك مباشرة في شاشة الإضافة لتعبئة الحقول بلمسة واحدة.</string>
+    <string name="onboarding_title_7">القروض والديون والمتكررة</string>
+    <string name="onboarding_desc_7">تُتابَع التزاماتك الشهرية عنك، فلا يفوتك شيء.</string>
+    <string name="onboarding_tag_5">الالتزامات</string>
+    <string name="onboarding_h5_1">القروض: قسط كل شهر، يُخصم من الدخل عندما يقتطعه البنك</string>
+    <string name="onboarding_h5_2">الديون: ما أقرضته أو تدين به، بعيداً عن مصاريفك</string>
+    <string name="onboarding_h5_3">المتكررة: تذكير عند استحقاق الفاتورة، وتُضاف عنك فقط إن فعّلت ذلك</string>
+    <string name="onboarding_tip_5">ادفع القسط من تذكيره، فيظهر مدفوعاً في خطة راتبك أيضاً.</string>
 
     <!-- Page 6: Travel Mode & Multi-Currency -->
-    <string name="onboarding_title_8">وضع السفر والعملات المتعددة</string>
-    <string name="onboarding_desc_8">سافر بثقة تامة مع أسعار صرف فورية بدون إنترنت وميزانيات مستقلة لكل رحلة.</string>
-    <string name="onboarding_tag_6">السفر والعملات</string>
-    <string name="onboarding_h6_1">6 عملات مدعومة: تحويل سلس بدون إنترنت بين الدينار، الدولار، الريال، الدرهم، اليورو، والجنيه</string>
-    <string name="onboarding_h6_2">ميزانية مستقلة للرحلات: عزل مصاريف الإجازات حتى لا تؤثر على ميزانيتك الشهرية المعتادة</string>
-    <string name="onboarding_h6_3">سجل صرف العملات: توثيق عمليات الصرف بين حساباتك البنكية أو النقد الأجنبي</string>
-    <string name="onboarding_tip_6">أنشئ رحلة سفر قبل الانطلاق ليتم ربط كافة مصاريف الإجازة بميزانيتها المخصصة تلقائياً.</string>
+    <string name="onboarding_title_8">السفر والأدوات</string>
+    <string name="onboarding_desc_8">افصل الرحلات والعملات والأسعار عن مصروفك اليومي.</string>
+    <string name="onboarding_tag_6">الأدوات</string>
+    <string name="onboarding_h6_1">الرحلات: ميزانية لكل رحلة، فلا تُربك العطلات أشهرك</string>
+    <string name="onboarding_h6_2">صرف العملات وذاكرة الأسعار: تابع الأسعار وتكلفة الأشياء</string>
+    <string name="onboarding_h6_3">مدة الأمان: كم شهراً تكفيك مدخراتك</string>
+    <string name="onboarding_tip_6">أنشئ الرحلة قبل السفر، لتُحفظ مصاريفها معها.</string>
 
     <!-- Page 7: Islamic Finance & Sadaqah Jar -->
-    <string name="onboarding_title_9">الزكاة وحصّالة الصدقة</string>
-    <string name="onboarding_desc_9">عزز ثقافة العطاء مع تقريب الفكة التلقائي للصدقة وحساب دقيق للزكاة الشرعية.</string>
-    <string name="onboarding_tag_7">المالية الإسلامية</string>
-    <string name="onboarding_h7_1">حصّالة الصدقة الافتراضية: تقريب المشتريات لأقرب دينار وتجميع الفكة مع تذكير صباح الجمعة</string>
-    <string name="onboarding_h7_2">حاسبة حول الزكاة القمري: احتساب الأموال الزكوية عبر السيولة البنكية وجرامات الذهب</string>
-    <string name="onboarding_h7_3">نصاب ديناميكي: تقييم حي ومباشر وفق أسعار الذهب والفضة الشرعية</string>
-    <string name="onboarding_tip_7">يمكنك تفريغ حصّالة الصدقة في أي وقت وتسجيلها كمعاملة خيرية للجهة التي تفضلها.</string>
+    <string name="onboarding_title_9">التمويل الإسلامي</string>
+    <string name="onboarding_desc_9">أعطِ وخطط بما يوافق دينك.</string>
+    <string name="onboarding_tag_7">إسلامي</string>
+    <string name="onboarding_h7_1">الزكاة: احسب ما يجب في مالك وذهبك</string>
+    <string name="onboarding_h7_2">حصالة الصدقة: اجمع مبالغ صغيرة وتصدّق بها متى شئت</string>
+    <string name="onboarding_h7_3">أوقات الصلاة والقبلة، وحاسبة المرابحة</string>
+    <string name="onboarding_tip_7">عند إفراغ حصالة الصدقة تُسجَّل مصروفَ صدقة.</string>
 
     <!-- Page 8: Widgets & Privacy -->
-    <string name="onboarding_tag_8">الويدجت والخصوصية</string>
-    <string name="onboarding_h8_1">ويدجت وتيرة الراتب (4×2): رصيدك الحي، الأيام المتبقية للراتب، ومصروفك اليومي الآمن</string>
-    <string name="onboarding_h8_2">ويدجت الإضافة السريعة (2×1): مجموع مصاريف اليوم وزر فوري لتسجيل المعاملات</string>
-    <string name="onboarding_h8_3" formatted="false">100% بدون إنترنت وبصمة آمنة: لا سيرفرات ولا حسابات سحابية؛ مشفر بالكامل ببصمتك</string>
-    <string name="onboarding_tip_8">أضف كِلا الويدجت لشاشتك الرئيسية لمتابعة وضعك المالي فوراً وبدون الحاجة لفتح التطبيق.</string>
+    <string name="onboarding_tag_8">الخصوصية</string>
+    <string name="onboarding_h8_1">قفل التطبيق ببصمتك</string>
+    <string name="onboarding_h8_2">نسخ احتياطية وتصدير تحتفظ بها بنفسك</string>
+    <string name="onboarding_h8_3">أدوات الشاشة الرئيسية: وتيرة شهرك، والإضافة السريعة</string>
+    <string name="onboarding_tip_8">صدّر نسخة احتياطية قبل تغيير الهاتف أو إعادة تثبيت التطبيق. صور الإيصالات ليست ضمن النسخة.</string>
+    <string name="onboarding_tag_9">التخطيط</string>
+    <string name="onboarding_h9_1">شهرك المعتاد: مقترح من أشهرك الأخيرة، جاهز مع كل راتب</string>
+    <string name="onboarding_h9_2">المخطط مقابل الفعلي: الأخضر متبقٍ والأحمر تجاوز، لكل فئة</string>
+    <string name="onboarding_h9_3">الميزانيات: حد إنفاق لكل فئة، مع تنبيه عند الاقتراب منه</string>
+    <string name="onboarding_tip_9">اضغط على أي مبلغ في الخطة لتحدده بنفسك. و× يستبعد البند من هذا الراتب فقط.</string>
 
     <!-- Full App Backup & Migration -->
     <string name="full_backup_title">نسخة احتياطية شاملة (لنقل البيانات لجهاز آخر)</string>
@@ -571,10 +598,10 @@
     <string name="full_backup_import_confirm_desc">سيتم استبدال بيانات التطبيق والإعدادات الحالية ببيانات ملف النسخة الاحتياطية. هل أنت متأكد من المتابعة؟</string>
     <string name="full_backup_success">تمت استعادة النسخة بنجاح: %1$d معاملة، %2$d تصنيف، %3$d قرض، وكافة الإعدادات.</string>
     <string name="full_backup_error">فشلت استعادة النسخة الاحتياطية: %1$s</string>
+    <string name="full_backup_settings_failed">تمت استعادة السجلات: %1$d معاملة، %2$d تصنيف، %3$d قرض. لكن لم تتم استعادة الإعدادات، بما فيها الأرصدة الافتتاحية. استعد الملف نفسه مرة أخرى لإعادة المحاولة.</string>
     <string name="full_backup_fixed_records">تم تخطي أو إصلاح %1$d من السجلات التالفة في البيانات القديمة.</string>
     <!-- Great Wallet (Deposit Vault) & Expense Exclusions -->
     <string name="deposit_vault_title">الخزنة (المحفظة الكبرى)</string>
-    <string name="deposit_vault_subtitle">رأس المال ومدخرات الأصول المحفوظة بأمان خارج السيولة اليومية</string>
     <string name="deposit_vault_balance">رصيد الخزنة الكبرى</string>
     <string name="deposit_vault_total_deposited">إجمالي المودع</string>
     <string name="deposit_vault_total_spent">المشتريات الرأسمالية</string>
@@ -613,8 +640,8 @@
     <string name="sticky_daily_desc">إبقاء تذكير الساعة 9 مساءً مثبتاً حتى تقوم بتسجيل مصاريفك اليومية.</string>
     <string name="sticky_budget_title">تثبيت تنبيهات الميزانية</string>
     <string name="sticky_budget_desc">إبقاء تنبيه تجاوز حد الميزانية معلقاً في شريط الإشعارات لتجنب تجاهله.</string>
-    <string name="sticky_loan_title">تثبيت تذكيرات القروض والديون</string>
-    <string name="sticky_loan_desc">إبقاء مواعيد استحقاق الدفعات مثبتة لتجنب نسيان موعد السداد.</string>
+    <string name="sticky_loan_title">تثبيت تذكيرات القروض</string>
+    <string name="sticky_loan_desc">إبقاء مواعيد استحقاق دفعات القروض مثبتة لتجنب نسيان موعد السداد.</string>
     <string name="sticky_salary_title">تثبيت إشعارات الراتب والمصاريف الدورية</string>
     <string name="sticky_salary_desc">إبقاء إشعارات استلام الراتب والخصم التلقائي مثبتة في شريط التنبيهات.</string>
 
@@ -622,5 +649,408 @@
     <string name="all_months">جميع الأشهر</string>
     <string name="filter_by_month">تصفية حسب الشهر</string>
     <string name="month_filter_label">الشهر</string>
-</resources>
+    <string name="recurring_auto_add_title">إضافة المعاملة تلقائياً</string>
+    <string name="recurring_auto_add_on_desc">مفعّل: تُسجّل المعاملة تلقائياً عند استحقاقها.</string>
+    <string name="recurring_auto_add_off_desc">متوقف: يصلك تذكير فقط. اضغط عليه للمراجعة والحفظ.</string>
+    <string name="recurring_mode_auto">إضافة تلقائية</string>
+    <string name="recurring_mode_remind">تذكير فقط</string>
+    <string name="notif_recurring_payment_due_title">دفعة مستحقة</string>
+    <string name="notif_recurring_income_due_title">دخل مستحق</string>
+    <string name="notif_recurring_due_desc">%1$s: %2$s. اضغط لتسجيلها.</string>
+    <string name="notif_recurring_auto_added_title">تمت إضافة معاملة متكررة</string>
+    <string name="notif_recurring_blocked_title">لم تتم الإضافة: الرصيد غير كافٍ</string>
+    <string name="notif_recurring_blocked_desc">%1$s: %2$s. اضغط للمراجعة والتسجيل.</string>
+    <string name="wallet_auto_excluded_desc">تُعزل مصاريف المحفظة تلقائياً عن ميزانية راتب الشهر، وتُحتسب من رصيد المحفظة فقط.</string>
+    <string name="widget_payday_title">العد التنازلي للراتب ومعدل الصرف الآمن</string>
+    <string name="widget_payday_desc">يعرض السيولة المتاحة والأيام المتبقية حتى الراتب القادم وحد الصرف اليومي الآمن.</string>
+    <string name="widget_quick_add_title">إضافة مصروف سريعة</string>
+    <string name="widget_quick_add_desc">إجمالي مصاريف اليوم وتسجيل مصروف بلمسة واحدة.</string>
+    <string name="calculation_rules_title">قواعد الاحتساب</string>
+    <string name="calculation_rules_reset">إعادة الضبط</string>
+    <string name="calculation_rules_subtitle">اختر الحسابات والخصومات والأرصدة التي تدخل في إجماليات الشهر والرؤى المالية الذكية.</string>
+    <string name="calculation_rules_entry_title">تخصيص الدخل والمصاريف والرؤى</string>
+    <string name="calculation_rules_entry_desc">تحكم في تأثير المحفظة والخزنة والقروض والأرصدة المرحّلة على حساباتك</string>
+    <string name="calculation_section_income">احتساب الدخل</string>
+    <string name="calc_include_deposit_income_title">تضمين دخل الخزنة</string>
+    <string name="calc_include_deposit_income_desc">احتساب الدخل المودع في الخزنة ضمن دخل الشهر (متوقف افتراضياً — يبقى معزولاً في الخزنة).</string>
+    <string name="calc_deduct_loans_income_title">خصم أقساط القروض من الدخل</string>
+    <string name="calc_deduct_loans_income_desc">طرح أقساط القروض المحددة بـ «تُخصم من الدخل» من دخل الفترة الشهرية (مفعّل افتراضياً).</string>
+    <string name="calculation_section_expense">احتساب المصاريف</string>
+    <string name="calc_include_wallet_expense_title">تضمين مصاريف المحفظة</string>
+    <string name="calc_include_wallet_expense_desc">احتساب مصاريف المحفظة اليومية ضمن مصاريف الشهر (متوقف افتراضياً).</string>
+    <string name="calc_include_deposit_expense_title">تضمين مصاريف الخزنة</string>
+    <string name="calc_include_deposit_expense_desc">احتساب المشتريات الرأسمالية من الخزنة ضمن مصاريف الشهر (متوقف افتراضياً).</string>
+    <string name="calc_include_loan_expense_title">تضمين معاملات المصاريف المرتبطة بالقروض</string>
+    <string name="calc_include_loan_expense_desc">احتساب معاملات أقساط القروض ضمن مصاريف الشهر حتى لو خُصمت من الدخل (متوقف افتراضياً).</string>
+    <string name="calculation_section_insights">الرؤى المالية الذكية</string>
+    <string name="calc_insights_carried_forward_title">تضمين الرصيد المرحّل</string>
+    <string name="calc_insights_carried_forward_desc">إضافة الرصيد المرحّل من دورة الراتب السابقة إلى ميزانية الرؤى المالية الذكية (مفعّل افتراضياً).</string>
+    <string name="calc_insights_liquid_floor_title">اعتماد السيولة المتاحة كحد أدنى</string>
+    <string name="calc_insights_liquid_floor_desc">استخدام رصيد النقد والبنك الحالي كحد أدنى للميزانية، لتجنب تنبيهات العجز الخاطئة عند عدم تسجيل الراتب أو المدخرات السابقة (مفعّل افتراضياً).</string>
+    <string name="calc_insights_reserve_wallet_title">حجز مخصص المحفظة من الميزانية</string>
+    <string name="calc_insights_reserve_wallet_desc">طرح رصيد محفظة الراتب من الميزانية القابلة للصرف في الرؤى المالية الذكية (متوقف افتراضياً).</string>
+    <string name="calculation_section_statistics">احتساب الإحصائيات</string>
+    <string name="calc_stats_apply_global_title">تطبيق قواعد الدخل والمصاريف على الإحصائيات</string>
+    <string name="calc_stats_apply_global_desc">استخدام إعدادات المحفظة والخزنة والقروض في رسوم الإحصائيات واتجاهات الأشهر الثلاثة ومقارنات الفئات (مفعّل افتراضياً).</string>
+    <string name="calc_stats_include_excluded_title">تضمين المصاريف المستبعدة يدوياً في الإحصائيات</string>
+    <string name="calc_stats_include_excluded_desc">إظهار المعاملات المحددة بـ «استبعاد من مصاريف الشهر» في رسوم الإحصائيات والمقارنات (متوقف افتراضياً).</string>
+    <string name="calculation_section_tools">المدى المالي والزكاة</string>
+    <string name="calc_runway_include_vault_title">تضمين رصيد الخزنة في المدى المالي</string>
+    <string name="calc_runway_include_vault_desc">احتساب مدخرات الخزنة ضمن أموال الطوارئ المتاحة عند حساب عدد أشهر الصمود (مفعّل افتراضياً).</string>
+    <string name="calc_runway_exclude_wallet_deposit_title">استبعاد المحفظة والخزنة من معدل الصرف</string>
+    <string name="calc_runway_exclude_wallet_deposit_desc">حساب معدل الصرف الأساسي الشهري لآخر 90 يوماً من مصاريف النقد والبنك فقط (متوقف افتراضياً).</string>
+    <string name="calc_zakah_include_vault_title">تضمين رصيد الخزنة في المزامنة التلقائية للزكاة</string>
+    <string name="calc_zakah_include_vault_desc">تضمين مدخرات الخزنة عند المزامنة التلقائية للأرصدة السائلة في حاسبة الزكاة (مفعّل افتراضياً).</string>
 
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_language_region">اللغة والمنطقة</string>
+    <string name="theme_mode_label">الوضع</string>
+    <string name="theme_mode_system">حسب النظام</string>
+    <string name="theme_mode_light">فاتح</string>
+    <string name="theme_mode_dark">داكن</string>
+    <string name="currency_auto_detect">تحديد تلقائي عبر GPS</string>
+    <string name="currency_detected">تم التحديد: %1$s (%2$s)</string>
+    <string name="currency_location_unavailable">الموقع غير متاح. يرجى الاختيار يدويًا.</string>
+    <string name="settings_accounts_balances">الحسابات والأرصدة</string>
+    <string name="correct_balance">تصحيح الرصيد</string>
+    <string name="correct_balance_title">تصحيح رصيد %1$s</string>
+    <string name="correct_balance_explanation">أدخل المبلغ الموجود فعليًا في هذا الحساب. يُعدّل هذا الرصيد الافتتاحي ولا يضيف أي معاملة.</string>
+    <string name="correct_balance_old">الرصيد الحالي</string>
+    <string name="correct_balance_new">الرصيد الجديد</string>
+    <string name="correct_balance_difference">الفرق</string>
+    <string name="correct_balance_confirm">تأكيد</string>
+    <string name="correct_balance_invalid">أدخل مبلغًا صحيحًا. استخدم النقطة \'.\' كفاصل عشري، من دون فواصل \',\' أو علامة السالب.</string>
+    <string name="correct_balance_too_many_decimals">الحد الأقصى للمنازل العشرية: %1$d.</string>
+    <string name="correct_balance_unchanged">هذا هو الرصيد الحالي بالفعل.</string>
+    <string name="correct_balance_unavailable">الرصيد الحالي غير متاح، لذلك لا يمكن تصحيحه الآن.</string>
+    <string name="balance_not_available">غير متاح</string>
+    <string name="settings_month_calculations">الشهر والحسابات</string>
+    <string name="month_mode_label">نوع الشهر</string>
+    <string name="month_mode_scope_note">يؤثر هذا على التطبيق كله: تعتمده كل صفحة تعرض المجاميع الشهرية.</string>
+
+    <string name="settings_group_general">عام</string>
+    <string name="settings_group_money">المال</string>
+    <string name="settings_group_alerts">التنبيهات</string>
+    <string name="settings_group_data_security">البيانات والأمان</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_import_export">الاستيراد والتصدير</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="settings_summary_two_parts">%1$s · %2$s</string>
+    <string name="settings_save_failed">تعذّر حفظ الإعداد. حاول مرة أخرى.</string>
+    <string name="app_lock_summary">طلب البصمة أو رمز الجهاز لفتح التطبيق</string>
+    <string name="app_lock_unavailable">يحتاج قفل التطبيق إلى بصمة أو قفل شاشة (رمز PIN أو نمط أو كلمة مرور). أعدّ أحدها في إعدادات الهاتف، ثم حاول مرة أخرى.</string>
+    <string name="database_viewer_shown">ظهر عارض قاعدة البيانات أسفل الإعدادات</string>
+    <string name="database_viewer_hidden">تم إخفاء عارض قاعدة البيانات</string>
+    <string name="backup_last_created">آخر نسخة احتياطية أُنشئت: %1$s</string>
+    <string name="backup_none_yet">لا توجد نسخة احتياطية بعد</string>
+    <string name="backup_now">نسخ احتياطي الآن</string>
+    <string name="backup_photos_warning">صور الفواتير غير مشمولة في النسخة الاحتياطية. احتفظ بها بشكل منفصل إن كنت تحتاجها.</string>
+    <string name="backup_in_progress">جارٍ إنشاء النسخة الاحتياطية…</string>
+    <string name="restore_in_progress">جارٍ استعادة النسخة الاحتياطية. أبقِ التطبيق مفتوحًا حتى تنتهي.</string>
+    <string name="restore_finished_title">انتهت الاستعادة</string>
+    <string name="restore_failed_title">فشلت الاستعادة</string>
+    <string name="full_backup_restored_records_only">تمت استعادة النسخة: %1$d معاملة، %2$d تصنيف، %3$d قرض. لم يحتوِ الملف على إعدادات، لذلك لم تتغير إعداداتك.</string>
+    <string name="full_backup_success_except_app_lock">تمت استعادة النسخة: %1$d معاملة، %2$d تصنيف، %3$d قرض، وكافة الإعدادات عدا قفل التطبيق.</string>
+    <string name="app_lock_restore_skipped">لم يُفعَّل قفل التطبيق لأن هذا الهاتف لا يحتوي على بصمة أو قفل شاشة. أعدّ أحدهما، ثم فعّل قفل التطبيق من الإعدادات.</string>
+    <string name="app_lock_restore_turned_off">قفل التطبيق متوقف الآن، كما كان في النسخة الاحتياطية. يمكنك تفعيله مجددًا من الإعدادات.</string>
+    <string name="unknown_error">خطأ غير معروف</string>
+    <string name="export_share">مشاركة الملف</string>
+    <string name="export_share_chooser_title">مشاركة %1$s</string>
+    <string name="export_share_failed">لم يُعثر على تطبيق لمشاركة هذا الملف.</string>
+    <string name="export_report_title">تصدير تقرير</string>
+    <string name="import_section_title">استيراد CSV</string>
+    <string name="import_failed">فشل الاستيراد</string>
+    <string name="import_format_show">إظهار تفاصيل الصيغة</string>
+    <string name="import_format_hide">إخفاء تفاصيل الصيغة</string>
+
+    <string name="permission_camera_title">مطلوب إذن الكاميرا</string>
+    <string name="permission_camera_desc">يتيح لك إذن الكاميرا تصوير الفواتير الورقية وإرفاقها مباشرة بمعاملاتك لتتبعها بسهولة.</string>
+    <string name="permission_camera_denied_desc">سبق رفض إذن الكاميرا. يرجى فتح الإعدادات وتفعيل إذن الكاميرا لتصوير الفواتير.</string>
+    <string name="permission_location_title">مطلوب إذن الموقع</string>
+    <string name="permission_location_desc">يُستخدم إذن الموقع دون اتصال لتحديد مدينتك من أجل مواقيت صلاة دقيقة وبوصلة القبلة والعملة الافتراضية.</string>
+    <string name="permission_location_denied_desc">سبق رفض إذن الموقع. يرجى فتح الإعدادات وتفعيل إذن الموقع لتحديد مدينتك وعملتك واتجاه القبلة تلقائيًا.</string>
+    <string name="permission_notifications_title">مطلوب إذن الإشعارات</string>
+    <string name="permission_notifications_desc">اسمح بالإشعارات لتصلك في وقتها تنبيهات دفعات القروض وتجديد دورة الراتب وتحذيرات ميزانية الإنفاق.</string>
+    <string name="permission_notifications_denied_desc">إذن الإشعارات محظور حاليًا. يرجى فتح الإعدادات لتفعيل تنبيهات استحقاق القروض وحدود الميزانية والتذكيرات اليومية.</string>
+    <string name="permission_not_now">ليس الآن</string>
+    <string name="permission_continue">متابعة</string>
+    <string name="permission_open_settings">فتح الإعدادات</string>
+
+    <!-- Due recurring items -->
+    <string name="recurring_due_sheet_title">بنود متكررة مستحقة</string>
+    <string name="recurring_due_sheet_desc">«إضافة» تفتح نموذجًا معبأً، ولا يُسجَّل شيء حتى تحفظه. «تخطي» ينقل البند إلى موعده التالي دون إضافة معاملة.</string>
+    <string name="recurring_due_date">تاريخ الاستحقاق: %1$s</string>
+    <string name="recurring_due_blocked">لم تُضَف تلقائيًا: رصيد الحساب لا يغطيها.</string>
+    <string name="recurring_due_add">إضافة</string>
+    <string name="recurring_due_skip">تخطي هذه المرة</string>
+    <string name="recurring_due_later">لاحقًا</string>
+    <string name="recurring_due_skip_confirm_title">تخطي هذه المرة؟</string>
+    <string name="recurring_due_skip_confirm_message">سينتقل البند %1$s (%2$s، المستحق في %3$s) إلى موعده التالي. لن تُضاف أي معاملة.</string>
+    <string name="recurring_due_load_failed">تعذّر تحميل البنود المستحقة. ما زالت مستحقة.</string>
+    <string name="recurring_due_add_failed">تعذّر فتح هذا البند. ما زال مستحقًا.</string>
+    <string name="recurring_due_skip_failed">تعذّر تخطي هذا البند. ما زال مستحقًا.</string>
+    <string name="recurring_due_item_changed">تغيّر هذا البند بعد عرض القائمة، لذلك لم يُنفَّذ أي إجراء.</string>
+    <string name="recurring_form_already_handled">سبق تسجيل هذا الاستحقاق أو تخطيه، لذلك لم يُحفَظ شيء جديد. راجع السجل قبل إضافته بنفسك.</string>
+    <string name="recurring_form_save_failed">تعذّر الحفظ. لم يُسجَّل شيء، ويمكنك المحاولة مرة أخرى.</string>
+    <string name="recurring_due_banner_action">مراجعة</string>
+    <plurals name="recurring_due_banner">
+        <item quantity="zero">لا توجد بنود متكررة تحتاج إلى انتباهك</item>
+        <item quantity="one">بند متكرر واحد يحتاج إلى انتباهك</item>
+        <item quantity="two">بندان متكرران يحتاجان إلى انتباهك</item>
+        <item quantity="few">%1$d بنود متكررة تحتاج إلى انتباهك</item>
+        <item quantity="many">%1$d بندًا متكررًا يحتاج إلى انتباهك</item>
+        <item quantity="other">%1$d بند متكرر يحتاج إلى انتباهك</item>
+    </plurals>
+
+    <!-- Smart insights card -->
+    <string name="pacing_badge_super_saver">توفير ممتاز</string>
+    <string name="pacing_badge_on_track">على المسار</string>
+    <string name="pacing_badge_elevated">أسرع قليلاً</string>
+    <string name="pacing_badge_high">صرف سريع</string>
+    <string name="pacing_badge_deficit">نفد المال</string>
+    <string name="pacing_cycle_day">%1$s • اليوم %2$d من %3$d</string>
+    <string name="pacing_day_of">اليوم %1$d من %2$d</string>
+    <string name="pacing_budget_used">المستخدم من الميزانية: %1$d%%</string>
+    <string name="pacing_time_passed">الوقت المنقضي: %1$d%%</string>
+    <string name="pacing_projected_surplus">الفائض المتوقع</string>
+    <string name="pacing_projected_deficit">العجز المتوقع</string>
+    <string name="pacing_at_current_pace">بوتيرتك الحالية</string>
+    <plurals name="pacing_days_left_incl_today">
+        <item quantity="zero">لا أيام متبقية</item>
+        <item quantity="one">لليوم فقط</item>
+        <item quantity="two">لليومين المتبقيين مع اليوم</item>
+        <item quantity="few">للأيام %1$d المتبقية مع اليوم</item>
+        <item quantity="many">لـ %1$d يومًا متبقيًا مع اليوم</item>
+        <item quantity="other">لـ %1$d يوم متبقٍ مع اليوم</item>
+    </plurals>
+    <string name="pacing_advice_deficit">لم يتبقَّ لديك مال لهذه الفترة. اقتصر على الضروريات حتى راتبك القادم.</string>
+    <string name="pacing_advice_capped">رصيد النقد والبنك أقل بـ %1$s مما تقوله الميزانية، لأن الشهر الماضي انتهى بعجز. التزم بـ %2$s يومياً.</string>
+    <string name="pacing_advice_early">الدفعات الكبيرة في بداية الفترة أمر طبيعي. من الآن، استهدف %1$s يومياً.</string>
+    <string name="pacing_advice_high">بهذه الوتيرة سيكون لديك عجز بمقدار %1$s. التزم بـ %2$s يومياً لتنهي الفترة ضمن الميزانية.</string>
+    <string name="pacing_advice_moderate">أنت متقدم قليلاً على الخطة وقد يكون لديك عجز بمقدار %1$s. حافظ على نحو %2$s يومياً لتستعيد التوازن.</string>
+    <string name="pacing_advice_optimal">أنت على المسار لتنهي الفترة ومعك %1$s.</string>
+    <string name="pacing_advice_super_saver">وتيرة رائعة: يُتوقع أن تنهي الفترة ومعك %1$s للادخار.</string>
+    <string name="pacing_info_cycle_value">اليوم %1$d من %2$d (انقضى %3$d%%)</string>
+    <string name="pacing_info_velocity_value">الوتيرة %1$s× • استُخدم %2$d%% من الميزانية</string>
+    <string name="pacing_info_early_active">مفعّل الآن: يتم تخفيف أثر دفعات بداية الفترة</string>
+    <string name="pacing_info_early_inactive">انتهت فترة بداية الدورة</string>
+    <string name="pacing_info_safe_value">%1$s يومياً</string>
+    <string name="pacing_info_surplus_value">فائض: +%1$s</string>
+    <string name="pacing_info_deficit_value">عجز: −%1$s</string>
+
+    <!-- Built-in category names (the database keeps the English name) -->
+    <string name="cat_car_transportation">السيارة والمواصلات</string>
+    <string name="cat_groceries_shopping">البقالة والتسوق</string>
+    <string name="cat_restaurants_cafes">المطاعم والمقاهي</string>
+    <string name="cat_subscriptions_ai_work">الاشتراكات والذكاء الاصطناعي / العمل</string>
+    <string name="cat_travel_entertainment">السفر والترفيه</string>
+    <string name="cat_personal_care_home">العناية الشخصية والمنزل</string>
+    <string name="cat_bills_utilities">الفواتير والخدمات</string>
+    <string name="cat_healthcare">الرعاية الصحية</string>
+    <string name="cat_education_learning">التعليم والتعلّم</string>
+    <string name="cat_family_kids">العائلة والأطفال</string>
+    <string name="cat_charity_giving">الصدقات والعطاء</string>
+    <string name="cat_loan">القرض</string>
+    <string name="cat_debt">الدين</string>
+    <string name="cat_other">أخرى</string>
+    <string name="cat_salary">الراتب</string>
+    <string name="cat_freelance_work">العمل الحر</string>
+    <string name="cat_business">الأعمال التجارية</string>
+    <string name="cat_investment">الاستثمار</string>
+    <string name="cat_gift">هدية</string>
+    <string name="cat_uncategorized">بدون فئة</string>
+    <string name="cat_select">اختر الفئة</string>
+
+    <!-- Built-in subcategory names -->
+    <string name="sub_groceries">البقالة</string>
+    <string name="sub_shopping">التسوق</string>
+    <string name="sub_chicken_meat">الدجاج واللحوم</string>
+    <string name="sub_snacks_sweets">التسالي والحلويات</string>
+    <string name="sub_education">التعليم</string>
+    <string name="sub_learning">التعلّم</string>
+    <string name="sub_courses">الدورات</string>
+    <string name="sub_books">الكتب</string>
+    <string name="sub_transportation">المواصلات</string>
+    <string name="sub_fuel">الوقود</string>
+    <string name="sub_car">السيارة</string>
+    <string name="sub_maintenance">الصيانة</string>
+    <string name="sub_restaurants">المطاعم</string>
+    <string name="sub_cafes">المقاهي</string>
+    <string name="sub_fast_food">الوجبات السريعة</string>
+    <string name="sub_subscriptions">الاشتراكات</string>
+    <string name="sub_ai">الذكاء الاصطناعي</string>
+    <string name="sub_work">العمل</string>
+    <string name="sub_travel">السفر</string>
+    <string name="sub_entertainment">الترفيه</string>
+    <string name="sub_movies">الأفلام</string>
+    <string name="sub_personal_care">العناية الشخصية</string>
+    <string name="sub_cleaning_supplies">مواد التنظيف</string>
+    <string name="sub_home_maintenance">صيانة المنزل</string>
+    <string name="sub_family">العائلة</string>
+    <string name="sub_kids">الأطفال</string>
+    <string name="sub_charity">الصدقة</string>
+    <string name="sub_giving">العطاء</string>
+    <string name="sub_freelance">العمل الحر</string>
+    <string name="sub_consulting">الاستشارات</string>
+    <string name="sub_barber_salon">الحلاق والصالون</string>
+    <string name="sub_skincare_cosmetics">العناية بالبشرة ومستحضرات التجميل</string>
+    <string name="sub_toiletries">أدوات النظافة الشخصية</string>
+    <string name="sub_perfume">العطور</string>
+    <string name="sub_kitchenware">أدوات المطبخ</string>
+    <string name="sub_tools_hardware">العدد والأدوات</string>
+    <string name="sub_furniture_decor">الأثاث والديكور</string>
+    <string name="sub_appliances_electronics">الأجهزة والإلكترونيات</string>
+    <string name="sub_laundry">الغسيل والكوي</string>
+    <string name="sub_garden_plants">الحديقة والنباتات</string>
+    <string name="sub_item">بند</string>
+    <string name="wallet_summary_title">المحفظة هذا العام (%1$s)</string>
+    <string name="wallet_summary_subtitle">ما بقي في المحفظة في نهاية كل شهر راتب</string>
+    <string name="wallet_summary_open">مفتوح</string>
+    <string name="wallet_summary_closed">مغلق</string>
+    <string name="history_all_subcategories">كل الفئات الفرعية</string>
+    <string name="history_subcategory">الفئة الفرعية</string>
+    <string name="stats_spike_driver">معظمها من %1$s (ارتفاع %2$d%%)</string>
+    <string name="stats_spike_top">ارتفاع %1$d%%. الأكبر: \"%2$s\" (%3$s)</string>
+    <plurals name="stats_spike_purchases">
+        <item quantity="zero">ارتفاع %1$d%% دون مشتريات</item>
+        <item quantity="one">ارتفاع %1$d%% في عملية شراء واحدة</item>
+        <item quantity="two">ارتفاع %1$d%% في عمليتي شراء</item>
+        <item quantity="few">ارتفاع %1$d%% في %2$d عمليات شراء</item>
+        <item quantity="many">ارتفاع %1$d%% في %2$d عملية شراء</item>
+        <item quantity="other">ارتفاع %1$d%% في %2$d عملية شراء</item>
+    </plurals>
+    <string name="cats_budget_edit_title">تعديل الميزانية: %1$s</string>
+    <string name="cats_budget_set_title">تحديد ميزانية شهرية: %1$s</string>
+    <string name="cats_budget_desc">حدد سقف إنفاق شهري لفئة %1$s. سيتابع التطبيق تقدمك وينبّهك عند الاقتراب من الحد.</string>
+    <string name="cats_budget_limit">سقف الميزانية الشهرية</string>
+    <string name="cats_budget_spent">المصروف هذا الشهر:</string>
+    <string name="cats_budget_save">حفظ الميزانية</string>
+    <string name="cats_remove">إزالة</string>
+    <string name="cats_edit_title">تعديل الفئة</string>
+    <string name="cats_new_title">فئة جديدة</string>
+    <string name="cats_name_label">اسم الفئة</string>
+    <string name="cats_translated_label">الاسم باللغة الأخرى (اختياري)</string>
+    <string name="cats_translated_hint">يظهر عندما يكون التطبيق باللغة الأخرى</string>
+    <string name="subcategory_translate_title">ترجمة %1$s</string>
+    <string name="subcategory_translation_failed">تعذّر حفظ الترجمة.</string>
+    <string name="cats_pick_color">اختر لوناً</string>
+    <string name="cats_pick_icon">اختر أيقونة</string>
+    <string name="cats_update">تحديث</string>
+    <string name="cats_create">إنشاء</string>
+    <string name="cats_add">إضافة فئة</string>
+    <string name="cats_tab_categories">الفئات</string>
+    <string name="cats_tab_budgets">الميزانيات الشهرية</string>
+    <string name="cats_total_budget">إجمالي الميزانية الشهرية</string>
+    <string name="cats_all_limits">كل فئات المصروفات وحدودها</string>
+    <string name="add_subcategory_label">الفئة الفرعية أو ملاحظة</string>
+    <string name="add_subcategory_placeholder">مثلاً: الوقود، البقالة، المقاهي</string>
+    <string name="add_subcategory_clear">مسح الفئة الفرعية</string>
+    <string name="add_subcategory_save_as">حفظ \"%1$s\" كفئة فرعية للمرات القادمة</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_title">ميزاني</string>
+    <plurals name="widget_days_to_payday">
+        <item quantity="zero">الراتب اليوم</item>
+        <item quantity="one">يوم واحد حتى الراتب</item>
+        <item quantity="two">يومان حتى الراتب</item>
+        <item quantity="few">%1$d أيام حتى الراتب</item>
+        <item quantity="many">%1$d يومًا حتى الراتب</item>
+        <item quantity="other">%1$d يوم حتى الراتب</item>
+    </plurals>
+    <string name="widget_liquid_available">النقد + البنك</string>
+    <string name="widget_safe_daily">الآمن يومياً</string>
+    <string name="widget_per_day">%1$s/يوم</string>
+    <string name="widget_today_spend">اليوم: %1$s</string>
+    <string name="widget_add_expense">+ مصروف</string>
+    <string name="widget_spent_today">مصروف اليوم</string>
+    <string name="widget_add">+ إضافة</string>
+    <string name="stats_base_period">الفترة الأساسية</string>
+    <string name="stats_compare_to">مقارنة مع</string>
+    <string name="stats_this_period">الفترة الحالية</string>
+    <string name="stats_period_current">%1$s (الحالية)</string>
+    <string name="stats_mode_same_days">نفس الأيام</string>
+    <string name="stats_mode_full_period">الفترة كاملة</string>
+    <string name="stats_vs_amount">مقابل %1$s</string>
+
+    <!-- In-app alerts, built from stored data when shown (see AlertContent) -->
+    <plurals name="inbox_active_alerts">
+        <item quantity="zero">لا توجد تنبيهات نشطة</item>
+        <item quantity="one">تنبيه نشط واحد</item>
+        <item quantity="two">تنبيهان نشطان</item>
+        <item quantity="few">%d تنبيهات نشطة</item>
+        <item quantity="many">%d تنبيهًا نشطًا</item>
+        <item quantity="other">%d تنبيه نشط</item>
+    </plurals>
+    <string name="inbox_alert_budget_exceeded_title">تم تجاوز الميزانية</string>
+    <string name="inbox_alert_budget_exceeded_message">تم تجاوز ميزانية %1$s (%2$s / %3$s).</string>
+    <string name="inbox_alert_budget_warning_title">تنبيه الميزانية</string>
+    <string name="inbox_alert_budget_warning_message">اقتربت من حد ميزانية %1$s (%2$s / %3$s).</string>
+    <string name="inbox_alert_loan_due_title">قسط قرض مستحق</string>
+    <string name="inbox_alert_loan_due_message">لديك قسط قرض: %1$s (%2$s). اضغط للمراجعة والدفع.</string>
+    <string name="inbox_alert_debt_owed_to_me_title">دين لك</string>
+    <string name="inbox_alert_debt_owed_to_me_message">%1$s مدين لك بمبلغ %2$s.</string>
+    <string name="inbox_alert_debt_i_owe_title">دين عليك</string>
+    <string name="inbox_alert_debt_i_owe_message">أنت مدين لـ %1$s بمبلغ %2$s.</string>
+    <string name="inbox_alert_daily_title">لم تُسجَّل أي مصاريف اليوم</string>
+    <string name="inbox_alert_daily_message">لم تسجّل أي مصروف اليوم. حافظ على تحديث ميزانيتك!</string>
+    <string name="inbox_alert_rollover_title">ترحيل الديون المفتوحة</string>
+    <plurals name="inbox_alert_rollover_message">
+        <item quantity="zero">بدأ شهر جديد. لا توجد ديون مفتوحة للمراجعة.</item>
+        <item quantity="one">بدأ شهر جديد. لديك دين مفتوح واحد للمراجعة والترحيل.</item>
+        <item quantity="two">بدأ شهر جديد. لديك دينان مفتوحان للمراجعة والترحيل.</item>
+        <item quantity="few">بدأ شهر جديد. لديك %d ديون مفتوحة للمراجعة والترحيل.</item>
+        <item quantity="many">بدأ شهر جديد. لديك %d دينًا مفتوحًا للمراجعة والترحيل.</item>
+        <item quantity="other">بدأ شهر جديد. لديك %d دين مفتوح للمراجعة والترحيل.</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_loan_remaining_desc">%1$s: متبقٍ %2$s من %3$s</string>
+    <string name="notif_prayer_title">حان وقت صلاة %1$s</string>
+    <string name="notif_prayer_desc">الساعة الآن %1$s، حان وقت أداء صلاة %2$s.</string>
+    <string name="notif_prayer_generic_title">حان وقت الصلاة</string>
+    <string name="notif_prayer_generic_desc">الساعة الآن %1$s، حان وقت الصلاة.</string>
+    <string name="notif_channel_salary">تذكيرات الراتب</string>
+    <string name="notif_channel_daily">تذكير المصاريف اليومي (9 مساءً)</string>
+    <string name="notif_channel_budget">تنبيهات الميزانية</string>
+    <string name="notif_channel_loans">تذكيرات أقساط القروض</string>
+    <string name="notif_channel_prayer">تذكيرات أوقات الصلاة</string>
+    <string name="notif_channel_prayer_with_sound">تذكيرات أوقات الصلاة (%1$s)</string>
+
+    <!-- Prayer calculation methods (PrayerCalculationMethod) -->
+    <string name="prayer_method_jordan">الأردن (دائرة الإفتاء العام)</string>
+    <string name="prayer_method_umm_al_qura">أم القرى (مكة المكرمة، السعودية)</string>
+    <string name="prayer_method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="prayer_method_turkey">رئاسة الشؤون الدينية (تركيا)</string>
+    <string name="prayer_method_karachi">جامعة العلوم الإسلامية (كراتشي)</string>
+    <string name="prayer_method_isna">الجمعية الإسلامية لأمريكا الشمالية (ISNA)</string>
+    <string name="prayer_method_mwl">رابطة العالم الإسلامي</string>
+    <string name="prayer_method_dubai">دبي (الشؤون الإسلامية في الإمارات)</string>
+    <string name="prayer_method_kuwait">وزارة الأوقاف الكويتية</string>
+    <string name="prayer_method_qatar">وزارة الأوقاف القطرية</string>
+    <string name="prayer_method_singapore">MUIS / JAKIM (جنوب شرق آسيا: سنغافورة، ماليزيا، إندونيسيا، الفلبين)</string>
+    <string name="prayer_method_tehran">معهد الجيوفيزياء (طهران)</string>
+    <string name="prayer_method_desc_angles">الفجر: %1$s°، العشاء: %2$s°</string>
+    <string name="prayer_method_desc_interval">الفجر: %1$s°، العشاء: بعد المغرب بـ %2$d دقيقة</string>
+    <string name="prayer_method_desc_fajr_only">الفجر: %1$s°</string>
+    <string name="prayer_checklist_title">سجل الصلوات اليومي</string>
+
+    <!-- Default texts the app saves into transactions, shown translated (see StoredTexts) -->
+    <string name="stored_deposit_inflow">إيداع في الخزنة</string>
+    <string name="stored_transfer_to_vault">تحويل إلى الخزنة</string>
+    <string name="stored_capital_purchase">شراء رأسمالي</string>
+    <string name="stored_vault_to_wallet">تحويل من الخزنة إلى المحفظة</string>
+    <string name="stored_wallet_to_vault">تحويل من المحفظة إلى الخزنة</string>
+    <string name="stored_transfer">تحويل</string>
+    <string name="stored_to_wallet">إلى المحفظة</string>
+    <string name="stored_from_wallet">من المحفظة</string>
+    <string name="stored_card_purchase">شراء بالبطاقة</string>
+    <string name="stored_fully_paid">مسدد بالكامل</string>
+    <string name="stored_loan_payment">قسط قرض: %1$s</string>
+    <string name="stored_debt_repayment">سداد دين: %1$s</string>
+    <string name="stored_repayment">سداد: %1$s</string>
+    <string name="stored_settled_debt">سداد الدين رقم %1$s</string>
+    <string name="stored_murabaha">مرابحة: %1$s</string>
+    <string name="stored_partial">سداد جزئي: %1$s</string>
+    <string name="stats_summary_title">ملخص %1$s</string>
+</resources>

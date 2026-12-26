@@ -3,6 +3,7 @@
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mousa.mizani.data.database.entities.ItemPriceRecord
+import com.mousa.mizani.domain.receipt.ItemNameKey
 import com.mousa.mizani.domain.repository.IItemPriceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +22,26 @@ data class TrackedItemComparison(
     val historyCount: Int
 )
 
+/** One entry per item name, newest first; the change is between its last two prices. */
+internal fun trackedItems(records: List<ItemPriceRecord>): List<TrackedItemComparison> = records
+    .groupBy { ItemNameKey.of(it.itemName) }
+    .map { (_, prices) ->
+        val sorted = prices.sortedByDescending { it.date.time }
+        val latest = sorted.first()
+        val previous = sorted.getOrNull(1)
+        TrackedItemComparison(
+            itemName = latest.itemName,
+            latestPrice = latest.unitPrice,
+            previousPrice = previous?.unitPrice,
+            currency = latest.currency,
+            percentageChange = previous?.unitPrice?.takeIf { it > 0 }?.let { (latest.unitPrice - it) / it * 100.0 },
+            latestDate = latest.date,
+            storeOrVendor = latest.storeOrVendor,
+            historyCount = sorted.size
+        )
+    }
+    .sortedByDescending { it.latestDate.time }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class PriceHistoryViewModel @Inject constructor(
@@ -36,29 +57,7 @@ class PriceHistoryViewModel @Inject constructor(
     // All latest tracked items with comparison
     val trackedItems: StateFlow<List<TrackedItemComparison>> = itemPriceRepository
         .getAllPriceRecords()
-        .map { records ->
-            // Group by normalized name
-            val grouped = records.groupBy { it.normalizedItemName }
-            grouped.map { (_, list) ->
-                val sorted = list.sortedByDescending { it.date.time }
-                val latest = sorted.first()
-                val previous = sorted.getOrNull(1)
-                val pctChange = if (previous != null && previous.unitPrice > 0) {
-                    ((latest.unitPrice - previous.unitPrice) / previous.unitPrice) * 100.0
-                } else null
-
-                TrackedItemComparison(
-                    itemName = latest.itemName,
-                    latestPrice = latest.unitPrice,
-                    previousPrice = previous?.unitPrice,
-                    currency = latest.currency,
-                    percentageChange = pctChange,
-                    latestDate = latest.date,
-                    storeOrVendor = latest.storeOrVendor,
-                    historyCount = sorted.size
-                )
-            }.sortedByDescending { it.latestDate.time }
-        }
+        .map(::trackedItems)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -105,6 +104,12 @@ class PriceHistoryViewModel @Inject constructor(
     fun deletePriceRecord(id: Long) {
         viewModelScope.launch {
             itemPriceRepository.deleteRecord(id)
+        }
+    }
+
+    fun deleteAllPrices() {
+        viewModelScope.launch {
+            itemPriceRepository.deleteAllRecords()
         }
     }
 }

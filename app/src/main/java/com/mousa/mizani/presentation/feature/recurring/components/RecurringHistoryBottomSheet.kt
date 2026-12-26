@@ -1,6 +1,8 @@
 ﻿package com.mousa.mizani.presentation.feature.recurring.components
 
 import androidx.compose.foundation.BorderStroke
+import com.mousa.mizani.data.database.entities.RecurrenceFrequency
+import com.mousa.mizani.presentation.common.accountTypeLabelRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -90,7 +92,7 @@ fun RecurringHistoryBottomSheet(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${stringResource(R.string.recurring_history_title)} • $categoryName",
+                        text = "${stringResource(R.string.recurring_history_title)} • ${com.mousa.mizani.presentation.common.localizedCategoryName(categoryName)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -120,7 +122,14 @@ fun RecurringHistoryBottomSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = recurring.frequency.name,
+                            text = stringResource(
+                                when (recurring.frequency) {
+                                    RecurrenceFrequency.DAILY -> R.string.freq_daily
+                                    RecurrenceFrequency.WEEKLY -> R.string.freq_weekly
+                                    RecurrenceFrequency.MONTHLY -> R.string.freq_monthly
+                                    RecurrenceFrequency.YEARLY -> R.string.freq_yearly
+                                }
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary
@@ -137,7 +146,7 @@ fun RecurringHistoryBottomSheet(
                             color = if (isIncome) FinancePositive else FinanceNegative
                         )
                         Text(
-                            text = recurring.accountType.name,
+                            text = stringResource(accountTypeLabelRes(recurring.accountType)),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -247,7 +256,7 @@ fun RecurringHistoryBottomSheet(
                                     if (!txn.subDescription.isNullOrBlank() || !txn.debtorNote.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = txn.subDescription ?: txn.debtorNote.orEmpty(),
+                                            text = com.mousa.mizani.presentation.common.localizedStoredText(txn.subDescription ?: txn.debtorNote.orEmpty()),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -271,7 +280,7 @@ fun RecurringHistoryBottomSheet(
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                                     ) {
                                         Text(
-                                            text = txn.accountType.name,
+                                            text = stringResource(accountTypeLabelRes(txn.accountType)),
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant

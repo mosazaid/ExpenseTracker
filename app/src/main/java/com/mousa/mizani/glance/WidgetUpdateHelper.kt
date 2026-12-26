@@ -12,6 +12,9 @@ object WidgetUpdateHelper {
         try {
             QuickAddWidget().updateAll(context)
         } catch (_: Exception) {}
+        try {
+            SalaryPlanWidget().updateAll(context)
+        } catch (_: Exception) {}
     }
 }
 

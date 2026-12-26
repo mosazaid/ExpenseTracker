@@ -182,7 +182,7 @@ fun SplitTransactionSection(
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = "Set as Total",
+                                text = stringResource(R.string.addtx_set_as_total),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -312,7 +312,7 @@ private fun SplitItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = "Delete split",
+                            contentDescription = stringResource(R.string.addtx_delete_split),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
                         )
@@ -323,7 +323,7 @@ private fun SplitItemCard(
             // Subcategory Selection (Chips)
             if (availableSubCategories.isNotEmpty()) {
                 Text(
-                    text = "Subcategory",
+                    text = stringResource(R.string.addtx_subcategory_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -343,7 +343,12 @@ private fun SplitItemCard(
                                     onUpdate(item.copy(subCategoryId = sub.id, subCategoryName = sub.name))
                                 }
                             },
-                            label = { Text(sub.name, style = MaterialTheme.typography.bodySmall) },
+                            label = {
+                                Text(
+                                    com.mousa.mizani.presentation.common.localizedCategoryName(sub.name),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            },
                             leadingIcon = if (isSelected) {
                                 {
                                     Icon(
@@ -375,8 +380,8 @@ private fun SplitItemCard(
                 OutlinedTextField(
                     value = item.note,
                     onValueChange = { onUpdate(item.copy(note = it)) },
-                    label = { Text("Note / Item") },
-                    placeholder = { Text("e.g. Meat, Milk") },
+                    label = { Text(stringResource(R.string.addtx_note_item)) },
+                    placeholder = { Text(stringResource(R.string.addtx_note_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     modifier = Modifier.weight(1.2f)
@@ -426,7 +431,7 @@ private fun SplitItemCard(
                             value = item.debtPersonName,
                             onValueChange = { onUpdate(item.copy(debtPersonName = it)) },
                             label = { Text(stringResource(R.string.debtor_person_name)) },
-                            placeholder = { Text("e.g. Omar, Zaid") },
+                            placeholder = { Text(stringResource(R.string.addtx_person_placeholder)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             modifier = Modifier.fillMaxWidth()

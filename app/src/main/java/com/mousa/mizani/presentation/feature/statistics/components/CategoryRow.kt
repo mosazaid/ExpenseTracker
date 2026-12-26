@@ -1,5 +1,7 @@
 ﻿package com.mousa.mizani.presentation.feature.statistics.components
 
+import com.mousa.mizani.R
+import androidx.compose.ui.res.stringResource
 import com.mousa.mizani.domain.calculator.CategoryBudgetProgress
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -34,7 +36,8 @@ fun CategoryRow(
     budgetProgress: CategoryBudgetProgress? = null,
     onEdit: (Category) -> Unit,
     onDelete: (Category) -> Unit,
-    onSetBudget: ((Category) -> Unit)? = null
+    onSetBudget: ((Category) -> Unit)? = null,
+    onManageSubCategories: ((Category) -> Unit)? = null
 ) {
     val categoryColor = remember(category.color) {
         try {
@@ -86,7 +89,7 @@ fun CategoryRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = category.name,
+                                text = com.mousa.mizani.presentation.common.localizedCategoryName(category.name),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -99,7 +102,7 @@ fun CategoryRow(
                                     color = MaterialTheme.colorScheme.surfaceVariant
                                 ) {
                                     Text(
-                                        text = "Default",
+                                        text = stringResource(R.string.stats_row_default),
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.outline
@@ -121,7 +124,7 @@ fun CategoryRow(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Edit,
-                            contentDescription = "Edit Category",
+                            contentDescription = stringResource(R.string.stats_row_edit_category),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -134,12 +137,21 @@ fun CategoryRow(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Delete,
-                                contentDescription = "Delete Category",
+                                contentDescription = stringResource(R.string.stats_row_delete_category),
                                 tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
                     }
+                }
+            }
+
+            if (onManageSubCategories != null) {
+                TextButton(
+                    onClick = { onManageSubCategories(category) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(com.mousa.mizani.R.string.subcategories_manage))
                 }
             }
 
@@ -180,7 +192,7 @@ fun CategoryRow(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = "Monthly Budget",
+                                        text = stringResource(R.string.stats_row_monthly_budget),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -201,9 +213,9 @@ fun CategoryRow(
                                     ) {
                                         Text(
                                             text = when {
-                                                budgetProgress.isOverBudget -> "Over Budget"
-                                                budgetProgress.isNearLimit -> "Near Limit"
-                                                else -> "On Track"
+                                                budgetProgress.isOverBudget -> stringResource(R.string.stats_row_over_budget)
+                                                budgetProgress.isNearLimit -> stringResource(R.string.stats_row_near_limit)
+                                                else -> stringResource(R.string.stats_row_on_track)
                                             },
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                             style = MaterialTheme.typography.labelSmall,
@@ -217,7 +229,7 @@ fun CategoryRow(
                                     }
 
                                     Text(
-                                        text = "Edit",
+                                        text = stringResource(R.string.edit),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
@@ -245,7 +257,7 @@ fun CategoryRow(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Spent ${CurrencyUtils.formatCurrency(budgetProgress.spent)} of ${CurrencyUtils.formatCurrency(budgetProgress.limit)}",
+                                    text = stringResource(R.string.stats_row_spent_of, CurrencyUtils.formatCurrency(budgetProgress.spent), CurrencyUtils.formatCurrency(budgetProgress.limit)),
                                     style = MaterialTheme.typography.labelSmall.withTabularNums(),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -290,7 +302,7 @@ fun CategoryRow(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "No budget set for this category",
+                                    text = stringResource(R.string.stats_row_no_budget),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -301,7 +313,7 @@ fun CategoryRow(
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                             ) {
                                 Text(
-                                    text = "+ Set Budget",
+                                    text = stringResource(R.string.stats_row_set_budget),
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,

@@ -2,6 +2,10 @@
 
 import com.mousa.mizani.domain.calculator.PacingStatus
 import android.content.Context
+import android.util.Log
+import androidx.annotation.StringRes
+import com.mousa.mizani.R
+import kotlinx.coroutines.CancellationException
 import com.mousa.mizani.core.time.DateUtils
 import com.mousa.mizani.data.database.entities.AccountType
 import com.mousa.mizani.data.database.entities.TransactionType
@@ -55,7 +59,8 @@ object GlanceDataRepository {
             val pacing = SpendingPacingCalculator.analyze(
                 totalIncome = summary.periodIncome + effectiveCarriedForward,
                 totalExpense = summary.periodExpense,
-                walletReserved = 0.0,
+                walletReserved = walletBalance,
+                fixedExpense = summary.periodRecurringExpense,
                 currentAvailableBalance = summary.currentBalances.total,
                 currentDate = now,
                 periodStartDate = bounds.start,
@@ -76,13 +81,7 @@ object GlanceDataRepository {
                 !it.excludeFromMonthExpenses
             }.sumOf { it.amount }
 
-            val statusLabel = when (pacing.status) {
-                PacingStatus.SUPER_SAVER -> "Super Saver"
-                PacingStatus.OPTIMAL -> "On Track"
-                PacingStatus.MODERATE_BURN -> "Moderate Burn"
-                PacingStatus.HIGH_BURN -> "High Burn"
-                PacingStatus.DEFICIT_CRITICAL -> "Deficit Alert"
-            }
+            val statusLabel = context.getString(pacingBadgeRes(pacing.status))
 
             PaydayPacingWidgetData(
                 liquidCash = liquidCash,
@@ -93,17 +92,29 @@ object GlanceDataRepository {
                 pacingLabel = statusLabel,
                 cycleLabel = bounds.label
             )
-        } catch (_: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("GlanceDataRepository", "Building the pacing widget failed", e)
             PaydayPacingWidgetData(
                 liquidCash = 0.0,
                 daysToPayday = 30,
                 safeDailySpend = 0.0,
                 todaySpend = 0.0,
                 pacingStatus = PacingStatus.OPTIMAL,
-                pacingLabel = "On Track",
+                pacingLabel = context.getString(R.string.pacing_badge_on_track),
                 cycleLabel = ""
             )
         }
+    }
+
+    @StringRes
+    private fun pacingBadgeRes(status: PacingStatus): Int = when (status) {
+        PacingStatus.SUPER_SAVER -> R.string.pacing_badge_super_saver
+        PacingStatus.OPTIMAL -> R.string.pacing_badge_on_track
+        PacingStatus.MODERATE_BURN -> R.string.pacing_badge_elevated
+        PacingStatus.HIGH_BURN -> R.string.pacing_badge_high
+        PacingStatus.DEFICIT_CRITICAL -> R.string.pacing_badge_deficit
     }
 
     suspend fun getQuickAddData(context: Context): QuickAddWidgetData {
