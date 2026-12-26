@@ -1,4 +1,4 @@
-# Status (2026-12-24)
+# Status (2026-12-26)
 
 | Feature | Phase | State |
 |---|---|---|
@@ -17,11 +17,13 @@
 | prices from receipts (ADR-011) | Built | 2026-12-22; splits no longer feed price memory. Tried on the emulator with a real two-receipt photo: 9 of 9 items read |
 | price memory: one item per name, delete all | Built | 2026-12-22; committed (1503892). Tried on the emulator with made-up data |
 | Arabic item names read from receipts (ADR-011) | Built | 2026-12-22; committed (1503892). Real receipt on the emulator: all 9 names filled in, most right, numbers inside names wrong |
+| salary reminder and new-salary question | Fixed | Committed 2026-12-26; on the phone. The questions, the edit and the delete were tried on an emulator in English; Arabic not checked |
+| edits that lost stored fields, debt reopening, statistics month | Fixed | Committed 2026-12-26; on the phone. Unit tests only, except the statistics change, which has no test |
 | remaining income and carried amount | Fixed | Committed 2026-12-24. Remaining is the real change in cash and bank (`MonthRemaining`); Overview and Statistics checked on the phone |
 
 Branch: `fix/recurring-auto-add`. Database version 25, installed on the phone 2026-12-14 (`adb install -r`, data kept, no backup by the user's choice). A read-only copy of the phone database taken before the install is in `db-safety-copy-2026-12-14/` (git-excluded).
 
-Latest checks (2026-12-24): `testDebugUnitTest` 602 tests, 0 failures; `assembleDebug` succeeds (`assembleRelease` last built 2026-12-22), without the INTERNET permission. The release build crashed at start (the unused `SubscriptionPlan` route lost its serializer in R8); fixed with a keep rule in `proguard-rules.pro`, then opened and scanned a receipt on the emulator. It has not been run on a phone. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
+Latest checks (2026-12-26): `testDebugUnitTest` 630 tests, 0 failures; `assembleDebug` succeeds (`assembleRelease` last built 2026-12-22), without the INTERNET permission. The release build crashed at start (the unused `SubscriptionPlan` route lost its serializer in R8); fixed with a keep rule in `proguard-rules.pro`, then opened and scanned a receipt on the emulator. It has not been run on a phone. `StringResourceParityTest` covers every `strings*.xml`, including `strings_salary_plan.xml`. Lint was not run.
 
 ## App review build (2026-12-18, committed 2026-12-19)
 - Add screen split (ADR-008); gamification with a switch per feature in Settings, Motivation; savings goals (More, Goals) with Car, Travel, Umrah and Home suggestions; end-of-salary choice (carry, vault, wallet or none); debt repayments default to the vault.

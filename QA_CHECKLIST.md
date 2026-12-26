@@ -78,6 +78,15 @@
 
 ## Recurring Reminder Flow
 - [ ] Salary reminder can be created from salary save dialog.
+- [ ] Salary mode: adding a salary from its recurring item asks to start a new salary month, and does not offer a second reminder.
+- [ ] "No, just add income" saves once and closes the form.
+- [ ] Edit an entry added from a recurring item, then delete it: its period is due again.
+- [ ] Editing a paused recurring item keeps it paused; editing a vault transfer keeps it out of the month.
+- [ ] Turn split mode off while editing, save and reopen: no split items.
+- [ ] Delete the repayment that settled a debt: the debt is outstanding again.
+- [ ] Editing a salary (amount, date or account) shows no salary question and keeps its salary month.
+- [ ] Typing a salary by hand while the recurring salary is due asks if it is the same one: "Yes" moves the reminder on, "No" keeps it, tapping outside saves nothing.
+- [ ] Deleting an entry added from a recurring item (History or Overview) makes that period due again; deleting an older one, or one from an automatic item, does not.
 - [ ] Recording from reminder path advances next due date.
 - [ ] Each recurring item has "Add transaction automatically", off by default.
 

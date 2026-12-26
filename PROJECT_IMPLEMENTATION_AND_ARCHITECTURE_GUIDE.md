@@ -181,6 +181,7 @@ Android MVVM with Compose + Room + Hilt.
 | `evaluateBalanceCorrection` | Reads a typed balance strictly: `Invalid`, `Unchanged` (equal at the shown decimals) or `Change` |
 | `DueRecurringAttentionUseCase` | Due items that need the user: all reminder-only items, plus auto-add items the account cannot cover |
 | `RecordRecurringOccurrenceUseCase` / `SkipRecurringOccurrenceUseCase` | Save-and-advance, or advance without a transaction, for one named due date; both use `RecurringScheduleLock` |
+| `DeleteTransactionUseCase` | Deletes an entry and undoes its side effects: a reminder-only recurring item goes back one period (unless a later entry exists), and a debt settled by the deleted repayment is outstanding again. History and Overview delete through it |
 | `RecurringReminderUseCase` | Recurring phone reminders; respects the salary and recurring switch |
 | `DatabaseInspector` | `PRAGMA table_info` + filtered `SELECT` on allowed tables |
 | `BiometricAuthManager` | Device capability check + `BiometricPrompt` authentication |
@@ -246,6 +247,8 @@ Android MVVM with Compose + Room + Hilt.
 - **Due sheet** on opening the app (after app lock and after the loan sheet): lists reminder-only due items and blocked auto-add items, oldest first. **Add** opens the form and the item advances only after saving; **Skip this time** asks for confirmation, advances one period and adds no transaction; **Later** closes it until the app is opened again (fresh process, or return after at least 30 minutes in the background; `OpeningPromptSession`). The notification switch does not affect this list
 - Opening from a recurring notification goes to that item's form (`LaunchRequest`); a form for a period already recorded or skipped saves nothing. The due sheet, notifications and the Recurring page all pass the shown due date (`recurringFormRoute`)
 - The Overview banner shows the number of due items and reopens the sheet (replaces the old one-item dismissible banner). When it appears while the list is at the top, the list scrolls to it (`DueBannerReveal`); a user who scrolled further down is not moved
+- A new salary typed on the Add screen while a recurring salary is due asks whether it is that salary; yes records it for the item. In salary-month mode a new salary also asks whether to start a new month. Edits ask neither
+- An edit changes only what its form shows; every other stored field, including `recurringId`, comes from the stored row
 
 ### 3.8 More and Settings
 **More** (`MoreScreen`, menu list in `presentation/feature/main/more/MoreMenu.kt`, tiles in `MoreTiles.kt`):

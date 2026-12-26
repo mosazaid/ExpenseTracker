@@ -5,6 +5,14 @@
 The app version number is unchanged (`versionName` 1.0). Room database version **25** (from 23). Upgrading only adds what is missing: a `salary_plan_reserves` table, a `translatedName` column for categories and subcategories, and more Personal Care and Home subcategories. Existing entries are not changed.
 
 ### Fixed
+- **Missing salary and recurring reminders**: deleting an entry that was added from a recurring item now makes that period due again. Before, the due date stayed a month ahead for every deleted entry, so the reminder did not come back. Items with "Add transaction automatically" on are not made due again, because the entry would be added right back. Due dates that already moved too far are not changed: edit the item and set its next due date.
+- **New salary month question**: saving a salary in salary-month mode, from Recurring or by hand, asks again whether it starts a new salary month and what to do with the leftover. "No, just add income" now closes the form after saving. Editing a salary never asks; it keeps its month start and leftover. A salary added from its recurring item is not offered a second monthly reminder.
+- **Edited entries stay linked to their recurring item.** Before, editing removed the link, so deleting the entry later could not bring its reminder back. Entries edited before this version stay unlinked.
+- **Edits no longer change what the form does not show**: a transfer or wallet move keeps its other details (such as "not in month"), a paused recurring item stays paused, and a loan keeps its status and creation date.
+- **Removing split items** while editing an entry now really removes them.
+- **Deleting the repayment that settled a debt** makes the debt outstanding again. A debt you marked as settled yourself stays settled.
+- **Statistics** uses the salary month from the first load in salary-month mode.
+- **Salary typed by hand while the recurring one is due**: the app asks whether it is the same salary. Yes records it for the recurring item and moves the reminder on; no saves a separate salary and keeps the reminder.
 - **Remaining income and "Carried from last month"** (Overview): remaining income is now the real change in cash and bank during the month. Before, money spent from the wallet was added back, and expenses marked "not in month" were missed, so the carried amount was wrong by the same sum in the other direction. Income, expense, the wallet figure and saved entries did not change.
   - Overview and Statistics list what lies between income minus expense and what is left: moves to or from the wallet and vault, and amounts not counted in income or expense.
   - The question about leftover money when a new salary starts uses the same amount.
