@@ -166,10 +166,16 @@ class StatisticsViewModel @Inject constructor(
         return (rawIncome - loansDeducted).coerceAtLeast(0.0)
     }
 
+    /**
+     * Reads the stored setting. Fix (2026-12-26): [monthMode] says CALENDAR until it is collected, so the
+     * first load could show calendar months in salary mode.
+     */
+    private suspend fun currentMonthMode(): MonthMode = userPreferences.monthMode.first()
+
     fun loadStatisticsForPeriod(period: HistoryPeriod, referenceDate: Date = Date()) {
         viewModelScope.launch {
             _statisticsState.value = _statisticsState.value.copy(isLoading = true)
-            val bounds = periodCalculator.getBounds(period, referenceDate, monthMode.value)
+            val bounds = periodCalculator.getBounds(period, referenceDate, currentMonthMode())
             val calcPrefs = userPreferences.getCalculationPreferences()
             val periodTxns = transactionRepository.getTransactionsBetweenDatesSnapshot(bounds.start, bounds.end)
             val paidLoans = monthlyLoanPaymentDao?.getPaidLoansBetweenDates(bounds.start, bounds.end) ?: emptyList()
@@ -181,7 +187,7 @@ class StatisticsViewModel @Inject constructor(
                 .sumOf { it.amount }
             val totalWallet = walletCalculator.getWalletBalance(bounds.start, bounds.end)
 
-            val threeMonthStats = calculateThreeMonthStats(referenceDate, monthMode.value)
+            val threeMonthStats = calculateThreeMonthStats(referenceDate, currentMonthMode())
 
             val expenseCats = categoryRepository.getAllCategoriesSnapshot().filter { it.type == TransactionType.EXPENSE }
             val currentSelectedId = _statisticsState.value.selectedSubCategoryId
@@ -516,7 +522,7 @@ class StatisticsViewModel @Inject constructor(
         mode: ComparisonMode,
         referenceDate: Date
     ): AdvancedComparisonData {
-        val monthModeVal = monthMode.value
+        val monthModeVal = currentMonthMode()
         val availablePeriods = if (monthModeVal == MonthMode.SALARY) {
             getAvailableSalaryPeriods(referenceDate)
         } else {
